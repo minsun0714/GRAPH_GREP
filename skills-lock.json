@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "toss-tech-design-v2": {
+      "commit": "af3d3dd54eab795b300967d98d64a2a94deeec86",
+      "computedHash": "67d824a3246639b92148fbe6926386e49104a825cbd8cbb768c863d69fcd3158",
+      "skillPath": "SKILL.md",
+      "source": "Ilbie/Toss-Design-Skill",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
