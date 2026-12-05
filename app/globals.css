@@ -116,3 +116,34 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* The composer border supplies the textarea focus indicator. */
+.gg-system textarea:focus-visible {
+  outline: none;
+}
+
+/* v0.2 review scope: /design-system only. Production retains v0.1. */
+.gg-system.gg-modern {
+  --gg-ground: #fafafa;
+  --gg-text: #18181b;
+  --gg-muted: #61616b;
+  --gg-border: #e4e4e7;
+  --gg-accent: #087f73;
+  --gg-accent-hover: #06675e;
+  --gg-selection: #edf8f5;
+  --gg-action: #202024;
+  --gg-action-hover: #38383f;
+  --gg-edge: #b8b8c0;
+  --gg-warning: #855409;
+  --gg-warning-bg: #fff8e8;
+  --gg-error: #b42332;
+  --gg-error-bg: #fff0f1;
+  scrollbar-color: #b8b8c0 var(--gg-ground);
+}
+.gg-modern ::selection {
+  background: #d4eee8;
+  color: #18181b;
+}
+.gg-modern .gg-graph {
+  background-image: radial-gradient(#d4d4d8 1px, transparent 1px);
+}

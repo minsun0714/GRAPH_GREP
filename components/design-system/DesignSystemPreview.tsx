@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import Button from '@/components/ui/Button'
+import Button from './PreviewButton'
 
 const concepts = {
   DNS: {
@@ -31,15 +31,18 @@ const concepts = {
 }
 type Concept = keyof typeof concepts
 const palette = [
-  ['Accent', '#147D70', '주요 행동 · 선택', 'bg-[var(--gg-accent)]'],
-  ['Ink', '#202724', '본문 · 제목', 'bg-[var(--gg-text)]'],
-  ['Muted', '#626E68', '보조 설명', 'bg-[var(--gg-muted)]'],
-  ['Ground', '#F7F8F6', '작업 공간', 'bg-[var(--gg-ground)]'],
+  ['Action', '#202024', '주요 행동', 'bg-[var(--gg-action)]'],
+  ['Accent', '#087F73', '선택 · 연결', 'bg-[var(--gg-accent)]'],
+  ['Ink', '#18181B', '본문 · 제목', 'bg-[var(--gg-text)]'],
+  ['Muted', '#61616B', '보조 설명', 'bg-[var(--gg-muted)]'],
+  ['Ground', '#FAFAFA', '작업 공간', 'bg-[var(--gg-ground)]'],
   ['Surface', '#FFFFFF', '읽기 영역', 'bg-white'],
-  ['Selection', '#E7F3EF', '선택한 내용', 'bg-[var(--gg-selection)]'],
+  ['Selection', '#EDF8F5', '선택한 내용', 'bg-[var(--gg-selection)]'],
 ]
 
-function Arrow({ back = false }: { back?: boolean }) {
+type ArrowProps = { back?: boolean }
+
+function Arrow({ back = false }: ArrowProps) {
   return (
     <svg
       width="18"
@@ -56,15 +59,11 @@ function Arrow({ back = false }: { back?: boolean }) {
   )
 }
 
-function Graph({
-  selected,
-  onSelect,
-}: {
-  selected: Concept | null
-  onSelect: (value: Concept) => void
-}) {
+type GraphProps = { selected: Concept | null; onSelect: (value: Concept) => void }
+
+function Graph({ selected, onSelect }: GraphProps) {
   return (
-    <div className="gg-graph relative min-h-[330px] overflow-hidden rounded-xl border border-[var(--gg-border)]">
+    <div className="gg-graph relative min-h-[330px] overflow-hidden rounded-lg border border-[var(--gg-border)]">
       <div className="absolute inset-x-5 top-5 flex items-center justify-between text-xs text-[var(--gg-muted)]">
         <span>이 대화의 개념</span>
         <span>4개 개념 · 예시</span>
@@ -78,7 +77,7 @@ function Graph({
         <path
           d="M110 104 C110 160 290 140 290 180 M110 104 L110 250 M290 180 L110 250"
           fill="none"
-          stroke="#B3C4BC"
+          stroke="var(--gg-edge)"
           strokeWidth="1.5"
         />
       </svg>
@@ -119,7 +118,7 @@ function WorkspaceExample() {
     requestAnimationFrame(() => paragraphRef.current?.focus({ preventScroll: true }))
   }
   return (
-    <div className="overflow-hidden rounded-2xl border border-[var(--gg-border)] bg-white">
+    <div className="overflow-hidden rounded-lg border border-[var(--gg-border)] bg-white">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--gg-border)] px-6 py-4">
         <span className="text-sm font-semibold">브라우저에서 웹 페이지까지</span>
         <span className="rounded-md bg-[var(--gg-ground)] px-2.5 py-1 text-xs text-[var(--gg-muted)]">
@@ -181,7 +180,7 @@ function WorkspaceExample() {
               if (question.trim()) dialogRef.current?.showModal()
             }}
           >
-            <div className="flex items-end gap-2 rounded-xl border border-[var(--gg-border)] p-2 focus-within:border-[var(--gg-accent)]">
+            <div className="flex items-end gap-2 rounded-lg border border-[var(--gg-border)] p-2 focus-within:border-[var(--gg-accent)]">
               <textarea
                 value={question}
                 onChange={(event) => setQuestion(event.target.value)}
@@ -193,7 +192,7 @@ function WorkspaceExample() {
               <button
                 aria-label="질문 전송"
                 disabled={!question.trim()}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--gg-accent)] text-white disabled:cursor-not-allowed disabled:bg-[var(--gg-border)] disabled:text-[var(--gg-muted)]"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--gg-action)] text-white disabled:cursor-not-allowed disabled:bg-[var(--gg-border)] disabled:text-[var(--gg-muted)]"
               >
                 <span className="-rotate-90">
                   <Arrow />
@@ -212,7 +211,7 @@ function WorkspaceExample() {
       </div>
       <dialog
         ref={dialogRef}
-        className="gg-dialog m-auto w-[calc(100%-32px)] max-w-md rounded-2xl bg-white p-7 text-[var(--gg-text)] backdrop:bg-black/35"
+        className="gg-dialog m-auto w-[calc(100%-32px)] max-w-md rounded-xl bg-white p-7 text-[var(--gg-text)] backdrop:bg-black/35"
       >
         <h3 className="text-xl font-semibold">로그인하고 질문을 이어가세요</h3>
         <p className="mt-3 text-sm leading-6 text-[var(--gg-muted)]">
@@ -232,7 +231,9 @@ function WorkspaceExample() {
   )
 }
 
-function LogoMark({ small = false }: { small?: boolean }) {
+type LogoMarkProps = { small?: boolean }
+
+function LogoMark({ small = false }: LogoMarkProps) {
   return (
     <svg
       width={small ? 17 : 25}
@@ -253,7 +254,7 @@ function LogoMark({ small = false }: { small?: boolean }) {
 export default function DesignSystemPreview() {
   const [activeTab, setActiveTab] = useState('대화')
   return (
-    <div className="gg-system min-h-screen bg-[var(--gg-ground)] text-[var(--gg-text)]">
+    <div className="gg-system gg-modern min-h-screen bg-[var(--gg-ground)] text-[var(--gg-text)]">
       <a
         href="#preview"
         className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-4"
@@ -273,20 +274,20 @@ export default function DesignSystemPreview() {
           </a>
           <span className="text-xs text-[var(--gg-muted)]">
             디자인 시스템{' '}
-            <span className="ml-2 rounded border border-[var(--gg-border)] px-2 py-1">v0.1</span>
+            <span className="ml-2 rounded border border-[var(--gg-border)] px-2 py-1">v0.2</span>
           </span>
         </div>
       </header>
       <main className="mx-auto max-w-[1240px] px-6 py-10 sm:px-10 sm:py-14">
         <div className="mb-9 flex flex-wrap items-end justify-between gap-6">
           <div>
-            <h1 className="text-3xl font-semibold tracking-[-0.035em] sm:text-[40px]">
-              생각의 연결이 보이는 화면.
+            <h1 className="text-3xl leading-tight font-medium tracking-tight break-keep sm:text-[40px]">
+              명확하게 읽고, 가볍게 탐색하기.
             </h1>
             <p className="mt-4 max-w-xl text-[15px] leading-7 text-[var(--gg-muted)]">
-              읽기는 편안하게, 관계는 명확하게.
+              중성적인 바탕, 선명한 글자, 필요한 곳에만 쓰는 색.
               <br />
-              GraphGrep의 색과 글자, 그리고 대화가 지식으로 이어지는 방식을 살펴보세요.
+              홈에 적용하기 전, 대화·그래프·위키에서 확인하는 새 시각 스타일입니다.
             </p>
           </div>
           <nav
@@ -309,15 +310,15 @@ export default function DesignSystemPreview() {
         </section>
         <section id="foundations" className="mt-16 scroll-mt-6">
           <div className="mb-6 border-b border-[var(--gg-border)] pb-5">
-            <h2 className="text-2xl font-semibold tracking-tight">색은 역할을 갖습니다.</h2>
+            <h2 className="text-2xl font-semibold tracking-tight">색상</h2>
             <p className="mt-2 text-sm text-[var(--gg-muted)]">
-              청록은 행동과 연결, 중립색은 오래 읽는 내용을 위한 바탕입니다.
+              주요 동작은 차콜, 선택과 연결은 청록. 배경에는 색조를 더하지 않습니다.
             </p>
           </div>
-          <div className="grid grid-cols-2 gap-x-5 gap-y-6 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="grid grid-cols-2 gap-x-5 gap-y-6 sm:grid-cols-3 lg:grid-cols-7">
             {palette.map(([name, hex, role, color]) => (
               <div key={name}>
-                <div className={`h-20 rounded-lg border border-black/5 ${color}`} />
+                <div className={`h-20 rounded-md border border-black/5 ${color}`} />
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-1 text-xs">
                   <strong>{name}</strong>
                   <code className="text-[var(--gg-muted)]">{hex}</code>
@@ -328,7 +329,7 @@ export default function DesignSystemPreview() {
           </div>
           <div className="mt-12 grid gap-8 border-t border-[var(--gg-border)] pt-8 md:grid-cols-[1fr_2fr]">
             <div>
-              <h3 className="text-lg font-semibold">문장이 먼저 읽히도록</h3>
+              <h3 className="text-lg font-semibold">타이포그래피</h3>
               <p className="mt-3 text-sm leading-6 text-[var(--gg-muted)]">
                 Pretendard를 사용합니다.
                 <br />
@@ -339,10 +340,10 @@ export default function DesignSystemPreview() {
             </div>
             <div className="space-y-5">
               <div className="flex items-center justify-between gap-4">
-                <p className="text-[28px] font-semibold tracking-tight">
+                <p className="text-[28px] font-medium tracking-tight break-keep">
                   흩어진 개념이 연결되는 순간
                 </p>
-                <code className="shrink-0 text-xs text-[var(--gg-muted)]">28 / 600</code>
+                <code className="shrink-0 text-xs text-[var(--gg-muted)]">28 / 500</code>
               </div>
               <div className="flex items-center justify-between gap-4">
                 <p className="text-base leading-7">대화에서 배운 내용을, 다음 질문의 출발점으로.</p>
@@ -361,7 +362,7 @@ export default function DesignSystemPreview() {
           id="components"
           className="mt-16 scroll-mt-6 border-t border-[var(--gg-border)] pt-8"
         >
-          <h2 className="text-2xl font-semibold tracking-tight">작은 동작에도 같은 기준.</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">컴포넌트와 상태</h2>
           <div className="mt-7 grid gap-10 md:grid-cols-2">
             <div>
               <h3 className="mb-4 text-sm font-semibold">행동의 우선순위</h3>
@@ -432,21 +433,21 @@ export default function DesignSystemPreview() {
           </div>
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
             <div className="rounded-lg bg-[var(--gg-selection)] p-4 text-sm text-[var(--gg-accent)]">
-              저장했어요 <span className="mt-1 block text-xs">변경 내용이 반영됐어요.</span>
+              저장 완료 <span className="mt-1 block text-xs">변경 내용이 반영됐어요.</span>
             </div>
-            <div className="rounded-lg bg-[#FBF0DB] p-4 text-sm text-[#805B19]">
+            <div className="rounded-lg bg-[var(--gg-warning-bg)] p-4 text-sm text-[var(--gg-warning)]">
               개념을 연결하고 있어요{' '}
               <span className="mt-1 block text-xs">대화는 계속 읽을 수 있어요.</span>
             </div>
-            <div className="rounded-lg bg-[#FAEDEC] p-4 text-sm text-[#A33C36]">
+            <div className="rounded-lg bg-[var(--gg-error-bg)] p-4 text-sm text-[var(--gg-error)]">
               답변을 가져오지 못했어요{' '}
               <span className="mt-1 block text-xs">같은 질문으로 다시 시도할 수 있어요.</span>
             </div>
           </div>
         </section>
         <footer className="mt-14 flex flex-wrap justify-between gap-3 border-t border-[var(--gg-border)] pt-6 text-xs leading-5 text-[var(--gg-muted)]">
-          <span>GraphGrep · 디자인 시스템 초안</span>
-          <span>색상·크기·배치는 자체 설계 제안이며 최종 확정 전입니다.</span>
+          <span>GraphGrep · Modern workspace / v0.2</span>
+          <span>검토용 스타일 · 홈과 로그인에는 아직 적용하지 않았습니다.</span>
         </footer>
       </main>
     </div>
