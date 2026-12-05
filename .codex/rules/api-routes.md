@@ -1,6 +1,6 @@
 ---
 paths:
-  - "app/api/**"
+  - 'app/api/**'
 ---
 
 # API 규칙
@@ -8,6 +8,11 @@ paths:
 ## 인증
 
 모든 API route는 첫 번째 로직으로 세션 확인을 수행한다.
+
+**의도적인 공개 예외** (Auth.js 세션 없이 접근 허용):
+
+- `app/api/auth/[...nextauth]` — Auth.js가 직접 관리하는 OAuth 콜백. Auth.js 내부 검증을 따른다.
+- `app/api/draft` — 로그인 전 질문 초안 보존용. Auth.js 세션 대신 서버 발급 `draft-token` HttpOnly 쿠키로 소유권을 검증한다. draftId 단독으로는 접근할 수 없다. 사용자에게 귀속(userId 설정)된 뒤에도 쿠키 소유권 검증이 먼저 적용되며, 귀속 후 조회는 같은 쿠키를 가진 요청만 허용한다.
 
 ```ts
 const session = await auth()
@@ -46,6 +51,8 @@ return NextResponse.json({ data: result })
 // 에러
 return NextResponse.json({ error: '메시지' }, { status: 400 })
 ```
+
+**예외 — 204 No Content**: API_SPEC이 명시한 DELETE 성공(`DELETE /api/me`, `DELETE /api/draft`, `DELETE /api/sessions/:id` 등)은 본문 없이 204를 반환한다. 이 경우 `new Response(null, { status: 204 })`를 사용하고, 에러는 여전히 JSON으로 반환한다.
 
 ## DB 접근
 
