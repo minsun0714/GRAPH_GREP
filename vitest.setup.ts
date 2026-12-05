@@ -3,3 +3,6 @@
 process.env.GOOGLE_CLIENT_ID ??= 'test-google-client-id'
 process.env.GOOGLE_CLIENT_SECRET ??= 'test-google-client-secret'
 process.env.AUTH_SECRET ??= 'test-auth-secret-must-be-32-chars!!'
+process.env.AI_PROVIDER ??= 'openai'
+process.env.AI_MODEL ??= 'gpt-4o-mini'
+process.env.AI_EXTRACT_MODEL ??= 'gpt-4o-mini'

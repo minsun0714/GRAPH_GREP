@@ -16,9 +16,11 @@ model User {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
-  accounts Account[]
-  sessions Session[]
-  drafts   Draft[]
+  accounts         Account[]
+  sessions         Session[]
+  drafts           Draft[]
+  learningSessions LearningSession[]
+  generations      Generation[]
 }
 
 model Account {
@@ -75,4 +77,67 @@ model Draft {
 
   // 귀속된 초안은 사용자 삭제 시 함께 삭제. userId=null 익명 초안은 영향 없음.
   user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// 사용자 학습 세션. Auth.js Session과 별개.
+model LearningSession {
+  id                 String   @id @default(cuid())
+  userId             String
+  title              String   @default("새 대화") @db.VarChar(100)
+  titleUserEdited    Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  activeGenerationId String?  @unique
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages    Message[]
+  generations Generation[]
+
+  @@index([userId, updatedAt(sort: Desc), id(sort: Desc)])
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  sessionId String
+  role      String   // 'user' | 'assistant'
+  content   String   @db.Text
+  createdAt DateTime @default(now())
+
+  session LearningSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, createdAt(sort: Asc), id(sort: Asc)])
+}
+
+model Generation {
+  id                 String   @id @default(cuid())
+  sessionId          String
+  userId             String
+  userMessageId      String
+  assistantMessageId String?
+  status             String   @default("queued") // queued|streaming|completed|failed|cancelled
+  errorCode          String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  session LearningSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user    User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, createdAt(sort: Desc)])
+  @@index([userId])
+}
+
+// 멱등성 키. (userId, method, path, key) 복합 unique.
+model IdempotencyKey {
+  id          String   @id @default(cuid())
+  userId      String
+  method      String
+  path        String
+  key         String
+  bodyHash    String
+  resourceRef Json?
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+
+  @@unique([userId, method, path, key])
+  @@index([expiresAt])
 }
