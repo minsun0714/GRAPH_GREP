@@ -8,6 +8,8 @@ import { useWorkspaceUI } from '@/hooks/useWorkspaceUI'
 import SessionSidebar from '@/components/sessions/SessionSidebar'
 import Button from '@/components/ui/Button'
 import ChatIcon from './ChatIcon'
+import SessionGraph from '@/components/graph/SessionGraph'
+import { useGraphWorkspace } from '@/hooks/useGraphWorkspace'
 
 const ChatContext = createContext<ChatWorkspaceModel | null>(null)
 export function useChatWorkspace() {
@@ -19,6 +21,11 @@ type ChatWorkspaceProps = { userId: string; name: string; children: ReactNode }
 export default function ChatWorkspace({ userId, name, children }: ChatWorkspaceProps) {
   const chat = useChat(userId)
   const sessions = useSessions()
+  const graphUI = useGraphWorkspace()
+  const graphRefreshKey = chat.state.messages
+    .filter((message) => message.role === 'assistant')
+    .map((message) => message.id)
+    .join('|')
   const { isSigningOut, logoutError, handleLogout } = useLogout({
     userId,
     onSignedOut: () => chat.controller.dispose(),
@@ -115,7 +122,62 @@ export default function ChatWorkspace({ userId, name, children }: ChatWorkspaceP
               <ChatIcon name="plus" />새 대화
             </Button>
           </header>
-          {children}
+          <div
+            role="group"
+            aria-label="학습 화면 선택"
+            className="flex shrink-0 gap-2 border-b border-[var(--gg-border)] px-4 py-2 xl:hidden"
+          >
+            <Button
+              variant={graphUI.mobilePanel === 'chat' ? 'primary' : 'quiet'}
+              aria-pressed={graphUI.mobilePanel === 'chat'}
+              onClick={() => graphUI.handlePanel('chat')}
+            >
+              대화
+            </Button>
+            <Button
+              variant={graphUI.mobilePanel === 'graph' ? 'primary' : 'quiet'}
+              aria-pressed={graphUI.mobilePanel === 'graph'}
+              onClick={() => graphUI.handlePanel('graph')}
+            >
+              그래프
+            </Button>
+          </div>
+          <div className="flex min-h-0 flex-1">
+            <div
+              className={`${graphUI.mobilePanel === 'chat' ? 'flex' : 'hidden'} min-w-0 flex-1 flex-col xl:flex`}
+            >
+              {children}
+            </div>
+            <div
+              className={`${graphUI.mobilePanel === 'graph' ? 'flex' : 'hidden'} min-h-0 w-full flex-col border-l border-[var(--gg-border)] xl:flex xl:w-[44%] xl:min-w-80`}
+            >
+              {chat.sessionId ? (
+                <SessionGraph
+                  key={chat.sessionId}
+                  sessionId={chat.sessionId}
+                  enabled={graphUI.graphVisible}
+                  refreshKey={graphRefreshKey}
+                  initialView={graphUI.views.get(chat.sessionId)}
+                  onViewChange={(view) => {
+                    if (chat.sessionId) graphUI.views.set(chat.sessionId, view)
+                  }}
+                />
+              ) : (
+                <section
+                  aria-label="세션 그래프"
+                  className="flex h-full flex-col bg-[var(--gg-ground)] p-6"
+                >
+                  <h2 className="font-semibold">이 대화의 개념</h2>
+                  <div className="flex flex-1 flex-col items-center justify-center text-center">
+                    <h3 className="text-lg font-medium">질문에서 연결이 시작돼요</h3>
+                    <p className="mt-3 max-w-xs text-sm leading-7 text-[var(--gg-muted)]">
+                      답변이 완성되면 개념과 관계를 이곳에서 살펴볼 수 있어요.
+                    </p>
+                  </div>
+                </section>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </ChatContext.Provider>

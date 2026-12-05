@@ -6,7 +6,7 @@ export type Session = {
   createdAt: string
   updatedAt: string
   activeGenerationId: string | null
-  lastGenerationId: string | null  // 새로고침 후 재시도용
+  lastGenerationId: string | null // 새로고침 후 재시도용
 }
 
 export type Message = {
@@ -67,4 +67,64 @@ export type SseFailed = {
 
 export type SseCancelled = {
   generationId: string
+}
+
+// ④ 개념 추출·세션 그래프
+
+export type ExtractionStatus = 'pending' | 'running' | 'done' | 'failed'
+
+export type Extraction = {
+  id: string
+  sessionId: string
+  assistantMessageId: string
+  status: ExtractionStatus
+  errorCode: string | null
+}
+
+export type Source = {
+  sessionId: string
+  sessionTitle: string
+  messageId: string | null
+}
+
+export type WikiTarget = {
+  conceptId: string
+  wikiId: string
+  sectionKey: string | null
+  reason: 'explicit-section' | 'session-source' | 'first-section' | 'empty-document'
+}
+
+export type GraphNode = {
+  id: string
+  name: string
+  description: string
+  position: { x: number; y: number } | null
+  wikiTarget: WikiTarget | null
+}
+
+export type RelationLabel =
+  'extends' | 'uses' | 'implements' | 'is-a' | 'part-of' | 'requires' | 'enables'
+
+export type GraphEdge = {
+  id: string
+  source: string
+  target: string
+  label: RelationLabel
+  direction: 'directed' | 'undirected'
+  sourceType: 'extracted' | 'inferred'
+}
+
+export type Graph = {
+  revision: string
+  nodes: GraphNode[]
+  edges: GraphEdge[]
+  extractions: Extraction[]
+}
+
+export type ConceptDetail = {
+  id: string
+  name: string
+  description: string
+  sources: Source[]
+  wikiTarget: WikiTarget | null
 }

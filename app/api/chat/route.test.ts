@@ -129,7 +129,8 @@ describe('POST /api/chat — 스트리밍', () => {
 
     const completed = events.find((e) => e.event === 'completed')
     expect(completed).toBeDefined()
-    expect((completed!.data as { extractionId: unknown }).extractionId).toBeNull()
+    // extractionId: ④ 구현 후 실제 ID 반환 (string). 이전 null 단언 제거.
+    expect(typeof (completed!.data as { extractionId: unknown }).extractionId).toBe('string')
   })
 
   it('기존 세션에 메시지 추가', async () => {

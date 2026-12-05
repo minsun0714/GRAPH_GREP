@@ -1,0 +1,27 @@
+.gg-graph .react-flow {
+  --xy-node-color: var(--gg-text);
+  --xy-edge-stroke: #76887f;
+  --xy-edge-stroke-width: 1.5;
+  --xy-edge-label-color: var(--gg-text);
+  --xy-edge-label-background-color: #f7f8f6;
+  --xy-attribution-background-color: #f7f8f6;
+  font-family: inherit;
+}
+.gg-graph .react-flow__node-concept {
+  border-radius: 12px;
+}
+.gg-graph .react-flow__handle {
+  width: 5px;
+  height: 5px;
+  background: #76887f;
+  border: 0;
+}
+.gg-graph .gg-relation-inferred .react-flow__edge-path {
+  stroke-dasharray: 5 4;
+}
+.gg-graph .react-flow__edge-text {
+  font-size: 12px;
+}
+.gg-graph .react-flow__attribution {
+  font-size: 10px;
+}
