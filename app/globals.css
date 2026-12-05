@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 :root {
   --background: #ffffff;
@@ -21,4 +21,106 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+@font-face {
+  font-family: 'Pretendard';
+  src: url('/fonts/PretendardVariable.woff2') format('woff2');
+  font-weight: 45 920;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* GraphGrep: light-first design-system prototype. */
+.gg-system {
+  --gg-ground: #f7f8f6;
+  --gg-text: #202724;
+  --gg-muted: #626e68;
+  --gg-border: #dde3de;
+  --gg-accent: #147d70;
+  --gg-accent-hover: #10665c;
+  --gg-selection: #e7f3ef;
+  font-family:
+    'Pretendard',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Apple SD Gothic Neo',
+    'Malgun Gothic',
+    sans-serif;
+  color-scheme: light;
+  accent-color: var(--gg-accent);
+  caret-color: var(--gg-accent);
+  scrollbar-color: #b3c4bc var(--gg-ground);
+}
+.gg-system ::selection {
+  background: #c6e6dd;
+  color: #202724;
+}
+.gg-system :focus-visible {
+  outline: 2px solid var(--gg-accent);
+  outline-offset: 4px;
+}
+.gg-system textarea::placeholder {
+  color: var(--gg-muted);
+}
+.gg-system button:not(:disabled),
+.gg-system a {
+  cursor: pointer;
+}
+.gg-system a {
+  text-underline-offset: 5px;
+}
+.gg-system nav a:hover {
+  color: var(--gg-accent);
+  text-decoration: underline;
+}
+.gg-graph {
+  background-color: var(--gg-ground);
+  background-image: radial-gradient(#d5ded7 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.gg-node-0 {
+  left: 27.5%;
+  top: 31.5%;
+  transform: translate(-50%, -50%);
+}
+.gg-node-1 {
+  left: 72.5%;
+  top: 54.5%;
+  transform: translate(-50%, -50%);
+}
+.gg-node-2 {
+  left: 27.5%;
+  top: 75.7%;
+  transform: translate(-50%, -50%);
+}
+.gg-node-3 {
+  left: 72.5%;
+  top: 27%;
+  transform: translate(-50%, -50%);
+}
+.gg-dialog {
+  box-shadow: 0 20px 70px #20272430;
+}
+.gg-wiki {
+  animation: gg-arrive 180ms ease-out;
+}
+@keyframes gg-arrive {
+  from {
+    opacity: 0.7;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gg-system *,
+  .gg-system *::before,
+  .gg-system *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }
