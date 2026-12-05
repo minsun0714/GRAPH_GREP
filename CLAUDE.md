@@ -1,9 +1,9 @@
 @AGENTS.md
 
-@.claude/rules/api-routes.md
-@.claude/rules/component-rules.md
-@.claude/rules/database.md
-@.claude/rules/testing.md
-@.claude/rules/conventions-frontend.md
-@.claude/rules/conventions-backend.md
-@.claude/rules/conventions-general.md
+@.codex/rules/api-routes.md
+@.codex/rules/component-rules.md
+@.codex/rules/database.md
+@.codex/rules/testing.md
+@.codex/rules/conventions-frontend.md
+@.codex/rules/conventions-backend.md
+@.codex/rules/conventions-general.md
