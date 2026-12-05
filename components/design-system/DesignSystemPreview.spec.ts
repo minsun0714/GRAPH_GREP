@@ -1,7 +1,37 @@
 import { test, expect } from '@playwright/test'
+import { loadEnvConfig } from '@next/env'
+import { randomUUID } from 'node:crypto'
+import { prisma } from '@/lib/db'
+
+loadEnvConfig(process.cwd())
 
 test.use({ channel: 'chrome' })
-const BASE_URL = process.env.GUEST_TEST_URL ?? 'http://localhost:3107'
+const BASE_URL = process.env.GUEST_TEST_URL ?? 'http://localhost:3000'
+
+let userId: string
+
+test.beforeEach(async ({ context }) => {
+  const user = await prisma.user.create({
+    data: { email: `design-${randomUUID()}@example.invalid` },
+  })
+  userId = user.id
+  const sessionToken = randomUUID()
+  await prisma.session.create({
+    data: { userId, sessionToken, expires: new Date(Date.now() + 3600000) },
+  })
+  await context.addCookies([
+    {
+      name: 'authjs.session-token',
+      value: sessionToken,
+      url: BASE_URL,
+      httpOnly: true,
+      sameSite: 'Lax',
+    },
+  ])
+})
+test.afterEach(async () => {
+  if (userId) await prisma.user.delete({ where: { id: userId } })
+})
 
 test('새 토큰은 디자인 시스템에만 적용한다', async ({ page }) => {
   await page.goto(`${BASE_URL}/design-system`)

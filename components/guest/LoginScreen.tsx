@@ -1,8 +1,8 @@
 import Link from 'next/link'
-import Button from '@/components/ui/Button'
+import GoogleLoginButton from './GoogleLoginButton'
 
-type LoginScreenProps = { isSend: boolean }
-export default function LoginScreen({ isSend }: LoginScreenProps) {
+type LoginScreenProps = { isSend: boolean; hasOAuthError: boolean }
+export default function LoginScreen({ isSend, hasOAuthError }: LoginScreenProps) {
   return (
     <main className="gg-system flex min-h-dvh flex-col bg-[var(--gg-ground)] px-6 text-[var(--gg-text)]">
       <header className="mx-auto w-full max-w-7xl py-6">
@@ -18,23 +18,16 @@ export default function LoginScreen({ isSend }: LoginScreenProps) {
           로그인하면 대화와 연결된 개념을 나만의 공간에 쌓을 수 있어요.
         </p>
         <div className="my-8 border-y border-[var(--gg-border)] py-6">
-          <h2 className="font-semibold">로그인 연결을 준비하고 있어요</h2>
+          <h2 className="font-semibold">질문은 그대로 이어갈 수 있어요</h2>
           <p id="auth-notice" className="mt-2 text-sm leading-7 text-[var(--gg-muted)]">
-            현재는 체험 화면만 제공해요. 실제 Google 인증과 질문 전송은 아직 지원하지 않아요.
-            체험에서 작성한 질문은 이 탭에 임시 보관돼요.
+            Google 로그인 후 작성한 질문을 복원해요. 채팅 기능은 아직 준비 중이라 질문이 자동으로
+            전송되지는 않아요.
           </p>
         </div>
-        <Button
-          disabled
-          aria-describedby="auth-notice"
-          className="min-h-12 w-full"
-          variant="secondary"
-        >
-          Google로 계속하기 · 준비 중
-        </Button>
+        <GoogleLoginButton hasOAuthError={hasOAuthError} />
         <Link
           href="/"
-          className="mt-4 flex min-h-12 items-center justify-center rounded-lg bg-[var(--gg-accent)] px-4 font-semibold text-white hover:bg-[var(--gg-accent-hover)]"
+          className="mt-4 flex min-h-12 items-center justify-center rounded-lg border border-[var(--gg-border)] px-4 font-medium text-[var(--gg-muted)] hover:bg-white"
         >
           체험으로 돌아가기
         </Link>

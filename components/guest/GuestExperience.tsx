@@ -7,6 +7,8 @@ import { useGuestExperience } from '@/hooks/useGuestExperience'
 
 export default function GuestExperience() {
   const {
+    user,
+    authError,
     exampleOpen,
     suggestionNotice,
     inputRef,
@@ -46,13 +48,19 @@ export default function GuestExperience() {
             <Button variant="quiet" disabled={!isReady || isSaving} onClick={handleOpenExample}>
               예시 대화 둘러보기
             </Button>
-            <Button
-              variant="secondary"
-              disabled={!isReady || isSaving}
-              onClick={() => handleLogin('restore')}
-            >
-              로그인
-            </Button>
+            {user ? (
+              <span className="px-3 text-sm text-[var(--gg-muted)]">
+                {user.name ?? '사용자'} · 로그인됨
+              </span>
+            ) : (
+              <Button
+                variant="secondary"
+                disabled={!isReady || isSaving}
+                onClick={() => handleLogin('restore')}
+              >
+                로그인
+              </Button>
+            )}
           </nav>
         </div>
       </header>
@@ -178,12 +186,14 @@ export default function GuestExperience() {
             />
             <div className="mt-2 flex items-center justify-between gap-4">
               <p className="pl-2 text-xs leading-5 text-[var(--gg-muted)]">
-                로그인 후 질문을 보낼 수 있어요
+                {user
+                  ? '채팅 연결 준비 중 · 질문은 전송되지 않아요'
+                  : '로그인 후 질문을 보낼 수 있어요'}
               </p>
               <button
                 type="submit"
-                disabled={!isReady || isSaving || !question.trim()}
-                aria-label={isSaving ? '질문 보관 중…' : '로그인하고 질문하기'}
+                disabled={!isReady || isSaving || !question.trim() || Boolean(user)}
+                aria-label={user ? '채팅 연결 준비 중' : '로그인하고 질문하기'}
                 className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--gg-accent)] text-white transition-colors hover:bg-[var(--gg-accent-hover)] disabled:cursor-not-allowed disabled:bg-[var(--gg-ground)] disabled:text-[var(--gg-muted)] disabled:opacity-100"
               >
                 <svg
@@ -238,15 +248,20 @@ export default function GuestExperience() {
             id="question-help"
             className="mt-4 text-center text-xs leading-5 text-[var(--gg-muted)]"
           >
-            로그인 화면으로 이동할 때 질문을 이 탭에 임시 보관해요.
+            로그인 전에 질문을 임시 보관해요. 서버 초안은 24시간 동안 복원할 수 있어요.
           </p>
         </div>
-        {error && (
+        {user && (
+          <p role="status" className="mx-auto mb-6 max-w-3xl text-sm text-[var(--gg-muted)]">
+            로그인됐어요. 채팅 기능은 준비 중이며 복원한 질문은 자동 전송되지 않았어요.
+          </p>
+        )}
+        {(error || authError) && (
           <p
             role="alert"
             className="mx-auto my-4 max-w-2xl rounded-lg bg-[#faedec] p-4 text-sm leading-6 text-[#a33c36]"
           >
-            {error}
+            {error || authError}
           </p>
         )}
       </main>

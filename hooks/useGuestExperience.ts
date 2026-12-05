@@ -3,10 +3,13 @@ import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { example } from '@/lib/guest/example'
 import { browserDraftAdapter } from '@/lib/guest/browserDraft'
+import { serverDraftAdapter } from '@/lib/guest/serverDraft'
+import { useGuestAuth } from './useGuestAuth'
 import type { GuestDraft, GuestDraftAdapter } from '@/lib/guest/contracts'
 
-export function useGuestExperience(adapter: GuestDraftAdapter = browserDraftAdapter) {
+export function useGuestExperience(adapter: GuestDraftAdapter = serverDraftAdapter) {
   const router = useRouter()
+  const { user, authReady, authError } = useGuestAuth()
   const [exampleOpen, setExampleOpen] = useState(false)
   const [suggestionNotice, setSuggestionNotice] = useState('')
   const inputRef = useRef<HTMLTextAreaElement>(null)
@@ -27,6 +30,14 @@ export function useGuestExperience(adapter: GuestDraftAdapter = browserDraftAdap
     let active = true
     async function restoreDraft() {
       try {
+        const local = await browserDraftAdapter.read()
+        if (active && local) {
+          setQuestion(local.question)
+          setExampleOpen(local.exampleOpen)
+          setSelectedId(local.selectedId)
+          setReadingWiki(local.readingWiki)
+          setPanel(local.panel)
+        }
         const draft = await adapter.read()
         if (!active || !draft) return
         setExampleOpen(draft.exampleOpen)
@@ -87,7 +98,11 @@ export function useGuestExperience(adapter: GuestDraftAdapter = browserDraftAdap
     })
   }
   async function handleLogin(intent: GuestDraft['intent']) {
-    if (!isReady || isSaving) return
+    if (!isReady || !authReady || authError || isSaving) return
+    if (user) {
+      setSuggestionNotice('로그인됐어요. 채팅 연결 준비 중이라 질문은 전송되지 않아요.')
+      return
+    }
     if (intent === 'send' && !question.trim()) return
     setIsSaving(true)
     try {
@@ -104,18 +119,20 @@ export function useGuestExperience(adapter: GuestDraftAdapter = browserDraftAdap
     } catch {
       setIsSaving(false)
       setError(
-        '질문을 임시 저장하지 못해 이동하지 않았어요. 질문을 복사한 뒤 브라우저 저장 공간을 허용하고 다시 시도해 주세요.'
+        '질문을 임시 저장하지 못해 이동하지 않았어요. 입력은 유지했어요. 네트워크와 브라우저 저장 공간을 확인하고 다시 시도해 주세요.'
       )
     }
   }
   return {
+    user,
+    authError,
     exampleOpen,
     suggestionNotice,
     inputRef,
     handleOpenExample,
     handleCloseExample,
     handleSuggestion,
-    isReady,
+    isReady: isReady && authReady && !authError,
     isSaving,
     question,
     setQuestion,
