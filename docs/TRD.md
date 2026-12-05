@@ -219,10 +219,15 @@ const userId = session.user.id
 
 비로그인 사용자가 질문을 작성하고 전송 시 → Google OAuth 리디렉션 → 돌아왔을 때 질문 복원이 필요하다.
 
-- **방식:** 서버 임시 저장 (세션 쿠키 기반). Auth.js가 OAuth state를 처리하는 흐름에서 질문 초안을 서버 세션에 함께 저장.
-- **구현:** OAuth 시작 전 `POST /api/draft` 로 질문 초안을 서버에 임시 저장 (익명 세션 쿠키로 식별). 로그인 완료 후 `GET /api/draft`로 복원 후 자동 전송.
-- **중복 전송 방지:** 초안 복원 후 한 번 사용하면 즉시 삭제. 복귀가 반복되어도 같은 질문이 중복 전송되지 않음.
-- **만료:** 초안은 24시간 후 자동 만료. 미완료 초안은 OAuth 흐름 완료 여부와 무관하게 정리.
+**인증 예외:** `/api/draft` (POST·GET·DELETE)는 로그인 없이 호출 가능한 유일한 API 예외다. 모든 다른 API는 여전히 auth 필수.
+
+- **익명 식별:** `draft-token` 쿠키 (HttpOnly, SameSite=Lax, 24h TTL). Auth.js 세션과 별개.
+- **저장:** `POST /api/draft { question: string }` → `{ draftId: string }` 반환. draftId는 멱등성 토큰으로 사용.
+- **복원:** 로그인 완료 후 클라이언트가 `GET /api/draft` 호출 → 질문 복원.
+- **중복 전송 방지:** 초안에 `status: pending | sent` 상태 관리. 질문 전송 성공 시에만 `sent`로 변경. OAuth 콜백이 반복되어도 `sent` 상태 초안은 재전송하지 않음.
+- **전송 실패 시:** 초안 `status`는 `pending` 유지. 사용자에게 "다시 전송" 버튼 표시. 초안을 삭제하지 않음.
+- **정리:** 24시간 후 자동 만료. `sent` 상태 초안은 1시간 후 정리.
+- **보안:** draftId 없이 타인의 초안에 접근 불가. draft-token 쿠키 없는 요청은 404 반환.
 
 ---
 
@@ -276,15 +281,18 @@ erDiagram
 - `label` (관계 유형, `RELATION_TYPES` enum 값만 허용 — 10절 참고)
 - `direction` (directed / undirected)
 - `sourceType` (extracted / inferred)
-- `sessionId` (추출 출처 세션), `messageId` (추출 출처 메시지)
+- `sessionId?` (nullable — 세션 삭제 시 SET NULL. 세션이 삭제되어도 관계 자체는 보존.)
+- `messageId?` (nullable — 메시지(세션) 삭제 시 SET NULL.)
 - `createdAt`
+
+> **FK 삭제 동작:** `sessionId → Session(id) onDelete: SetNull`, `messageId → Message(id) onDelete: SetNull`. 세션 삭제 후 출처 불명 관계는 `sessionId = null`로 남아 보존된다.
 
 **Wiki** (개념별 위키 문서)
 
 - `id`, `userId`, `conceptId`, `aiModelVersion`, `promptVersion`, `updatedAt`
 - **Wiki 단위 = Concept.** 하나의 개념에 하나의 Wiki 문서만 존재한다.
 - 위키 생성은 사용자 수동 요청 시에만 실행된다. 세션 종료 시 자동 생성 없음.
-- 노드 클릭 시 이동 대상: 해당 Wiki의 첫 번째 WikiSection(stableKey 기반 이동).
+- 노드 클릭 시 이동 대상: 세션 컨텍스트 기반 선택 (아래 §12 참고).
 
 **WikiSection** (위키 설명 영역 — P0)
 
@@ -296,12 +304,16 @@ erDiagram
 
 - `id`, `wikiSectionId`, `messageId`, `sessionId`
 - 목적: 각 설명 영역이 어느 세션·메시지에서 도출되었는지 추적. 위키에서 "원본 대화 보기" 기능의 근거.
+- **노드 클릭 → 섹션 선택:** 세션 그래프에서 노드 클릭 시 해당 sessionId와 연결된 WikiSectionSource 중 가장 최근에 추가된 WikiSection으로 이동. fallback: WikiSection이 없거나 sessionId 연결이 없으면 첫 번째 WikiSection(최소 order).
+
+> **FK 삭제 동작:** `sessionId → Session(id) onDelete: Cascade`, `messageId → Message(id) onDelete: Cascade`. 세션 삭제 시 WikiSectionSource 행이 삭제되지만 WikiSection 자체는 유지.
 
 **WikiSource** (위키 문서 수준 기여 세션 추적)
 
 - `id`, `wikiId`, `sessionId`, `messageId` (nullable — 세션 단위 기여는 messageId 없음)
 - 목적: "이 위키 내용이 어느 세션에서 나왔는가"를 역참조. 문단 순서나 내용이 바뀌어도 세션 연결은 `WikiSource`로 유지.
-- Docker 세션 → WikiSource(Container 위키, Docker 세션), K8s 세션 → WikiSource(Container 위키, K8s 세션)
+
+> **FK 삭제 동작:** `sessionId → Session(id) onDelete: Cascade`. 세션 삭제 시 WikiSource 행이 삭제되지만 Wiki 자체는 유지.
 
 **Message**
 
@@ -503,9 +515,10 @@ WikiSource ────────▶ Session        원본 세션 역참조 (�
 
 **예시 — 컨테이너가 두 세션에 등장하는 경우:**
 
-1. Docker 세션 종료 → Concept "Container" 존재 확인 → Wiki 없음 → 초안 생성 → WikiSource(wikiId, dockerSessionId) 저장
-2. K8s 세션 종료 → Concept "Container" 확인 → Wiki 있음 → 보완 → WikiSource(wikiId, k8sSessionId) 추가
-3. 노드 클릭 시 → Wiki 문서 하나 + 기여 세션 목록(Docker, K8s) 표시
+1. Docker 세션에서 "Container" 개념 추출 완료 → 사용자가 그래프 노드 선택 → "위키 만들기" 클릭 → Wiki 없음 → 초안 생성 → WikiSource(wikiId, dockerSessionId) 저장
+2. K8s 세션에서 "Container" 추가 등장 → 사용자가 "위키 만들기" 클릭 → Wiki 있음 → 보완 → WikiSource(wikiId, k8sSessionId) 추가
+3. Docker 세션 그래프에서 Container 노드 클릭 → WikiSectionSource에서 dockerSessionId 연결 섹션 조회 → 해당 섹션으로 이동
+4. K8s 세션 그래프에서 Container 노드 클릭 → k8sSessionId 연결 섹션(보완된 내용)으로 이동
 
 ### 위키 생성 흐름
 
