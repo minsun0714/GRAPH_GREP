@@ -6,6 +6,7 @@ export type Session = {
   createdAt: string
   updatedAt: string
   activeGenerationId: string | null
+  lastGenerationId: string | null  // 새로고침 후 재시도용
 }
 
 export type Message = {

@@ -9,7 +9,7 @@ import {
   getIdempotencyKey,
 } from '@/lib/idempotency'
 import type { Session } from '@/types/api'
-import type { LearningSession } from '@prisma/client'
+import type { LearningSession, Generation } from '@prisma/client'
 
 const DEFAULT_LIMIT = 20
 const MAX_LIMIT = 100
@@ -24,13 +24,14 @@ const CreateSessionSchema = z.object({
   title: z.string().min(1).max(100).optional(),
 })
 
-function sessionToDto(s: LearningSession): Session {
+function sessionToDto(s: LearningSession, lastGen?: Pick<Generation, 'id'> | null): Session {
   return {
     id: s.id,
     title: s.title,
     createdAt: s.createdAt.toISOString(),
     updatedAt: s.updatedAt.toISOString(),
     activeGenerationId: s.activeGenerationId,
+    lastGenerationId: lastGen?.id ?? null,
   }
 }
 
@@ -72,6 +73,7 @@ export async function GET(req: Request) {
       },
       orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
       take: limit + 1,
+      include: { generations: { orderBy: { createdAt: 'desc' }, take: 1, select: { id: true } } },
     })
 
     const hasMore = rows.length > limit
@@ -85,7 +87,7 @@ export async function GET(req: Request) {
         : null
 
     return NextResponse.json(
-      { data: data.map(sessionToDto), page: { nextCursor } },
+      { data: data.map((s) => sessionToDto(s, s.generations[0])), page: { nextCursor } },
       { headers: { 'Cache-Control': 'no-store' } }
     )
   } catch (err) {

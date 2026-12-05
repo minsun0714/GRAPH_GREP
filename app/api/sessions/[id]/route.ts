@@ -3,15 +3,16 @@ import { z } from 'zod'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/db'
 import type { Session } from '@/types/api'
-import type { LearningSession } from '@prisma/client'
+import type { LearningSession, Generation } from '@prisma/client'
 
-function sessionToDto(s: LearningSession): Session {
+function sessionToDto(s: LearningSession, lastGen?: Pick<Generation, 'id'> | null): Session {
   return {
     id: s.id,
     title: s.title,
     createdAt: s.createdAt.toISOString(),
     updatedAt: s.updatedAt.toISOString(),
     activeGenerationId: s.activeGenerationId,
+    lastGenerationId: lastGen?.id ?? null,
   }
 }
 

@@ -18,6 +18,7 @@ import type { Generation } from '@/types/api'
 import type { LearningSession, Message } from '@prisma/client'
 
 const MAX_CONTEXT_MESSAGES = 40 // 컨텍스트 한도: 20턴
+const STALE_STREAMING_MS = 5 * 60 * 1000 // 5분 초과 streaming → stale 처리
 
 const NormalSendSchema = z.object({
   sessionId: z.string().optional(),
@@ -172,11 +173,17 @@ export async function POST(req: Request) {
     )
   }
 
-  // chat 재호출: SSE 대신 200 JSON
+  // chat 재호출: 현재 generation 상태를 DB에서 조회해 반환
   if (idempResult.status === 'replay') {
-    const gen = idempResult.resourceRef as Generation
+    const ref = idempResult.resourceRef as { id: string } | null
+    const currentGen = ref?.id
+      ? await prisma.generation.findFirst({ where: { id: ref.id, userId } }).catch(() => null)
+      : null
+    if (!currentGen) {
+      return NextResponse.json({ error: '없음', code: 'NOT_FOUND' }, { status: 404 })
+    }
     return NextResponse.json(
-      { data: gen, replayed: true },
+      { data: generationToDto(currentGen), replayed: true },
       { headers: { 'Cache-Control': 'no-store' } }
     )
   }
@@ -320,18 +327,25 @@ async function handleRetryChat(
     return NextResponse.json({ error: '없음', code: 'NOT_FOUND' }, { status: 404 })
   }
 
-  // 동시 생성 제한
+  // 동시 생성 제한 (5분 초과 streaming은 stale로 간주)
   if (ls.activeGenerationId) {
     const activeGen = await prisma.generation.findUnique({ where: { id: ls.activeGenerationId } })
     if (activeGen && ['queued', 'streaming'].includes(activeGen.status)) {
-      return NextResponse.json(
-        {
-          error: '답변을 생성하고 있어요. 완료 후 다시 시도해 주세요.',
-          code: 'GENERATION_IN_PROGRESS',
-          details: { generationId: ls.activeGenerationId },
-        },
-        { status: 409 }
-      )
+      const isStale = Date.now() - activeGen.updatedAt.getTime() > STALE_STREAMING_MS
+      if (!isStale) {
+        return NextResponse.json(
+          {
+            error: '답변을 생성하고 있어요. 완료 후 다시 시도해 주세요.',
+            code: 'GENERATION_IN_PROGRESS',
+            details: { generationId: ls.activeGenerationId },
+          },
+          { status: 409 }
+        )
+      }
+      await prisma.$transaction(async (tx) => {
+        await tx.generation.update({ where: { id: activeGen.id }, data: { status: 'failed', errorCode: 'STALE_STREAMING' } })
+        await tx.learningSession.update({ where: { id: ls.id }, data: { activeGenerationId: null } })
+      }).catch(() => {})
     }
   }
 
@@ -368,18 +382,25 @@ async function handleNormalChat(
     ls = null // 트랜잭션에서 생성
   }
 
-  // 동시 생성 제한
+  // 동시 생성 제한 (5분 초과 streaming은 stale로 간주)
   if (ls?.activeGenerationId) {
     const activeGen = await prisma.generation.findUnique({ where: { id: ls.activeGenerationId } })
     if (activeGen && ['queued', 'streaming'].includes(activeGen.status)) {
-      return NextResponse.json(
-        {
-          error: '답변을 생성하고 있어요. 완료 후 다시 시도해 주세요.',
-          code: 'GENERATION_IN_PROGRESS',
-          details: { generationId: ls.activeGenerationId },
-        },
-        { status: 409 }
-      )
+      const isStale = Date.now() - activeGen.updatedAt.getTime() > STALE_STREAMING_MS
+      if (!isStale) {
+        return NextResponse.json(
+          {
+            error: '답변을 생성하고 있어요. 완료 후 다시 시도해 주세요.',
+            code: 'GENERATION_IN_PROGRESS',
+            details: { generationId: ls.activeGenerationId },
+          },
+          { status: 409 }
+        )
+      }
+      await prisma.$transaction(async (tx) => {
+        await tx.generation.update({ where: { id: activeGen.id }, data: { status: 'failed', errorCode: 'STALE_STREAMING' } })
+        await tx.learningSession.update({ where: { id: ls.id }, data: { activeGenerationId: null } })
+      }).catch(() => {})
     }
   }
 
@@ -442,12 +463,25 @@ async function streamGenerationResponse(params: {
   const { userId, ls, userMsg, gen, idempKey, bh } = params
   const encoder = new TextEncoder()
 
+  // 멱등성 선점: 스트림 열기 전에 저장. 재연결 시 현재 generation 상태 반환 가능.
+  await storeIdempotencyResult({
+    userId,
+    method: 'POST',
+    path: '/api/chat',
+    key: idempKey,
+    bodyHash: bh,
+    resourceRef: generationToDto(gen),
+  }).catch(() => {})
+
   const stream = new ReadableStream({
     async start(controller) {
-      const enqueue = (s: string) => controller.enqueue(encoder.encode(s))
+      // enqueue 실패(연결 단절)는 무시 — DB 작업은 계속 진행
+      const tryEnqueue = (s: string) => {
+        try { controller.enqueue(encoder.encode(s)) } catch { /* client disconnected */ }
+      }
 
       // accepted 이벤트
-      enqueue(
+      tryEnqueue(
         sse('accepted', { sessionId: ls.id, generationId: gen.id, userMessageId: userMsg.id })
       )
 
@@ -459,15 +493,15 @@ async function streamGenerationResponse(params: {
       let fullText = ''
       let seq = 0
       let streamError: Error | null = null
+      let heartbeatInterval: ReturnType<typeof setInterval> | null = null
 
       try {
         const history = await loadHistory(ls.id)
-        // 이미 저장된 사용자 메시지를 제외하고 AI에 전달 (마지막 user 메시지 포함)
         const contextMessages = history.map((m) => ({ role: m.role, content: m.content }))
 
         // 컨텍스트 한도 초과 확인
         if (contextMessages.length > MAX_CONTEXT_MESSAGES) {
-          enqueue(
+          tryEnqueue(
             sse('failed', {
               generationId: gen.id,
               code: 'CONTEXT_LIMIT_EXCEEDED',
@@ -496,29 +530,24 @@ async function streamGenerationResponse(params: {
           messages: contextMessages,
         })
 
-        // heartbeat 주기 (30초)
-        let heartbeatInterval: ReturnType<typeof setInterval> | null = setInterval(
-          () => enqueue(ssePing()),
-          30000
-        )
+        heartbeatInterval = setInterval(() => tryEnqueue(ssePing()), 30000)
 
         for await (const chunk of result.textStream) {
           seq++
           fullText += chunk
-          enqueue(sse('delta', { generationId: gen.id, seq, text: chunk }))
-        }
-
-        if (heartbeatInterval) {
-          clearInterval(heartbeatInterval)
-          heartbeatInterval = null
+          tryEnqueue(sse('delta', { generationId: gen.id, seq, text: chunk }))
         }
       } catch (err) {
         streamError = err instanceof Error ? err : new Error(String(err))
         console.error('[POST /api/chat] stream error:', streamError)
+      } finally {
+        if (heartbeatInterval) {
+          clearInterval(heartbeatInterval)
+          heartbeatInterval = null
+        }
       }
 
       if (streamError) {
-        // 실패: 부분 답변 미저장
         await prisma
           .$transaction(async (tx) => {
             const current = await tx.generation.findUnique({
@@ -537,7 +566,7 @@ async function streamGenerationResponse(params: {
             }
           })
           .catch(() => {})
-        enqueue(
+        tryEnqueue(
           sse('failed', {
             generationId: gen.id,
             code: 'AI_UNAVAILABLE',
@@ -574,7 +603,7 @@ async function streamGenerationResponse(params: {
 
       if (!saveResult) {
         // cancelled race: 중단 확정
-        enqueue(sse('cancelled', { generationId: gen.id }))
+        tryEnqueue(sse('cancelled', { generationId: gen.id }))
         controller.close()
         return
       }
@@ -587,11 +616,11 @@ async function streamGenerationResponse(params: {
         userId,
       }).catch(() => null)
 
-      enqueue(
+      tryEnqueue(
         sse('completed', { generationId: gen.id, assistantMessageId: saveResult.id, extractionId })
       )
 
-      // 멱등성 저장 (스트림 완료 기준)
+      // 멱등성 완료 상태로 갱신
       const finalGen = await prisma.generation
         .findUnique({ where: { id: gen.id } })
         .catch(() => null)
