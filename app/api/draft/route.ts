@@ -10,10 +10,10 @@ import {
 } from '@/lib/draft-token'
 import type { Draft } from '@prisma/client'
 
-// TODO: rate limiting 필요 (Redis 등)
+// TODO(운영 차단): rate limiting 미구현. Redis 등 외부 저장소 없이는 운영 배포 금지.
 
 const CreateDraftSchema = z.object({
-  question: z.string().trim().min(1, '질문을 입력해 주세요.').max(10000, '최대 10,000자'),
+  question: z.string().trim().min(1).max(10000),
   intent: z.enum(['send', 'restore']),
 })
 
@@ -53,35 +53,37 @@ export async function POST(req: Request) {
 
   const parsed = CreateDraftSchema.safeParse(body)
   if (!parsed.success) {
-    return NextResponse.json(
-      { error: '잘못된 요청', code: 'VALIDATION_ERROR', details: parsed.error.flatten() },
-      { status: 400 }
-    )
+    return NextResponse.json({ error: '잘못된 요청', code: 'VALIDATION_ERROR' }, { status: 400 })
   }
 
   const cookieStore = await cookies()
   const existingToken = cookieStore.get(DRAFT_COOKIE)?.value
-
-  if (existingToken) {
-    const existingHash = hashDraftToken(existingToken)
-    const existing = await prisma.draft.findUnique({ where: { tokenHash: existingHash } })
-    if (existing?.status === 'pending') {
-      await prisma.draft.delete({ where: { id: existing.id } })
-    }
-    // sent 초안은 그대로 둔다 — 새 초안과 별개로 존재
-  }
+  const existingHash = existingToken ? hashDraftToken(existingToken) : null
 
   const { raw, hash } = generateDraftToken()
   const expiresAt = new Date(Date.now() + DRAFT_PENDING_TTL_SECONDS * 1000)
 
-  const draft = await prisma.draft.create({
-    data: {
-      question: parsed.data.question,
-      intent: parsed.data.intent,
-      tokenHash: hash,
-      expiresAt,
-    },
-  })
+  let draft: Draft
+  try {
+    // 트랜잭션: 삭제·생성을 원자적으로 수행. 생성 실패 시 기존 초안이 보존됨.
+    draft = await prisma.$transaction(async (tx) => {
+      if (existingHash) {
+        // sent 초안은 건드리지 않음. pending인 경우에만 교체.
+        await tx.draft.deleteMany({ where: { tokenHash: existingHash, status: 'pending' } })
+      }
+      return tx.draft.create({
+        data: {
+          question: parsed.data.question,
+          intent: parsed.data.intent,
+          tokenHash: hash,
+          expiresAt,
+        },
+      })
+    })
+  } catch (err) {
+    console.error('[POST /api/draft] DB error:', err)
+    return NextResponse.json({ error: '서버 오류', code: 'INTERNAL_ERROR' }, { status: 500 })
+  }
 
   cookieStore.set(DRAFT_COOKIE, raw, {
     httpOnly: true,
@@ -106,7 +108,14 @@ export async function GET() {
   }
 
   const tokenHash = hashDraftToken(tokenRaw)
-  const draft = await prisma.draft.findUnique({ where: { tokenHash } })
+
+  let draft: Draft | null
+  try {
+    draft = await prisma.draft.findUnique({ where: { tokenHash } })
+  } catch (err) {
+    console.error('[GET /api/draft] DB error:', err)
+    return NextResponse.json({ error: '서버 오류', code: 'INTERNAL_ERROR' }, { status: 500 })
+  }
 
   if (!draft) {
     cookieStore.delete(DRAFT_COOKIE)
@@ -114,7 +123,11 @@ export async function GET() {
   }
 
   if (draft.expiresAt < new Date()) {
-    await prisma.draft.delete({ where: { id: draft.id } })
+    try {
+      await prisma.draft.delete({ where: { id: draft.id } })
+    } catch (err) {
+      console.error('[GET /api/draft] cleanup error:', err)
+    }
     cookieStore.delete(DRAFT_COOKIE)
     return NextResponse.json({ error: '초안 없음', code: 'DRAFT_NOT_FOUND' }, { status: 404 })
   }
@@ -135,9 +148,15 @@ export async function DELETE(req: Request) {
 
   if (tokenRaw) {
     const tokenHash = hashDraftToken(tokenRaw)
-    await prisma.draft.deleteMany({ where: { tokenHash } })
+    try {
+      await prisma.draft.deleteMany({ where: { tokenHash } })
+    } catch (err) {
+      console.error('[DELETE /api/draft] DB error:', err)
+      return NextResponse.json({ error: '서버 오류', code: 'INTERNAL_ERROR' }, { status: 500 })
+    }
     cookieStore.delete(DRAFT_COOKIE)
   }
 
+  // 204: API_SPEC 명시 예외 (api-routes.md 참고)
   return new Response(null, { status: 204 })
 }
