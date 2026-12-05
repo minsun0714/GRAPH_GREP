@@ -8,7 +8,8 @@
 ## 환경변수 (`.env.local` 에 설정)
 
 ```
-DATABASE_URL=postgresql://...          # docker-compose.yml 기반 로컬 DB
+# 로컬 DB (docker-compose.yml: postgres:16, user/pass/db 모두 graphgrep)
+DATABASE_URL=postgresql://graphgrep:graphgrep@localhost:5432/graphgrep
 AUTH_SECRET=<openssl rand -base64 32>  # Auth.js 서명 비밀키
 GOOGLE_CLIENT_ID=....apps.googleusercontent.com
 GOOGLE_CLIENT_SECRET=GOCSPX-...
