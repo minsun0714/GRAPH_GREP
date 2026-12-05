@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { signIn } from 'next-auth/react'
 
-export function useGoogleLogin(hasOAuthError: boolean) {
+export function useGoogleLogin(hasOAuthError: boolean, isSend = false, destination?: string) {
   const [isPending, setIsPending] = useState(false)
   const [error, setError] = useState(
     hasOAuthError
@@ -24,7 +24,9 @@ export function useGoogleLogin(hasOAuthError: boolean) {
     setIsPending(true)
     setError('')
     try {
-      await signIn('google', { redirectTo: '/' })
+      await signIn('google', {
+        redirectTo: destination ?? `/chat?handoff=${isSend ? 'send' : 'restore'}`,
+      })
     } catch {
       setError('Google 로그인에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.')
       pending.current = false

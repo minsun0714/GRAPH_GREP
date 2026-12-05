@@ -2,9 +2,13 @@
 import Button from '@/components/ui/Button'
 import { useGoogleLogin } from '@/hooks/useGoogleLogin'
 
-type GoogleLoginButtonProps = { hasOAuthError: boolean }
-export default function GoogleLoginButton({ hasOAuthError }: GoogleLoginButtonProps) {
-  const { isPending, error, handleGoogleLogin } = useGoogleLogin(hasOAuthError)
+type GoogleLoginButtonProps = { hasOAuthError: boolean; isSend?: boolean; destination?: string }
+export default function GoogleLoginButton({
+  hasOAuthError,
+  isSend = false,
+  destination,
+}: GoogleLoginButtonProps) {
+  const { isPending, error, handleGoogleLogin } = useGoogleLogin(hasOAuthError, isSend, destination)
   return (
     <div>
       {error && (
