@@ -1,3 +1,5 @@
+export const instant = false
+
 import { auth } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import LoginScreen from '@/components/guest/LoginScreen'
