@@ -25,6 +25,8 @@ function generationToDto(g: {
   }
 }
 
+const STALE_STREAMING_MS = 5 * 60 * 1000
+
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await auth()
   if (!session?.user?.id) {
@@ -33,10 +35,37 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const { id } = await params
 
   try {
-    const gen = await prisma.generation.findFirst({ where: { id, userId: session.user.id } })
+    let gen = await prisma.generation.findFirst({ where: { id, userId: session.user.id } })
     if (!gen) {
       return NextResponse.json({ error: '없음', code: 'NOT_FOUND' }, { status: 404 })
     }
+
+    // 프로세스 크래시 후 영구 streaming 방지: 5분 초과 시 자동 failed
+    if (['queued', 'streaming'].includes(gen.status)) {
+      const isStale = Date.now() - gen.updatedAt.getTime() > STALE_STREAMING_MS
+      if (isStale) {
+        await prisma
+          .$transaction(async (tx) => {
+            await tx.generation.update({
+              where: { id },
+              data: { status: 'failed', errorCode: 'STALE_STREAMING' },
+            })
+            const ls = await tx.learningSession.findFirst({ where: { id: gen!.sessionId } })
+            if (ls?.activeGenerationId === id) {
+              await tx.learningSession.update({
+                where: { id: gen!.sessionId },
+                data: { activeGenerationId: null },
+              })
+            }
+          })
+          .catch(() => {})
+        gen = await prisma.generation.findFirst({ where: { id, userId: session.user.id } })
+        if (!gen) {
+          return NextResponse.json({ error: '없음', code: 'NOT_FOUND' }, { status: 404 })
+        }
+      }
+    }
+
     return NextResponse.json(
       { data: generationToDto(gen) },
       { headers: { 'Cache-Control': 'no-store' } }

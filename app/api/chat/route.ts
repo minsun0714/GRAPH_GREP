@@ -8,6 +8,7 @@ import { CHAT_SYSTEM_PROMPT, TITLE_GENERATION_PROMPT } from '@/lib/ai/prompts/ch
 import {
   checkIdempotency,
   storeIdempotencyResult,
+  reserveIdempotencyKey,
   hashBody,
   getIdempotencyKey,
 } from '@/lib/idempotency'
@@ -463,15 +464,42 @@ async function streamGenerationResponse(params: {
   const { userId, ls, userMsg, gen, idempKey, bh } = params
   const encoder = new TextEncoder()
 
-  // 멱등성 선점: 스트림 열기 전에 저장. 재연결 시 현재 generation 상태 반환 가능.
-  await storeIdempotencyResult({
+  // 원자적 멱등성 선점 (create, 경합 시 P2002)
+  const reserved = await reserveIdempotencyKey({
     userId,
     method: 'POST',
     path: '/api/chat',
     key: idempKey,
     bodyHash: bh,
     resourceRef: generationToDto(gen),
-  }).catch(() => {})
+  }).catch(() => true) // DB 오류는 선점 성공으로 간주해 스트림 계속
+
+  if (!reserved) {
+    // 경합 패배: 직전에 만든 generation을 취소하고 기존 generation 반환
+    await prisma
+      .$transaction(async (tx) => {
+        await tx.generation.update({ where: { id: gen.id }, data: { status: 'cancelled', errorCode: 'DUPLICATE_REQUEST' } })
+        await tx.learningSession.update({ where: { id: ls.id }, data: { activeGenerationId: null } })
+      })
+      .catch(() => {})
+
+    const winner = await prisma.idempotencyKey
+      .findUnique({
+        where: { userId_method_path_key: { userId, method: 'POST', path: '/api/chat', key: idempKey } },
+      })
+      .catch(() => null)
+    const ref = winner?.resourceRef as { id: string } | null
+    const currentGen = ref?.id
+      ? await prisma.generation.findFirst({ where: { id: ref.id, userId } }).catch(() => null)
+      : null
+    if (currentGen) {
+      return NextResponse.json(
+        { data: generationToDto(currentGen), replayed: true },
+        { headers: { 'Cache-Control': 'no-store' } }
+      )
+    }
+    return NextResponse.json({ error: '중복 요청', code: 'IDEMPOTENCY_CONFLICT' }, { status: 409 })
+  }
 
   const stream = new ReadableStream({
     async start(controller) {
