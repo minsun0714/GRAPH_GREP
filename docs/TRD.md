@@ -13,12 +13,12 @@
 
 ### 기술 목표
 
-| 목표 | 연결 요구사항 |
-|---|---|
-| AI 대화에서 개념·관계를 구조화된 데이터로 추출 | PRD 목표 1, 3단계 |
+| 목표                                                  | 연결 요구사항         |
+| ----------------------------------------------------- | --------------------- |
+| AI 대화에서 개념·관계를 구조화된 데이터로 추출        | PRD 목표 1, 3단계     |
 | 세션 그래프와 전체 그래프가 공유하는 데이터 모델 설계 | PRD 목표 1·3, 3·5단계 |
-| 위키 자동 생성 및 개념 단위 보완 가능 구조 | PRD 목표 2, 4단계 |
-| 추출 품질과 AI 호출 비용의 측정 가능성 확보 | PRD 기술 리스크 |
+| 위키 자동 생성 및 개념 단위 보완 가능 구조            | PRD 목표 2, 4단계     |
+| 추출 품질과 AI 호출 비용의 측정 가능성 확보           | PRD 기술 리스크       |
 
 ### 제약 사항
 
@@ -34,23 +34,23 @@
 
 ### 기능 요구사항 대응
 
-| PRD 단계 | 핵심 기술 과제 | 대응 전략 |
-|---|---|---|
-| 1단계 (인증) | 사용자별 데이터 격리 | Auth.js v5 세션 + DB 쿼리에 userId 조건 강제 |
-| 2단계 (채팅) | 스트리밍 응답, 대화 맥락 유지 | Vercel AI SDK `streamText`, messages 배열 전달 |
-| 3단계 (세션 그래프) | 개념·관계 추출, 노드 중복 통합 | AI `generateObject` + 구조화 출력, LLM 기반 개념 병합 |
-| 4단계 (위키) | 위키 자동 생성, 기존 위키 보완 | AI 생성 + 개념 단위 위키 저장, 중복 판단 LLM |
-| 5단계 (전체 그래프) | 세션 간 개념 통합, 대규모 그래프 탐색 | Concept 전역 테이블 활용, 단계적 렌더링 전략 |
+| PRD 단계            | 핵심 기술 과제                        | 대응 전략                                             |
+| ------------------- | ------------------------------------- | ----------------------------------------------------- |
+| 1단계 (인증)        | 사용자별 데이터 격리                  | Auth.js v5 세션 + DB 쿼리에 userId 조건 강제          |
+| 2단계 (채팅)        | 스트리밍 응답, 대화 맥락 유지         | Vercel AI SDK `streamText`, messages 배열 전달        |
+| 3단계 (세션 그래프) | 개념·관계 추출, 노드 중복 통합        | AI `generateObject` + 구조화 출력, LLM 기반 개념 병합 |
+| 4단계 (위키)        | 위키 자동 생성, 기존 위키 보완        | AI 생성 + 개념 단위 위키 저장, 중복 판단 LLM          |
+| 5단계 (전체 그래프) | 세션 간 개념 통합, 대규모 그래프 탐색 | Concept 전역 테이블 활용, 단계적 렌더링 전략          |
 
 ### 비기능 요구사항 대응
 
-| 항목 | 요구사항 | 대응 |
-|---|---|---|
-| 응답성 | 채팅 답변 첫 토큰 ≤ 2초 (목표) | 스트리밍 우선, SSE |
-| 추출 비동기 | 그래프 추출이 채팅 UX를 블로킹하지 않음 | 스트리밍 완료 후 비동기 추출 |
-| 데이터 격리 | 타 사용자 데이터 접근 불가 | 모든 쿼리에 userId 조건 |
-| 비용 추적 | AI 호출당 토큰 수·모델 기록 | Vercel AI SDK usage 콜백 활용 |
-| 품질 추적 | 추출에 사용된 프롬프트·모델 버전 기록 | Message에 extractionModelVersion 컬럼 |
+| 항목        | 요구사항                                | 대응                                  |
+| ----------- | --------------------------------------- | ------------------------------------- |
+| 응답성      | 채팅 답변 첫 토큰 ≤ 2초 (목표)          | 스트리밍 우선, SSE                    |
+| 추출 비동기 | 그래프 추출이 채팅 UX를 블로킹하지 않음 | 스트리밍 완료 후 비동기 추출          |
+| 데이터 격리 | 타 사용자 데이터 접근 불가              | 모든 쿼리에 userId 조건               |
+| 비용 추적   | AI 호출당 토큰 수·모델 기록             | Vercel AI SDK usage 콜백 활용         |
+| 품질 추적   | 추출에 사용된 프롬프트·모델 버전 기록   | Message에 extractionModelVersion 컬럼 |
 
 ---
 
@@ -58,46 +58,46 @@
 
 ### 3-1. 백엔드: Next.js API Routes vs Spring Boot
 
-| 항목 | Next.js API Routes ✅ | Spring Boot (후보) |
-|---|---|---|
-| 현재 상태 | **확정 (AGENTS.md)** | 후보 |
-| 운영 복잡도 | 단일 애플리케이션 | 별도 서버 운영 필요 |
-| 1인 개발 적합성 | 높음 | 낮음 |
-| AI SDK 통합 | Vercel AI SDK 네이티브 | Spring AI 별도 학습 |
-| 타입 공유 | 프론트·백 TypeScript 공유 | 불가 |
+| 항목            | Next.js API Routes ✅     | Spring Boot (후보)  |
+| --------------- | ------------------------- | ------------------- |
+| 현재 상태       | **확정 (AGENTS.md)**      | 후보                |
+| 운영 복잡도     | 단일 애플리케이션         | 별도 서버 운영 필요 |
+| 1인 개발 적합성 | 높음                      | 낮음                |
+| AI SDK 통합     | Vercel AI SDK 네이티브    | Spring AI 별도 학습 |
+| 타입 공유       | 프론트·백 TypeScript 공유 | 불가                |
 
 > **결정:** Next.js API Routes 유지. Spring Boot 전환 시 얻는 이점이 현재 규모에서 존재하지 않는다.
 
 ### 3-2. 그래프 저장소: PostgreSQL vs Neo4j
 
-| 항목 | PostgreSQL ✅ | Neo4j (후보) |
-|---|---|---|
-| 현재 상태 | **확정 (Neon via Prisma)** | 후보 |
-| 운영 비용 | Neon 무료 티어 | 별도 호스팅 필요 |
-| 개발 복잡도 | Prisma ORM으로 통일 | Cypher 쿼리 별도 학습 |
-| MVP 그래프 규모 | 수백~수천 노드 | 수백만 노드 이상 최적화 |
-| 그래프 순회 쿼리 | 2–3 depth join으로 충분 | 복잡한 순회 필요 시 유리 |
+| 항목             | PostgreSQL ✅              | Neo4j (후보)             |
+| ---------------- | -------------------------- | ------------------------ |
+| 현재 상태        | **확정 (Neon via Prisma)** | 후보                     |
+| 운영 비용        | Neon 무료 티어             | 별도 호스팅 필요         |
+| 개발 복잡도      | Prisma ORM으로 통일        | Cypher 쿼리 별도 학습    |
+| MVP 그래프 규모  | 수백~수천 노드             | 수백만 노드 이상 최적화  |
+| 그래프 순회 쿼리 | 2–3 depth join으로 충분    | 복잡한 순회 필요 시 유리 |
 
 > **결정:** PostgreSQL 유지. MVP 규모의 그래프는 RDB로 충분하다. 전체 그래프 순회가 복잡해질 경우 5단계 이후 Neo4j 마이그레이션을 재검토한다.
 
 ### 3-3. 벡터 검색: pgvector 도입 여부
 
-| 항목 | 미도입 (MVP 기본) | pgvector 도입 (옵션) |
-|---|---|---|
-| 개념 중복 판단 방식 | LLM 기반 판단 | 임베딩 유사도 사전 필터 |
-| 추가 인프라 | 없음 | Neon pgvector 익스텐션 (무료) |
-| 개발 비용 | 낮음 | 임베딩 생성·저장 로직 추가 |
-| 적합 시점 | 1–4단계 | 5단계 (전체 그래프) |
+| 항목                | 미도입 (MVP 기본) | pgvector 도입 (옵션)          |
+| ------------------- | ----------------- | ----------------------------- |
+| 개념 중복 판단 방식 | LLM 기반 판단     | 임베딩 유사도 사전 필터       |
+| 추가 인프라         | 없음              | Neon pgvector 익스텐션 (무료) |
+| 개발 비용           | 낮음              | 임베딩 생성·저장 로직 추가    |
+| 적합 시점           | 1–4단계           | 5단계 (전체 그래프)           |
 
 > **결정:** 1–4단계에서는 미도입. 5단계에서 개념 간 유사도 검색이 필요할 때 Neon pgvector 익스텐션을 활성화한다. Neon은 이미 pgvector를 지원하므로 별도 인프라 추가 없음.
 
 ### 3-4. 그래프 시각화: ReactFlow vs Cytoscape.js
 
-| 항목 | ReactFlow ✅ | Cytoscape.js (후보) |
-|---|---|---|
-| 현재 상태 | **확정 (AGENTS.md)** | 후보 |
-| React 통합 | 네이티브 | 별도 래핑 필요 |
-| 커스텀 노드 | JSX로 자유롭게 구현 가능 | 제한적 |
+| 항목        | ReactFlow ✅                 | Cytoscape.js (후보) |
+| ----------- | ---------------------------- | ------------------- |
+| 현재 상태   | **확정 (AGENTS.md)**         | 후보                |
+| React 통합  | 네이티브                     | 별도 래핑 필요      |
+| 커스텀 노드 | JSX로 자유롭게 구현 가능     | 제한적              |
 | 대규모 성능 | 수천 노드에서 성능 저하 가능 | 더 나은 렌더링 성능 |
 
 > **결정:** ReactFlow 유지. MVP 규모에서 성능 문제 발생 시 가상화(virtualization) 옵션 적용.
@@ -213,7 +213,16 @@ const userId = session.user.id
 
 **모든 DB 쿼리에 userId 조건을 포함한다.** `userId` 없는 전체 조회 쿼리는 작성하지 않는다.
 
-**회원 탈퇴:** User 삭제 시 하위 데이터(Session, Message, Concept, ConceptRelation, Wiki)를 Cascade Delete로 처리한다.
+**회원 탈퇴:** User 삭제 시 하위 데이터(Session, Message, Concept, ConceptRelation, Wiki, WikiSection)를 Cascade Delete로 처리한다.
+
+### OAuth 질문 초안 임시 저장
+
+비로그인 사용자가 질문을 작성하고 전송 시 → Google OAuth 리디렉션 → 돌아왔을 때 질문 복원이 필요하다.
+
+- **방식:** 서버 임시 저장 (세션 쿠키 기반). Auth.js가 OAuth state를 처리하는 흐름에서 질문 초안을 서버 세션에 함께 저장.
+- **구현:** OAuth 시작 전 `POST /api/draft` 로 질문 초안을 서버에 임시 저장 (익명 세션 쿠키로 식별). 로그인 완료 후 `GET /api/draft`로 복원 후 자동 전송.
+- **중복 전송 방지:** 초안 복원 후 한 번 사용하면 즉시 삭제. 복귀가 반복되어도 같은 질문이 중복 전송되지 않음.
+- **만료:** 초안은 24시간 후 자동 만료. 미완료 초안은 OAuth 흐름 완료 여부와 무관하게 정리.
 
 ---
 
@@ -238,7 +247,9 @@ erDiagram
     Concept ||--o{ ConceptRelation : source_of
     Concept ||--o{ ConceptRelation : target_of
     Concept ||--o| Wiki : documented_by
+    Wiki ||--o{ WikiSection : contains
     Wiki ||--o{ WikiSource : sourced_from
+    WikiSection }o--o{ Message : sourced_from
     WikiSource }o--|| Session : contributed_by
     Session ||--o{ ConceptRelation : extracted_from
     Message ||--o{ ConceptRelation : sourced_from
@@ -247,16 +258,20 @@ erDiagram
 ### 주요 테이블 설계 방향
 
 **Concept** (사용자별 전역 개념)
+
 - `id`, `userId`, `canonicalName` (정규화된 대표 명칭), `description`, `createdAt`
 
 **ConceptAlias** (추출된 원본 명칭 보존)
+
 - `id`, `conceptId`, `alias`, `sessionId`
 - 목적: "React", "리액트", "React.js"를 모두 보존하면서 하나의 Concept에 연결
 
 **SessionConcept** (세션 ↔ 개념 연결)
+
 - `id`, `sessionId`, `conceptId`, `x`, `y` (그래프 레이아웃), `createdAt`
 
 **ConceptRelation** (개념 간 관계)
+
 - `id`, `userId`, `sourceConceptId`, `targetConceptId`
 - `label` (관계 유형, `RELATION_TYPES` enum 값만 허용 — 10절 참고)
 - `direction` (directed / undirected)
@@ -265,22 +280,36 @@ erDiagram
 - `createdAt`
 
 **Wiki** (개념별 위키 문서)
-- `id`, `userId`, `conceptId`, `content` (마크다운), `aiModelVersion`, `promptVersion`, `updatedAt`
-- **Wiki 단위 = Concept.** 하나의 개념에 하나의 Wiki 문서만 존재한다.
-- 세션은 위키 생성을 트리거하지만 저장 단위는 Concept이다. 여러 세션이 같은 개념을 다루면 하나의 Wiki 문서가 보완된다.
-- 노드 클릭 시 이동 대상은 항상 `Wiki.id` (문서 편집·재생성 여부와 무관하게 유지).
 
-**WikiSource** (위키 기여 출처 추적)
+- `id`, `userId`, `conceptId`, `aiModelVersion`, `promptVersion`, `updatedAt`
+- **Wiki 단위 = Concept.** 하나의 개념에 하나의 Wiki 문서만 존재한다.
+- 위키 생성은 사용자 수동 요청 시에만 실행된다. 세션 종료 시 자동 생성 없음.
+- 노드 클릭 시 이동 대상: 해당 Wiki의 첫 번째 WikiSection(stableKey 기반 이동).
+
+**WikiSection** (위키 설명 영역 — P0)
+
+- `id`, `wikiId`, `stableKey` (UUID, 재정렬·편집 후에도 유지), `heading`, `content`, `order`, `createdAt`
+- 목적: 노드 클릭 → 해당 문단 직접 이동 UX의 핵심 의존 요소.
+- 여러 WikiSection 중 기본 이동 대상: 가장 작은 `order`의 WikiSection(첫 번째).
+
+**WikiSectionSource** (설명 영역 ↔ 메시지 출처 연결)
+
+- `id`, `wikiSectionId`, `messageId`, `sessionId`
+- 목적: 각 설명 영역이 어느 세션·메시지에서 도출되었는지 추적. 위키에서 "원본 대화 보기" 기능의 근거.
+
+**WikiSource** (위키 문서 수준 기여 세션 추적)
+
 - `id`, `wikiId`, `sessionId`, `messageId` (nullable — 세션 단위 기여는 messageId 없음)
 - 목적: "이 위키 내용이 어느 세션에서 나왔는가"를 역참조. 문단 순서나 내용이 바뀌어도 세션 연결은 `WikiSource`로 유지.
 - Docker 세션 → WikiSource(Container 위키, Docker 세션), K8s 세션 → WikiSource(Container 위키, K8s 세션)
 
 **Message**
+
 - `id`, `sessionId`, `role`, `content`, `createdAt`
 - `extractionStatus` (pending / done / failed / skipped)
 - `extractionModelVersion` (추출에 사용된 모델 버전)
 
-> **[미결정]** 세션 또는 위키가 삭제될 때 Concept과 ConceptRelation의 보존·삭제 기준을 3단계 개발 전에 결정한다. (PRD 미결정 사항 참고)
+> **[결정]** 세션 삭제 시 Concept, ConceptRelation, Wiki, WikiSection은 모두 보존된다. 해당 세션이 출처인 WikiSource, WikiSectionSource 참조만 제거된다.
 
 ---
 
@@ -288,11 +317,11 @@ erDiagram
 
 ### 통신 방식 선택
 
-| 목적 | 방식 | 이유 |
-|---|---|---|
-| 채팅 스트리밍 | Server-Sent Events (SSE) | Vercel AI SDK 기본 지원 |
+| 목적             | 방식                       | 이유                     |
+| ---------------- | -------------------------- | ------------------------ |
+| 채팅 스트리밍    | Server-Sent Events (SSE)   | Vercel AI SDK 기본 지원  |
 | 그래프 갱신 알림 | Polling 또는 SSE 추가 채널 | MVP에서는 polling이 단순 |
-| CRUD 작업 | REST (JSON) | 표준적, 단순 |
+| CRUD 작업        | REST (JSON)                | 표준적, 단순             |
 
 ### API 구조 (경로 설계 방향)
 
@@ -310,6 +339,9 @@ PATCH  /api/concepts/:id                # 개념 편집 (사용자 수정)
 GET    /api/wiki/:conceptId             # 위키 조회
 PUT    /api/wiki/:conceptId             # 위키 저장·갱신
 GET    /api/graph                       # 전체 그래프 (5단계)
+POST   /api/draft                       # 비로그인 질문 초안 임시 저장 (OAuth 전)
+GET    /api/draft                       # 초안 복원 (로그인 완료 후)
+DELETE /api/draft                       # 초안 사용 완료 후 삭제
 ```
 
 > 상세 API 명세(요청/응답 스키마, 에러 코드)는 별도 API 설계 문서의 책임으로 남긴다.
@@ -333,11 +365,11 @@ Vercel AI SDK의 `streamText`에 messages 배열을 전달한다. 클라이언�
 
 **MVP에서는 미처리.** 세션이 길어질 경우(메시지 수 기준 임계값 설정)에 대한 전략은 아래와 같다:
 
-| 방식 | 특징 |
-|---|---|
-| 오래된 메시지 단순 제거 | 구현 단순. 중요 맥락 손실 가능 |
-| 요약 삽입 | 요약 AI 호출 추가. 맥락 보존 |
-| pgvector RAG | 관련 메시지 검색 주입. 복잡도 높음 |
+| 방식                    | 특징                               |
+| ----------------------- | ---------------------------------- |
+| 오래된 메시지 단순 제거 | 구현 단순. 중요 맥락 손실 가능     |
+| 요약 삽입               | 요약 AI 호출 추가. 맥락 보존       |
+| pgvector RAG            | 관련 메시지 검색 주입. 복잡도 높음 |
 
 > **[미결정]** 세션 길이 임계값과 맥락 처리 방식을 2단계 개발 완료 후 실사용 패턴 기반으로 결정한다.
 
@@ -351,11 +383,11 @@ Vercel AI SDK의 `streamText`에 messages 배열을 전달한다. 클라이언�
 
 ### 추출 트리거 시점
 
-| 방식 | 장점 | 단점 |
-|---|---|---|
-| 메시지마다 추출 | 그래프 즉시 갱신 | AI 호출 증가, 중복 추출 위험 |
-| 스트리밍 완료 후 추출 ✅ | 채팅 UX 블로킹 없음, 1회 추출 | 갱신에 약간의 지연 |
-| 세션 종료 후 일괄 추출 | AI 호출 최소화 | 대화 중 그래프 갱신 불가 |
+| 방식                     | 장점                          | 단점                         |
+| ------------------------ | ----------------------------- | ---------------------------- |
+| 메시지마다 추출          | 그래프 즉시 갱신              | AI 호출 증가, 중복 추출 위험 |
+| 스트리밍 완료 후 추출 ✅ | 채팅 UX 블로킹 없음, 1회 추출 | 갱신에 약간의 지연           |
+| 세션 종료 후 일괄 추출   | AI 호출 최소화                | 대화 중 그래프 갱신 불가     |
 
 > **권장:** 스트리밍 완료 후 비동기 추출. 사용자는 채팅이 끝나면 그래프가 갱신되는 것을 확인한다.
 
@@ -372,13 +404,13 @@ Vercel AI SDK의 `streamText`에 messages 배열을 전달한다. 클라이언�
 ```typescript
 // lib/ai/schemas/extraction.ts
 const RELATION_TYPES = [
-  'extends',     // 상속·확장 (TypeScript extends React.Component)
-  'uses',        // 의존·사용 (Kubernetes uses Docker)
-  'implements',  // 구현 (class implements interface)
-  'is-a',        // 분류·인스턴스 (Pod is-a Kubernetes resource)
-  'part-of',     // 구성 요소 (Node is part-of Cluster)
-  'requires',    // 선행 조건 (Kubernetes requires Container Runtime)
-  'enables',     // 가능하게 함 (Docker enables containerization)
+  'extends', // 상속·확장 (TypeScript extends React.Component)
+  'uses', // 의존·사용 (Kubernetes uses Docker)
+  'implements', // 구현 (class implements interface)
+  'is-a', // 분류·인스턴스 (Pod is-a Kubernetes resource)
+  'part-of', // 구성 요소 (Node is part-of Cluster)
+  'requires', // 선행 조건 (Kubernetes requires Container Runtime)
+  'enables', // 가능하게 함 (Docker enables containerization)
 ] as const
 ```
 
@@ -391,19 +423,23 @@ const RELATION_TYPES = [
 ```typescript
 // lib/ai/schemas/extraction.ts
 const ExtractionSchema = z.object({
-  concepts: z.array(z.object({
-    name: z.string(),           // 추출된 원본 명칭 (예: "리액트")
-    canonicalName: z.string(),  // 영어 공식 명칭 (예: "React") — 프롬프트에서 강제
-    description: z.string(),
-    isSameAs: z.string().optional(), // 기존 개념 ID (중복 판단)
-  })),
-  relations: z.array(z.object({
-    source: z.string(),   // canonicalName
-    target: z.string(),
-    label: z.enum(RELATION_TYPES),  // 닫힌 어휘만 허용
-    direction: z.enum(['directed', 'undirected']),
-    sourceType: z.literal('extracted'),
-  })),
+  concepts: z.array(
+    z.object({
+      name: z.string(), // 추출된 원본 명칭 (예: "리액트")
+      canonicalName: z.string(), // 영어 공식 명칭 (예: "React") — 프롬프트에서 강제
+      description: z.string(),
+      isSameAs: z.string().optional(), // 기존 개념 ID (중복 판단)
+    })
+  ),
+  relations: z.array(
+    z.object({
+      source: z.string(), // canonicalName
+      target: z.string(),
+      label: z.enum(RELATION_TYPES), // 닫힌 어휘만 허용
+      direction: z.enum(['directed', 'undirected']),
+      sourceType: z.literal('extracted'),
+    })
+  ),
 })
 ```
 
@@ -452,8 +488,8 @@ flowchart TD
 
 ### 위키 생성 트리거
 
-- **자동:** 세션 종료(명시적 트리거 또는 일정 시간 비활동) 후 위키 초안 생성 제안
-- **수동:** 사용자가 세션 화면에서 "위키 생성" 버튼 클릭
+- **수동 전용:** 사용자가 그래프 노드 또는 개념 목록에서 "위키 만들기" 버튼을 직접 클릭.
+- 자동 생성 없음. 세션 종료, 답변 완료 등 이벤트 기반 자동 트리거 없음.
 
 ### Wiki 단위 및 연결 규칙
 
@@ -466,6 +502,7 @@ WikiSource ────────▶ Session        원본 세션 역참조 (�
 ```
 
 **예시 — 컨테이너가 두 세션에 등장하는 경우:**
+
 1. Docker 세션 종료 → Concept "Container" 존재 확인 → Wiki 없음 → 초안 생성 → WikiSource(wikiId, dockerSessionId) 저장
 2. K8s 세션 종료 → Concept "Container" 확인 → Wiki 있음 → 보완 → WikiSource(wikiId, k8sSessionId) 추가
 3. 노드 클릭 시 → Wiki 문서 하나 + 기여 세션 목록(Docker, K8s) 표시
@@ -474,7 +511,7 @@ WikiSource ────────▶ Session        원본 세션 역참조 (�
 
 ```mermaid
 flowchart TD
-    A[세션 종료 or 수동 요청] --> B[세션에서 등장한 Concept 목록 조회]
+    A[사용자가 개념 선택 → 위키 만들기 클릭] --> B[선택한 Concept 확인]
     B --> C{각 Concept에 Wiki 존재?}
     C -->|없음| D[AI: 세션 대화 기반 위키 초안 생성]
     C -->|있음| E[AI: 기존 Wiki + 신규 세션 대화 비교]
@@ -488,9 +525,10 @@ flowchart TD
 
 ### 위키 편집
 
-사용자가 직접 편집한 내용은 `isUserEdited` 플래그로 관리한다. AI 재생성 시 사용자 편집 내용을 덮어쓰지 않는다.
+MVP에서는 위키 편집 기능을 제공하지 않는다. 위키는 AI 생성·보완 전용으로 동작한다.
 
-> **[미결정]** 위키 편집기 형식(마크다운 에디터 vs 블록 에디터)은 4단계 개발 착수 전에 결정한다.
+- `isUserEdited` 플래그 불필요 (편집 없음).
+- 편집 기능은 1차 릴리즈 이후 별도 설계한다.
 
 ---
 
@@ -509,10 +547,10 @@ Concept는 이미 사용자 단위 전역 테이블이다. 1–4단계에서 쌓
 
 ### 실시간 계산 vs 저장·갱신 비교
 
-| 방식 | 특징 |
-|---|---|
+| 방식                 | 특징                                                  |
+| -------------------- | ----------------------------------------------------- |
 | 실시간 계산 ✅ (MVP) | 항상 최신 데이터. 쿼리 비용은 작은 규모에서 무시 가능 |
-| 별도 캐시 테이블 | 대규모 성능 최적화. MVP에서는 불필요한 복잡도 |
+| 별도 캐시 테이블     | 대규모 성능 최적화. MVP에서는 불필요한 복잡도         |
 
 > **결정:** 5단계 MVP에서는 실시간 계산. 그래프 규모가 커져 성능 문제가 실측될 때 캐시 전략을 도입한다.
 
@@ -534,29 +572,30 @@ Concept는 이미 사용자 단위 전역 테이블이다. 1–4단계에서 쌓
 ```
 
 이 접근의 효과:
+
 - `name: "리액트"`, `canonicalName: "React"` → DB에서 `canonicalName = "React"`로 exact match
 - 한국어·약어·버전 표기가 섞여도 canonicalName 기준으로 단일 Concept에 연결
 - "리액트"는 ConceptAlias에 보존되어 사용자가 어떤 표현을 썼는지 추적 가능
 
 ### 접근 방식 비교
 
-| 방식 | 정확도 | 비용 | 속도 | 적합 시점 |
-|---|---|---|---|---|
-| 프롬프트 canonicalName 강제 ✅ | 높음 (기술 도메인) | 없음 (추출 호출에 포함) | 빠름 | 1–4단계 핵심 |
-| 문자열 정규화 (소문자, 공백) | 낮음 | 없음 | 빠름 | 보조 전처리 |
-| 임베딩 유사도 (pgvector) | 중간 | 임베딩 생성 비용 | 중간 | 5단계 |
-| LLM 별도 병합 판단 | 높음 | 추가 AI 호출 | 느림 | 엣지 케이스 대응 |
+| 방식                           | 정확도             | 비용                    | 속도 | 적합 시점        |
+| ------------------------------ | ------------------ | ----------------------- | ---- | ---------------- |
+| 프롬프트 canonicalName 강제 ✅ | 높음 (기술 도메인) | 없음 (추출 호출에 포함) | 빠름 | 1–4단계 핵심     |
+| 문자열 정규화 (소문자, 공백)   | 낮음               | 없음                    | 빠름 | 보조 전처리      |
+| 임베딩 유사도 (pgvector)       | 중간               | 임베딩 생성 비용        | 중간 | 5단계            |
+| LLM 별도 병합 판단             | 높음               | 추가 AI 호출            | 느림 | 엣지 케이스 대응 |
 
 ### 권장 전략 (단계별)
 
 **1–4단계:**
+
 1. 추출 프롬프트에서 `canonicalName` = 영어 공식 명칭 강제
 2. `canonicalName` 기준 exact match로 기존 Concept 조회 (대소문자 무시)
 3. exact match 실패 시, 기존 Concept 목록을 LLM에 전달해 병합 여부 판단 (엣지 케이스)
 4. 사용자가 직접 노드를 병합·삭제할 수 있는 UI 제공 (최후 안전망)
 
-**5단계 (추가):**
-5. pgvector 임베딩 유사도 사전 필터 → LLM 호출 대상 범위 축소
+**5단계 (추가):** 5. pgvector 임베딩 유사도 사전 필터 → LLM 호출 대상 범위 축소
 
 ### 동음이의어 처리
 
@@ -580,11 +619,11 @@ POST /api/chat → 스트리밍 응답 → 완료 → 추출 함수 호출 (awai
 
 ### 클라이언트 상태 관리
 
-| 상태 | 위치 |
-|---|---|
-| 채팅 메시지 | Vercel AI SDK `useChat` 훅 |
+| 상태        | 위치                                           |
+| ----------- | ---------------------------------------------- |
+| 채팅 메시지 | Vercel AI SDK `useChat` 훅                     |
 | 세션 그래프 | 서버에서 polling 또는 SSE로 수신 후 로컬 state |
-| 세션 목록 | Server Component (캐싱 활용) |
+| 세션 목록   | Server Component (캐싱 활용)                   |
 
 ---
 
@@ -592,15 +631,16 @@ POST /api/chat → 스트리밍 응답 → 완료 → 추출 함수 호출 (awai
 
 ### 트랜잭션 단위
 
-| 작업 | 트랜잭션 처리 |
-|---|---|
-| 메시지 저장 (user + assistant) | 단일 트랜잭션 (Prisma) |
-| Concept upsert + SessionConcept + ConceptRelation | 단일 트랜잭션 |
-| 위키 저장 + promptVersion 기록 | 단일 트랜잭션 |
+| 작업                                              | 트랜잭션 처리          |
+| ------------------------------------------------- | ---------------------- |
+| 메시지 저장 (user + assistant)                    | 단일 트랜잭션 (Prisma) |
+| Concept upsert + SessionConcept + ConceptRelation | 단일 트랜잭션          |
+| 위키 저장 + promptVersion 기록                    | 단일 트랜잭션          |
 
 ### 부분 실패 처리
 
 추출 트랜잭션 실패 시:
+
 - `Message.extractionStatus = 'failed'` 기록
 - 이미 저장된 메시지는 유지 (채팅 이력은 추출 실패와 무관하게 보존)
 - 그래프 데이터 없이 세션 사용 가능 (그래프가 비어있는 상태)
@@ -617,11 +657,11 @@ POST /api/chat → 스트리밍 응답 → 완료 → 추출 함수 호출 (awai
 
 ### AI 호출 실패 재시도
 
-| 실패 유형 | 처리 방식 |
-|---|---|
-| 네트워크 타임아웃 | 클라이언트 재시도 버튼 (PRD 2단계 요구사항) |
+| 실패 유형         | 처리 방식                                       |
+| ----------------- | ----------------------------------------------- |
+| 네트워크 타임아웃 | 클라이언트 재시도 버튼 (PRD 2단계 요구사항)     |
 | 추출 AI 호출 실패 | extractionStatus = 'failed' 기록, 나중에 재시도 |
-| 위키 생성 실패 | 사용자에게 에러 표시 + 재시도 버튼 |
+| 위키 생성 실패    | 사용자에게 에러 표시 + 재시도 버튼              |
 
 ---
 
@@ -629,13 +669,13 @@ POST /api/chat → 스트리밍 응답 → 완료 → 추출 함수 호출 (awai
 
 ### 세션당 AI 호출 유형
 
-| 호출 | 시점 | 토큰 규모 (추정) |
-|---|---|---|
-| 채팅 응답 (streamText) | 메시지마다 | 대화 이력 누적 |
-| 개념·관계 추출 (generateObject) | 메시지 쌍마다 | 메시지 쌍 + 기존 개념 목록 |
-| 세션 제목 생성 (generateText) | 첫 메시지 완료 후 1회 | 소량 |
-| 위키 생성 (generateText) | 세션 종료 시 1회 | 세션 대화 전체 |
-| 개념 병합 판단 (generateText) | 신규 개념 등장 시 | 소량 |
+| 호출                            | 시점                  | 토큰 규모 (추정)           |
+| ------------------------------- | --------------------- | -------------------------- |
+| 채팅 응답 (streamText)          | 메시지마다            | 대화 이력 누적             |
+| 개념·관계 추출 (generateObject) | 메시지 쌍마다         | 메시지 쌍 + 기존 개념 목록 |
+| 세션 제목 생성 (generateText)   | 첫 메시지 완료 후 1회 | 소량                       |
+| 위키 생성 (generateText)        | 세션 종료 시 1회      | 세션 대화 전체             |
+| 개념 병합 판단 (generateText)   | 신규 개념 등장 시     | 소량                       |
 
 ### 비용 절감 전략
 
@@ -653,12 +693,12 @@ Vercel AI SDK의 `onFinish` 콜백에서 `usage.promptTokens`, `usage.completion
 
 ### 평가 항목 및 측정 방식
 
-| 항목 | 평가 방법 | 담당 |
-|---|---|---|
-| 개념 추출 품질 | 추출된 개념 중 무관/누락 개념 비율 | 개발자 직접 검토 (MVP) |
-| 관계 추출 품질 | 관계 레이블 정확성, 방향 오류 | 개발자 직접 검토 (MVP) |
+| 항목             | 평가 방법                                          | 담당                   |
+| ---------------- | -------------------------------------------------- | ---------------------- |
+| 개념 추출 품질   | 추출된 개념 중 무관/누락 개념 비율                 | 개발자 직접 검토 (MVP) |
+| 관계 추출 품질   | 관계 레이블 정확성, 방향 오류                      | 개발자 직접 검토 (MVP) |
 | 개념 병합 정확도 | 오병합(다른 개념 통합)·미병합(같은 개념 분리) 비율 | 개발자 직접 검토 (MVP) |
-| 위키 생성 품질 | 사용자 편집 비율 (많이 편집 = 낮은 품질) | 위키 편집률 측정 |
+| 위키 생성 품질   | 사용자 편집 비율 (많이 편집 = 낮은 품질)           | 위키 편집률 측정       |
 
 ### 품질 추적 인프라
 
@@ -672,11 +712,11 @@ Vercel AI SDK의 `onFinish` 콜백에서 `usage.promptTokens`, `usage.completion
 
 ### 계층별 전략
 
-| 계층 | 도구 | 대상 |
-|---|---|---|
-| 단위 테스트 | Vitest | normalize.ts, merge.ts, 개념 병합 로직 |
-| 통합 테스트 | Vitest + 실제 Neon DB | API route (인증 mock, DB 실제 연결) |
-| E2E 테스트 | Playwright MCP | 채팅 → 그래프 갱신 핵심 흐름 |
+| 계층        | 도구                  | 대상                                   |
+| ----------- | --------------------- | -------------------------------------- |
+| 단위 테스트 | Vitest                | normalize.ts, merge.ts, 개념 병합 로직 |
+| 통합 테스트 | Vitest + 실제 Neon DB | API route (인증 mock, DB 실제 연결)    |
+| E2E 테스트  | Playwright MCP        | 채팅 → 그래프 갱신 핵심 흐름           |
 
 ### AI 호출 테스트 처리
 
@@ -702,11 +742,11 @@ Vercel AI SDK의 `onFinish` 콜백에서 `usage.promptTokens`, `usage.completion
 
 ### 모니터링 (MVP 최소 항목)
 
-| 항목 | 방법 |
-|---|---|
-| AI 호출 비용 추적 | DB에 usage 기록 → 집계 쿼리 |
-| 추출 실패율 | `Message.extractionStatus = 'failed'` 비율 집계 |
-| 세션·위키 생성 현황 | DB 집계 (PRD 성공 지표 측정) |
+| 항목                | 방법                                            |
+| ------------------- | ----------------------------------------------- |
+| AI 호출 비용 추적   | DB에 usage 기록 → 집계 쿼리                     |
+| 추출 실패율         | `Message.extractionStatus = 'failed'` 비율 집계 |
+| 세션·위키 생성 현황 | DB 집계 (PRD 성공 지표 측정)                    |
 
 ---
 
@@ -714,11 +754,11 @@ Vercel AI SDK의 `onFinish` 콜백에서 `usage.promptTokens`, `usage.completion
 
 ### 확정 인프라
 
-| 구성요소 | 서비스 | 비고 |
-|---|---|---|
-| 프론트엔드 + API | Vercel | Next.js 최적화 배포, 무료 티어 |
-| 데이터베이스 | Neon (serverless Postgres) | 무료 티어, Prisma 연동 |
-| AI Provider | Anthropic / OpenAI | env 기반 전환 가능 |
+| 구성요소         | 서비스                     | 비고                           |
+| ---------------- | -------------------------- | ------------------------------ |
+| 프론트엔드 + API | Vercel                     | Next.js 최적화 배포, 무료 티어 |
+| 데이터베이스     | Neon (serverless Postgres) | 무료 티어, Prisma 연동         |
+| AI Provider      | Anthropic / OpenAI         | env 기반 전환 가능             |
 
 ### 추가 인프라 없음
 
@@ -786,26 +826,26 @@ OPENAI_API_KEY=
 
 ## 24. 기술적 리스크 및 대응 방안
 
-| 리스크 | 가능성 | 영향 | 대응 방안 |
-|---|---|---|---|
-| 개념 중복 통합 품질 저하 | 높음 | 중간 | LLM 프롬프트 반복 개선, 사용자 수동 편집 허용 |
-| 세션 대화 길어 컨텍스트 초과 | 중간 | 낮음 (MVP 초기) | 메시지 수 임계값 설정, 경고 UI |
-| 전체 그래프 렌더링 성능 저하 | 중간 | 중간 (5단계) | 클러스터링, 뷰포트 기반 렌더링 |
-| AI 추출 호출 비용 초과 | 중간 | 중간 | 저비용 추출 모델 분리, 호출 모니터링 |
-| 동음이의어 오병합 | 중간 | 낮음 | 맥락 포함 LLM 판단, 사용자 수정 허용 |
-| Vercel AI SDK Next.js 16 호환성 | 낮음 | 높음 | npm install 후 node_modules/next/dist/docs 확인 (AGENTS.md 필수) |
+| 리스크                          | 가능성 | 영향            | 대응 방안                                                        |
+| ------------------------------- | ------ | --------------- | ---------------------------------------------------------------- |
+| 개념 중복 통합 품질 저하        | 높음   | 중간            | LLM 프롬프트 반복 개선, 사용자 수동 편집 허용                    |
+| 세션 대화 길어 컨텍스트 초과    | 중간   | 낮음 (MVP 초기) | 메시지 수 임계값 설정, 경고 UI                                   |
+| 전체 그래프 렌더링 성능 저하    | 중간   | 중간 (5단계)    | 클러스터링, 뷰포트 기반 렌더링                                   |
+| AI 추출 호출 비용 초과          | 중간   | 중간            | 저비용 추출 모델 분리, 호출 모니터링                             |
+| 동음이의어 오병합               | 중간   | 낮음            | 맥락 포함 LLM 판단, 사용자 수정 허용                             |
+| Vercel AI SDK Next.js 16 호환성 | 낮음   | 높음            | npm install 후 node_modules/next/dist/docs 확인 (AGENTS.md 필수) |
 
 ---
 
 ## 25. 기술적 미결정 사항
 
-| 항목 | 내용 | 결정 필요 시점 |
-|---|---|---|
-| 그래프 갱신 클라이언트 알림 방식 | polling (단순) vs 추출용 SSE 채널 별도 개설 | 3단계 개발 착수 전 |
-| 추출 단위 | 메시지 쌍마다 vs N턴 누적 후 추출 | 3단계 개발 착수 전 |
-| 개념 병합 LLM 호출 최적화 | 매 추출마다 vs 배치 처리 | 3단계 완료 후 비용 측정 기반 결정 |
-| 위키 편집기 형식 | 마크다운 에디터 vs 블록 에디터 | 4단계 개발 착수 전 (PRD 미결정 항목) |
-| 세션·위키 삭제 시 Concept 보존 기준 | 세션 삭제 시 Concept는 유지? 삭제? | 3단계 개발 착수 전 |
-| 전체 그래프 Concept 중복 통합 시점 | 실시간(추출 시마다) vs 배치(5단계 별도 작업) | 5단계 착수 전 |
-| AI 추출 모델 분리 여부 | 채팅과 추출에 같은 모델 사용 vs 저비용 모델 분리 | 2단계 완료 후 비용 측정 기반 결정 |
-| `Message.extractionStatus = 'failed'` 자동 재시도 | 수동 재시도만 vs 자동 재시도 큐 도입 | MVP 운영 중 실패율 측정 후 결정 |
+| 항목                                              | 내용                                             | 결정 필요 시점                       |
+| ------------------------------------------------- | ------------------------------------------------ | ------------------------------------ |
+| 그래프 갱신 클라이언트 알림 방식                  | polling (단순) vs 추출용 SSE 채널 별도 개설      | 3단계 개발 착수 전                   |
+| 추출 단위                                         | 메시지 쌍마다 vs N턴 누적 후 추출                | 3단계 개발 착수 전                   |
+| 개념 병합 LLM 호출 최적화                         | 매 추출마다 vs 배치 처리                         | 3단계 완료 후 비용 측정 기반 결정    |
+| 위키 편집기 형식                                  | 마크다운 에디터 vs 블록 에디터                   | 4단계 개발 착수 전 (PRD 미결정 항목) |
+| 세션·위키 삭제 시 Concept 보존 기준               | 세션 삭제 시 Concept는 유지? 삭제?               | 3단계 개발 착수 전                   |
+| 전체 그래프 Concept 중복 통합 시점                | 실시간(추출 시마다) vs 배치(5단계 별도 작업)     | 5단계 착수 전                        |
+| AI 추출 모델 분리 여부                            | 채팅과 추출에 같은 모델 사용 vs 저비용 모델 분리 | 2단계 완료 후 비용 측정 기반 결정    |
+| `Message.extractionStatus = 'failed'` 자동 재시도 | 수동 재시도만 vs 자동 재시도 큐 도입             | MVP 운영 중 실패율 측정 후 결정      |
