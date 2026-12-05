@@ -1,8 +1,8 @@
 import Link from 'next/link'
 import GoogleLoginButton from './GoogleLoginButton'
 
-type LoginScreenProps = { isSend: boolean; hasOAuthError: boolean }
-export default function LoginScreen({ isSend, hasOAuthError }: LoginScreenProps) {
+type LoginScreenProps = { isSend: boolean; hasOAuthError: boolean; destination?: string }
+export default function LoginScreen({ isSend, hasOAuthError, destination }: LoginScreenProps) {
   return (
     <main className="gg-system flex min-h-dvh flex-col bg-[var(--gg-ground)] px-6 text-[var(--gg-text)]">
       <header className="mx-auto w-full max-w-7xl py-6">
@@ -20,11 +20,16 @@ export default function LoginScreen({ isSend, hasOAuthError }: LoginScreenProps)
         <div className="my-8 border-y border-[var(--gg-border)] py-6">
           <h2 className="font-semibold">질문은 그대로 이어갈 수 있어요</h2>
           <p id="auth-notice" className="mt-2 text-sm leading-7 text-[var(--gg-muted)]">
-            Google 로그인 후 작성한 질문을 복원해요. 채팅 기능은 아직 준비 중이라 질문이 자동으로
-            전송되지는 않아요.
+            {isSend
+              ? 'Google 로그인 후 작성한 질문을 한 번 전송하고 답변을 이어가요.'
+              : 'Google 로그인 후 질문만 복원해요. 전송 버튼을 누르기 전에는 보내지 않아요.'}
           </p>
         </div>
-        <GoogleLoginButton hasOAuthError={hasOAuthError} />
+        <GoogleLoginButton
+          hasOAuthError={hasOAuthError}
+          isSend={isSend}
+          destination={destination}
+        />
         <Link
           href="/"
           className="mt-4 flex min-h-12 items-center justify-center rounded-lg border border-[var(--gg-border)] px-4 font-medium text-[var(--gg-muted)] hover:bg-white"

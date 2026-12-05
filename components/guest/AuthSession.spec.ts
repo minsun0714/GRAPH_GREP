@@ -32,11 +32,12 @@ test.afterEach(async () => {
   if (userId) await prisma.user.delete({ where: { id: userId } })
 })
 
-test('실제 DB 세션으로 로그인 상태를 표시하고 로그인 화면 재진입을 막는다', async ({ page }) => {
+test('실제 DB 세션으로 홈과 로그인에서 학습 공간으로 이동한다', async ({ page }) => {
   await page.goto(BASE_URL)
-  await expect(page.getByText('인증 연결 테스트 · 로그인됨')).toBeVisible()
-  await expect(page.getByRole('button', { name: '채팅 연결 준비 중', exact: true })).toBeDisabled()
+  await expect(page).toHaveURL(`${BASE_URL}/chat`)
+  await expect(page.getByText('인증 연결 테스트', { exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '어떤 개념이 궁금한가요?' })).toBeVisible()
   await page.goto(`${BASE_URL}/login`)
-  await expect(page).toHaveURL(`${BASE_URL}/`)
-  await expect(page.getByText('인증 연결 테스트 · 로그인됨')).toBeVisible()
+  await expect(page).toHaveURL(`${BASE_URL}/chat`)
+  await expect(page.getByRole('textbox', { name: '질문', exact: true })).toBeEnabled()
 })
