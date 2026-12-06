@@ -67,6 +67,9 @@ export default function NodeDetailPanel({
           event.preventDefault()
           editor.handleClose()
         }}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) editor.handleClose()
+        }}
         className="m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl bg-white p-6 text-[var(--gg-text)] shadow-xl backdrop:bg-black/30"
       >
         <form

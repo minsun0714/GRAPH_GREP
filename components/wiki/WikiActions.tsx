@@ -5,6 +5,7 @@ import type { WikiAdapter, WikiSelection } from '@/hooks/wiki/contracts'
 import type { Source } from '@/types/api'
 import Button from '@/components/ui/Button'
 import Select from '@/components/ui/Select'
+import WikiSourceChoices from './WikiSourceChoices'
 import { ErrorToast } from '@/components/ui/Toast'
 type WikiActionsProps = {
   adapter: WikiAdapter
@@ -97,6 +98,9 @@ export default function WikiActions({
           event.preventDefault()
           actions.handleClose()
         }}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) actions.handleClose()
+        }}
         className="m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl border border-[var(--gg-border)] bg-white p-6 text-[var(--gg-text)] backdrop:bg-black/30"
       >
         <h2 id={titleId} className="text-xl font-semibold">
@@ -109,26 +113,33 @@ export default function WikiActions({
           </p>
         ) : (
           <div className="mt-5">
-            {sources.length ? (
-              <Select
-                portalContainer={actions.dialogElement}
-                label="출처 대화"
+            {actions.action === 'read' && (
+              <WikiSourceChoices
+                sources={sources}
                 value={actions.sourceId}
-                onValueChange={actions.setSourceId}
-                options={sources.map((source) => ({
-                  value: source.sessionId,
-                  label: source.sessionTitle,
-                }))}
-                allowClear={actions.action === 'read'}
-                clearLabel="기본 문단 보기"
-                placeholder={actions.action === 'read' ? '기본 문단 보기' : '대화를 선택해 주세요'}
                 disabled={actions.pending}
+                onChange={actions.setSourceId}
               />
-            ) : (
-              <p className="text-sm leading-7 text-[var(--gg-muted)]">
-                남아 있는 출처 대화가 없어요.
-              </p>
             )}
+            {actions.action !== 'read' &&
+              (sources.length ? (
+                <Select
+                  portalContainer={actions.dialogElement}
+                  label="출처 대화"
+                  value={actions.sourceId}
+                  onValueChange={actions.setSourceId}
+                  options={sources.map((source) => ({
+                    value: source.sessionId,
+                    label: source.sessionTitle,
+                  }))}
+                  placeholder="대화를 선택해 주세요"
+                  disabled={actions.pending}
+                />
+              ) : (
+                <p className="text-sm leading-7 text-[var(--gg-muted)]">
+                  남아 있는 출처 대화가 없어요.
+                </p>
+              ))}
             <p className="mt-3 text-sm leading-6 text-[var(--gg-muted)]">
               {actions.action === 'read'
                 ? '선택한 대화와 관련된 문단으로 이동해요. 내용은 바뀌지 않아요.'

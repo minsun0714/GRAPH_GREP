@@ -109,6 +109,9 @@ export default function SessionSidebar(props: SessionSidebarProps) {
           event.preventDefault()
           handleClose()
         }}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) handleClose()
+        }}
         className="gg-system gg-dialog m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-white p-6 text-[var(--gg-text)] backdrop:bg-black/30"
       >
         <form
