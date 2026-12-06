@@ -2,6 +2,7 @@
 import type { GraphAdapter, GraphNode } from '@/hooks/graph/contracts'
 import { useConceptEditor } from '@/hooks/useConceptEditor'
 import Button from '@/components/ui/Button'
+import { ErrorToast } from '@/components/ui/Toast'
 type NodeDetailPanelProps = {
   node: GraphNode
   sessionId: string
@@ -34,7 +35,7 @@ export default function NodeDetailPanel({
       </p>
       <p className="mt-3 text-sm text-[var(--gg-muted)]">
         {node.wikiTarget
-          ? '연결된 위키가 있어요. 위키 읽기는 다음 단계에서 제공해요.'
+          ? '연결된 위키가 있어요. 그래프에서 개념을 선택하면 바로 읽을 수 있어요.'
           : '아직 작성된 위키가 없어요.'}
       </p>
       {editor.detail && (
@@ -42,9 +43,9 @@ export default function NodeDetailPanel({
           연결된 출처 {editor.detail.sources.length}개
         </p>
       )}
+      <ErrorToast error={!editor.mode ? editor.error : null} />
       {!editor.mode && editor.error && (
-        <div role="alert" className="mt-3 text-sm text-[#a33c36]">
-          {editor.error}
+        <div className="mt-3">
           <Button variant="quiet" onClick={editor.handleReload}>
             개념 다시 불러오기
           </Button>
@@ -65,6 +66,9 @@ export default function NodeDetailPanel({
         onCancel={(event) => {
           event.preventDefault()
           editor.handleClose()
+        }}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) editor.handleClose()
         }}
         className="m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl bg-white p-6 text-[var(--gg-text)] shadow-xl backdrop:bg-black/30"
       >
@@ -117,11 +121,7 @@ export default function NodeDetailPanel({
             />
             모든 세션에 적용되는 것을 확인했어요.
           </label>
-          {editor.error && (
-            <p role="alert" className="mt-3 text-sm leading-6 text-[#a33c36]">
-              {editor.error}
-            </p>
-          )}
+          <ErrorToast error={editor.error} />
           <div className="mt-6 flex justify-end gap-2">
             <Button variant="secondary" disabled={editor.busy} onClick={editor.handleClose}>
               취소

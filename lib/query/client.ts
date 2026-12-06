@@ -21,6 +21,7 @@ export const queryKeys = {
   messages: (id: string, cursor?: string) => ['session', id, 'messages', cursor ?? null] as const,
   generation: (id: string) => ['generation', id] as const,
   graphs: ['graphs'] as const,
+  globalGraph: (query: string) => ['graphs', 'global', query] as const,
   graph: (id: string) => ['graphs', id] as const,
   concepts: ['concepts'] as const,
   concept: (id: string, sessionId: string) => ['concepts', id, sessionId] as const,

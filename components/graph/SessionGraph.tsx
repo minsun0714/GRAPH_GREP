@@ -5,7 +5,10 @@ import { useSessionGraph } from '@/hooks/useSessionGraph'
 import { graphApiAdapter } from '@/hooks/graph/apiAdapter'
 import type { ConceptSelection, GraphAdapter } from '@/hooks/graph/contracts'
 import type { GraphView } from '@/hooks/graph/layout'
+import WikiCreateAction from '@/components/wiki/WikiCreateAction'
 import Button from '@/components/ui/Button'
+import { ErrorToast } from '@/components/ui/Toast'
+import Spinner from '@/components/ui/Spinner'
 import KnowledgeGraph from './KnowledgeGraph'
 import NodeDetailPanel from './NodeDetailPanel'
 
@@ -28,7 +31,7 @@ export default function SessionGraph({
   onOpenWiki,
 }: SessionGraphProps) {
   const model = useSessionGraph(sessionId, enabled, refreshKey, adapter)
-  const { selected, handleSelect, handleClose } = useGraphSelection(
+  const { selected, showDetails, handleDetails, handleSelect, handleClose } = useGraphSelection(
     model.graph,
     sessionId,
     onOpenWiki
@@ -50,6 +53,10 @@ export default function SessionGraph({
           연결을 따라 살펴보고, 개념을 눌러 자세히 읽어보세요.
         </p>
       </div>
+      <ErrorToast error={model.error} />
+      {failed.map((extraction) => (
+        <ErrorToast key={extraction.id} error="개념 추출에 실패했어요. 기존 그래프는 그대로예요." />
+      ))}
       <div aria-live="polite" className="max-h-44 shrink-0 overflow-y-auto px-5 text-sm leading-6">
         {pending.length > 0 && (
           <p className="mb-3 rounded-lg bg-[#fbf0db] px-3 py-2 text-[#805b19]">
@@ -57,33 +64,27 @@ export default function SessionGraph({
           </p>
         )}
         {failed.map((extraction, index) => (
-          <div
-            key={extraction.id}
-            className="mb-3 rounded-lg bg-[#faedec] px-3 py-2 text-[#a33c36]"
-          >
-            <p>
-              개념 추출에 실패했어요. 기존 그래프는 그대로예요.
-              {failed.length > 1 && ` (${index + 1}/${failed.length})`}
-            </p>
+          <div key={extraction.id} className="mb-3">
             <Button
               variant="quiet"
               disabled={model.retrying.includes(extraction.id)}
               onClick={() => void model.handleRetry(extraction.id)}
             >
-              {model.retrying.includes(extraction.id) ? '재시도 요청 중…' : '추출 다시 시도'}
+              {model.retrying.includes(extraction.id)
+                ? '재시도 요청 중…'
+                : `추출 다시 시도${failed.length > 1 ? ` (${index + 1}/${failed.length})` : ''}`}
             </Button>
           </div>
         ))}
         {model.error && (
-          <div role="alert" className="mb-3 text-[#a33c36]">
-            <p>{model.error}</p>
+          <div className="mb-3 flex flex-wrap gap-2">
             <Button variant="quiet" onClick={() => void model.handleRefresh()}>
               그래프 다시 불러오기
             </Button>
             {model.error.includes('로그인') && (
               <Link
                 href={`/login?intent=restore&returnTo=${encodeURIComponent(`/chat/${sessionId}`)}`}
-                className="underline"
+                className="text-sm underline"
               >
                 다시 로그인
               </Link>
@@ -92,11 +93,8 @@ export default function SessionGraph({
         )}
       </div>
       {model.loading && (
-        <div
-          role="status"
-          className="flex flex-1 items-center justify-center p-6 text-sm text-[var(--gg-muted)]"
-        >
-          저장된 그래프를 불러오고 있어요…
+        <div className="flex flex-1 items-center justify-center p-6">
+          <Spinner label="저장된 그래프를 불러오고 있어요…" />
         </div>
       )}
       {!model.loading && !model.graph?.nodes.length && (
@@ -116,7 +114,25 @@ export default function SessionGraph({
           onViewChange={onViewChange}
         />
       )}
-      {selected && (
+      {selected && onOpenWiki && (
+        <div className="shrink-0 border-t border-[var(--gg-border)] px-5 py-2">
+          {!selected.wikiTarget && (
+            <>
+              <p className="py-2 text-sm leading-6">
+                {selected.description || '아직 작성된 위키가 없어요.'}
+              </p>
+              <WikiCreateAction
+                key={selected.id}
+                selection={{ conceptId: selected.id, sessionId }}
+              />
+            </>
+          )}
+          <Button variant="quiet" aria-expanded={showDetails} onClick={handleDetails}>
+            개념 정보 관리
+          </Button>
+        </div>
+      )}
+      {selected && (!onOpenWiki || showDetails) && (
         <NodeDetailPanel
           key={selected.id}
           node={selected}

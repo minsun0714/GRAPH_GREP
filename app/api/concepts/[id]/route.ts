@@ -3,6 +3,7 @@ import { unstable_rethrow } from 'next/navigation'
 import { z } from 'zod'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/db'
+import { computeWikiTarget } from '@/lib/wiki/target'
 import type { ConceptDetail } from '@/types/api'
 
 type Params = { params: Promise<{ id: string }> }
@@ -18,7 +19,8 @@ function isPrismaUniqueError(err: unknown): boolean {
 
 async function buildConceptDetail(
   conceptId: string,
-  userId: string
+  userId: string,
+  sessionId?: string | null
 ): Promise<ConceptDetail | null> {
   const concept = await prisma.concept.findFirst({
     where: { id: conceptId, userId },
@@ -31,6 +33,8 @@ async function buildConceptDetail(
   })
   if (!concept) return null
 
+  const wikiTarget = await computeWikiTarget({ userId, conceptId, sessionId })
+
   return {
     id: concept.id,
     name: concept.canonicalName,
@@ -40,7 +44,7 @@ async function buildConceptDetail(
       sessionTitle: sc.session.title,
       messageId: null,
     })),
-    wikiTarget: null,
+    wikiTarget,
   }
 }
 
@@ -79,7 +83,7 @@ export async function GET(req: Request, { params }: Params) {
           { status: 404, headers: READ_HEADERS }
         )
     }
-    const detail = await buildConceptDetail(parsed.data.id, userId)
+    const detail = await buildConceptDetail(parsed.data.id, userId, parsed.data.sessionId)
     if (!detail)
       return NextResponse.json(
         { error: '없음', code: 'NOT_FOUND' },
@@ -152,7 +156,7 @@ export async function PATCH(req: Request, { params }: Params) {
     return NextResponse.json({ error: '서버 오류', code: 'INTERNAL_ERROR' }, { status: 500 })
   }
 
-  const detail = await buildConceptDetail(conceptId, userId)
+  const detail = await buildConceptDetail(conceptId, userId, null)
   if (!detail) {
     return NextResponse.json({ error: '없음', code: 'NOT_FOUND' }, { status: 404 })
   }

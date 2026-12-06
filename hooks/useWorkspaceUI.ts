@@ -60,5 +60,6 @@ export function useWorkspaceUI() {
     toggleRef,
     handleToggle,
     handleClose,
+    handleNavigate: () => setMobileOpen(false),
   }
 }

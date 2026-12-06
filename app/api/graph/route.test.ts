@@ -5,6 +5,8 @@ import { prisma } from '@/lib/db'
 import { auth } from '@/lib/auth'
 import type { Graph } from '@/types/api'
 import { GET } from './route'
+import { DELETE as deleteWiki } from '@/app/api/wiki/[conceptId]/route'
+import { computeWikiTarget, computeWikiTargetForNodes } from '@/lib/wiki/target'
 
 vi.mock('@/lib/auth', () => ({ auth: vi.fn() }))
 const mockAuth = vi.mocked(auth)
@@ -195,5 +197,126 @@ describe('GET /api/graph — real PostgreSQL, mocked Auth.js only', () => {
       })),
     })
     expect((await graph()).nodes).toHaveLength(128)
+  })
+})
+
+describe('global graph wiki integration — actual DB and shared resolver', () => {
+  it('uses the default section without borrowing a session and shares session-specific resolution', async () => {
+    const before = await graph()
+    const message = await prisma.message.create({
+      data: { sessionId: sessions[0], role: 'assistant', content: 'source' },
+    })
+    const wiki = await prisma.wiki.create({
+      data: {
+        userId,
+        conceptId: ids[0],
+        sections: {
+          create: [
+            { stableKey: 'intro', heading: '기본', content: '기본 문단', order: 0 },
+            {
+              stableKey: 'context',
+              heading: '출처',
+              content: '출처 문단',
+              order: 1,
+              sources: { create: { sessionId: sessions[0], messageId: message.id } },
+            },
+          ],
+        },
+      },
+    })
+    const result = await graph()
+    const target = result.nodes.find((node) => node.id === ids[0])?.wikiTarget
+    expect(target).toEqual({
+      conceptId: ids[0],
+      wikiId: wiki.id,
+      sectionKey: 'intro',
+      reason: 'first-section',
+    })
+    expect(result.revision).not.toBe(before.revision)
+    expect(target).toEqual(await computeWikiTarget({ userId, conceptId: ids[0] }))
+    const contextual = await computeWikiTarget({
+      userId,
+      conceptId: ids[0],
+      sessionId: sessions[0],
+    })
+    expect(contextual?.sectionKey).toBe('context')
+    expect((await computeWikiTargetForNodes(userId, ids, sessions[0])).get(ids[0])).toEqual(
+      contextual
+    )
+    expect((await computeWikiTargetForNodes(userId, ids)).get(ids[0])).toEqual(target)
+    expect((await graph()).revision).toBe(result.revision)
+  })
+  it('hashes target changes before returning revision and preserves nodes/edges on wiki deletion', async () => {
+    await relation()
+    const wiki = await prisma.wiki.create({
+      data: {
+        userId,
+        conceptId: ids[0],
+        sections: {
+          create: [
+            { stableKey: 'a', heading: 'A', content: 'A', order: 0 },
+            { stableKey: 'b', heading: 'B', content: 'B', order: 1 },
+          ],
+        },
+      },
+    })
+    const before = await graph()
+    await prisma.wikiSection.updateMany({
+      where: { wikiId: wiki.id, stableKey: 'b', wiki: { userId } },
+      data: { order: -1 },
+    })
+    const changed = await graph()
+    expect(changed.nodes.find((node) => node.id === ids[0])?.wikiTarget?.sectionKey).toBe('b')
+    expect(changed.revision).not.toBe(before.revision)
+    const response = await deleteWiki(
+      new Request(`http://localhost/api/wiki/${ids[0]}`, { method: 'DELETE' }),
+      { params: Promise.resolve({ conceptId: ids[0] }) }
+    )
+    expect(response.status).toBe(204)
+    const removed = await graph()
+    expect(removed.revision).not.toBe(changed.revision)
+    expect(removed.nodes.map(({ id }) => id)).toEqual(before.nodes.map(({ id }) => id))
+    expect(removed.edges).toEqual(before.edges)
+    expect(removed.nodes.find((node) => node.id === ids[0])?.wikiTarget).toBeNull()
+  })
+  it('retains orphan wiki/concepts/relations and removes global concept connections on deletion', async () => {
+    await relation()
+    const wiki = await prisma.wiki.create({
+      data: {
+        userId,
+        conceptId: ids[0],
+        sources: { create: { sessionId: sessions[0] } },
+        sections: { create: { stableKey: 'intro', heading: '기본', content: '본문', order: 0 } },
+      },
+    })
+    await prisma.learningSession.deleteMany({ where: { userId } })
+    const orphan = await graph()
+    expect(orphan.nodes).toHaveLength(3)
+    expect(orphan.edges).toHaveLength(1)
+    expect(orphan.nodes.find((node) => node.id === ids[0])?.wikiTarget?.wikiId).toBe(wiki.id)
+    await prisma.concept.delete({ where: { id: ids[0], userId } })
+    const removed = await graph()
+    expect(removed.nodes).toHaveLength(2)
+    expect(removed.edges).toEqual([])
+  })
+  it('isolates wiki targets, supports empty documents and deterministically breaks section ties', async () => {
+    const foreign = await prisma.concept.findFirstOrThrow({ where: { userId: otherId } })
+    await prisma.wiki.create({ data: { userId: otherId, conceptId: foreign.id } })
+    const own = await prisma.wiki.create({ data: { userId, conceptId: ids[0] } })
+    expect((await graph()).nodes.find((node) => node.id === ids[0])?.wikiTarget?.reason).toBe(
+      'empty-document'
+    )
+    expect((await computeWikiTargetForNodes(userId, [foreign.id])).size).toBe(0)
+    await prisma.wikiSection.createMany({
+      data: ['b', 'a'].map((stableKey) => ({
+        wikiId: own.id,
+        stableKey,
+        heading: stableKey,
+        content: 'body',
+        order: 0,
+      })),
+    })
+    expect((await computeWikiTargetForNodes(userId, ids)).get(ids[0])?.sectionKey).toBe('a')
+    expect((await computeWikiTarget({ userId, conceptId: ids[0] }))?.sectionKey).toBe('a')
   })
 })

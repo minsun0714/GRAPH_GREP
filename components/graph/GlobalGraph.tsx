@@ -1,76 +1,62 @@
 'use client'
 import Link from 'next/link'
 import Button from '@/components/ui/Button'
+import { ErrorToast } from '@/components/ui/Toast'
+import Spinner from '@/components/ui/Spinner'
 import { useGlobalGraph } from '@/hooks/useGlobalGraph'
 import type { ConceptSelection, GlobalGraphAdapter } from '@/hooks/graph/contracts'
 import KnowledgeGraph from './KnowledgeGraph'
+import GlobalGraphSearch from './GlobalGraphSearch'
 import GlobalConceptPanel from './GlobalConceptPanel'
 
 type GlobalGraphProps = {
+  compact?: boolean
   adapter?: GlobalGraphAdapter
   onOpenWiki?: (selection: ConceptSelection) => void
 }
-export default function GlobalGraph({ adapter, onOpenWiki }: GlobalGraphProps) {
+export default function GlobalGraph({ adapter, onOpenWiki, compact = false }: GlobalGraphProps) {
   const model = useGlobalGraph(adapter, onOpenWiki)
   const empty = model.graph && !model.graph.nodes.length && !model.loading && !model.error
   return (
     <main
       id="global-graph"
       tabIndex={-1}
-      className="flex min-h-0 flex-1 flex-col bg-[var(--gg-ground)]"
+      className="relative flex min-h-0 flex-1 flex-col bg-[var(--gg-ground)]"
     >
-      <div className="shrink-0 border-b border-[var(--gg-border)] bg-white px-4 py-4 md:px-8">
-        <p className="text-sm leading-6 text-[var(--gg-muted)]">
-          여러 대화에서 쌓인 개념과 관계를 한곳에서 살펴보세요.
-        </p>
-        <div className="mt-3 flex flex-wrap items-end gap-2">
-          <label className="min-w-0 flex-1 text-sm font-medium">
-            개념 검색
-            <input
-              type="search"
-              value={model.query}
-              onChange={(event) => model.handleQuery(event.target.value)}
-              placeholder="이름 또는 별칭으로 검색"
-              aria-describedby="graph-search-help"
-              aria-invalid={!model.validQuery}
-              className="mt-2 block min-h-11 w-full rounded-lg border border-[var(--gg-border)] bg-white px-3 font-normal"
-            />
-          </label>
-          {model.query && (
-            <Button variant="quiet" onClick={() => model.handleQuery('')}>
-              검색 지우기
-            </Button>
-          )}
-          <Button variant="secondary" disabled={model.loading} onClick={model.handleRefresh}>
-            새로고침
-          </Button>
-        </div>
-        <p id="graph-search-help" className="mt-2 text-xs leading-5 text-[var(--gg-muted)]">
-          {model.validQuery
-            ? '검색한 개념과 그 사이의 관계만 보여드려요. 최대 100자.'
-            : '검색어를 100자 이내로 줄여 주세요.'}
-        </p>
-      </div>
-      <div aria-live="polite" className="shrink-0 px-4 py-3 text-sm md:px-8">
+      <h1 className="sr-only">전체 지식 그래프</h1>
+      <GlobalGraphSearch
+        query={model.query}
+        validQuery={model.validQuery}
+        onQuery={model.handleQuery}
+      />
+      <div aria-live="polite" className="sr-only">
         {model.loading
-          ? '그래프를 불러오고 있어요…'
+          ? '그래프 갱신 중…'
           : `${model.graph?.nodes.length ?? 0}개 개념 · ${model.graph?.edges.length ?? 0}개 관계`}
+      </div>
+      <div className="absolute top-4 right-4 z-10 max-w-[calc(100%-5rem)]">
+        <ErrorToast error={model.error} />
         {model.error && (
-          <div role="alert" className="mt-2">
-            <p>{model.error}</p>
-            {model.graph && <p>마지막으로 불러온 결과를 표시하고 있어요.</p>}
-            <Button variant="quiet" onClick={model.handleRefresh}>
-              다시 시도
-            </Button>
-            {model.unauthorized && (
-              <Link href="/login?intent=restore&returnTo=%2Fgraph" className="underline">
-                다시 로그인
-              </Link>
+          <div className="rounded-xl border border-[var(--gg-border)] bg-white p-4 text-sm">
+            {model.graph && !model.unauthorized && (
+              <p role="status" className="mb-2 text-[var(--gg-muted)]">
+                마지막으로 불러온 결과를 표시하고 있어요.
+              </p>
             )}
+            <div className="flex flex-wrap gap-2">
+              <Button variant="quiet" onClick={model.handleRefresh}>
+                다시 시도
+              </Button>
+              {model.unauthorized && (
+                <Link href="/login?intent=restore&returnTo=%2Fgraph" className="underline">
+                  다시 로그인
+                </Link>
+              )}
+            </div>
           </div>
         )}
       </div>
-      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+      <div className={`flex min-h-0 flex-1 flex-col ${compact ? '' : 'lg:flex-row'}`}>
         <div className="relative flex min-h-40 min-w-0 flex-1 flex-col">
           {model.canvasReady && model.graph && (
             <div
@@ -85,6 +71,11 @@ export default function GlobalGraph({ adapter, onOpenWiki }: GlobalGraphProps) {
                 initialView={model.view.current}
                 onViewChange={model.handleViewChange}
               />
+            </div>
+          )}
+          {model.loading && !model.graph && (
+            <div className="absolute inset-0 flex items-center justify-center">
+              <Spinner label="그래프를 불러오고 있어요…" />
             </div>
           )}
           {empty && (
@@ -111,6 +102,7 @@ export default function GlobalGraph({ adapter, onOpenWiki }: GlobalGraphProps) {
         </div>
         {model.selected && (
           <GlobalConceptPanel
+            compact={compact}
             node={model.selected}
             detail={model.detail}
             error={model.detailError}

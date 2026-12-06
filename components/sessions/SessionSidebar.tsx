@@ -2,7 +2,8 @@
 import Link from 'next/link'
 import type { Session } from '@/types/api'
 import Button from '@/components/ui/Button'
-import ChatIcon from '@/components/chat/ChatIcon'
+import SessionMenu from './SessionMenu'
+import { ErrorToast } from '@/components/ui/Toast'
 import { useSessionActions } from '@/hooks/useSessionActions'
 
 type SessionSidebarProps = {
@@ -11,7 +12,6 @@ type SessionSidebarProps = {
   cursor: string | null
   loading: boolean
   error: string
-  onNew: () => void
   onSelect: () => void
   onDeleted: (id: string) => void
   refresh: () => Promise<void>
@@ -33,17 +33,18 @@ export default function SessionSidebar(props: SessionSidebarProps) {
   } = useSessionActions(props)
   return (
     <>
-      <div className="px-4">
-        <Button variant="secondary" className="w-full justify-start" onClick={props.onNew}>
-          <ChatIcon name="plus" />새 대화 시작
-        </Button>
-      </div>
-      <nav aria-label="최근 대화" className="mt-8 min-h-0 flex-1 overflow-y-auto px-3 pb-6">
-        <h2 className="mb-3 px-2 text-xs font-semibold text-[var(--gg-muted)]">최근 대화</h2>
+      <nav aria-label="최근 대화" className="mt-3 min-h-0 flex-1 overflow-y-auto px-3 pb-6">
         {props.loading && !props.sessions.length && (
-          <p role="status" className="px-2 text-sm text-[var(--gg-muted)]">
-            대화를 불러오고 있어요…
-          </p>
+          <ul aria-label="대화를 불러오고 있어요…" aria-busy="true" className="space-y-1">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <li key={i} className="rounded-lg px-2 py-3">
+                <div
+                  className="h-3.5 rounded-full bg-[var(--gg-border)] motion-safe:animate-pulse"
+                  style={{ width: `${[72, 55, 85, 60, 78, 50][i]}%` }}
+                />
+              </li>
+            ))}
+          </ul>
         )}
         {!props.loading && !props.error && !props.sessions.length && (
           <p className="px-2 text-sm leading-6 text-[var(--gg-muted)]">
@@ -73,31 +74,17 @@ export default function SessionSidebar(props: SessionSidebarProps) {
                     </span>
                   )}
                 </Link>
-                <Button
-                  variant="quiet"
-                  className="min-h-10 px-2"
-                  aria-label={`${session.title} 제목 변경`}
-                  onClick={() => handleOpen(session, 'rename')}
-                >
-                  <ChatIcon name="edit" className="size-4" />
-                </Button>
-                <Button
-                  variant="quiet"
-                  className="min-h-10 px-2"
-                  aria-label={`${session.title} 삭제`}
-                  onClick={() => handleOpen(session, 'delete')}
-                >
-                  <ChatIcon name="delete" className="size-4" />
-                </Button>
+                <SessionMenu
+                  title={session.title}
+                  onAction={(action) => handleOpen(session, action)}
+                />
               </div>
             </li>
           ))}
         </ul>
+        <ErrorToast error={props.error} />
         {props.error && (
           <div className="mt-3 px-2">
-            <p role="alert" className="text-sm leading-6 text-[#a33c36]">
-              {props.error}
-            </p>
             <Button variant="quiet" onClick={() => void props.refresh()}>
               목록 다시 불러오기
             </Button>
@@ -121,6 +108,9 @@ export default function SessionSidebar(props: SessionSidebarProps) {
         onCancel={(event) => {
           event.preventDefault()
           handleClose()
+        }}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) handleClose()
         }}
         className="gg-system gg-dialog m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-white p-6 text-[var(--gg-text)] backdrop:bg-black/30"
       >
@@ -153,11 +143,7 @@ export default function SessionSidebar(props: SessionSidebarProps) {
               />
             </label>
           )}
-          {error && (
-            <p role="alert" className="mt-3 text-sm text-[#a33c36]">
-              {error}
-            </p>
-          )}
+          <ErrorToast error={error} />
           <div className="mt-6 flex justify-end gap-2">
             <Button
               type="button"

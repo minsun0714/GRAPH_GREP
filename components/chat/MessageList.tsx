@@ -2,9 +2,11 @@
 import type { Message } from '@/types/api'
 import { useMessageScroll } from '@/hooks/useMessageScroll'
 import Button from '@/components/ui/Button'
+import ChatIcon from './ChatIcon'
 import MessageBubble from './MessageBubble'
 
 type MessageListProps = {
+  scope?: string
   messages: Message[]
   partial: string
   hasMore: boolean
@@ -12,13 +14,18 @@ type MessageListProps = {
   onOlder: () => Promise<void>
 }
 export default function MessageList({
+  scope,
   messages,
   partial,
   hasMore,
   loadingMore,
   onOlder,
 }: MessageListProps) {
-  const { scrollRef, showLatest, handleScroll, handleLatest } = useMessageScroll(messages, partial)
+  const { scrollRef, showLatest, handleScroll, handleLatest } = useMessageScroll(
+    messages,
+    partial,
+    scope
+  )
   return (
     <div className="relative min-h-0 flex-1">
       <div
@@ -43,9 +50,15 @@ export default function MessageList({
         </div>
       </div>
       {showLatest && (
-        <Button variant="secondary" className="absolute right-6 bottom-4" onClick={handleLatest}>
-          최근 답변으로 이동
-        </Button>
+        <button
+          type="button"
+          aria-label="최근 답변으로 이동"
+          title="최근 답변으로 이동"
+          onClick={handleLatest}
+          className="absolute right-6 bottom-4 flex size-10 items-center justify-center rounded-full border border-[var(--gg-border)] bg-white text-[var(--gg-muted)] shadow-sm hover:bg-[var(--gg-ground)]"
+        >
+          <ChatIcon name="arrow-down" className="size-5" />
+        </button>
       )}
     </div>
   )

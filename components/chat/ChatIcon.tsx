@@ -1,8 +1,9 @@
 type ChatIconProps = {
-  name: 'sidebar' | 'plus' | 'send' | 'stop' | 'edit' | 'delete' | 'close' | 'logout'
+  name: 'sidebar' | 'plus' | 'send' | 'stop' | 'edit' | 'delete' | 'close' | 'logout' | 'arrow-down'
   className?: string
 }
 const paths = {
+  'arrow-down': 'M12 5v14M5 12l7 7 7-7',
   logout: 'M9 4H4v16h5M13 8l4 4-4 4M8 12h12',
   sidebar: 'M9 4v16M4 4h16v16H4z',
   plus: 'M12 5v14M5 12h14',

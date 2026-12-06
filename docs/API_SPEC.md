@@ -286,19 +286,21 @@ MVP는 그래프 **polling**을 사용한다. pending/running 추출이 있을 �
 - 검색 결과의 두 끝이 모두 포함되는 관계만 반환한다. 표시 엣지는 `(source,target,label,direction,sourceType)`의 SHA-256으로 안정적인 ID를 만들고, undirected의 양 끝 ID를 사전순 정규화한다. 원본 관계 행을 수정하거나 지우지 않는다.
 - 소유한 Concept 전체가 대상이며 SessionConcept·위키 유무로 제외하지 않는다. 관계는 userId와 양 끝 Concept 소유권을 모두 검사한다. 전체 그래프 `position=null`, `extractions=[]`.
 - 일관된 읽기를 위해 RepeatableRead 트랜잭션을 사용한다. 데이터 수를 임의 제한하지 않는다. revision은 정렬된 응답 내용(이름·설명·관계·wikiTarget 포함)과 검색에 해당하는 개념의 별칭·출처 연결/제목을 해시한다. 같은 결과는 같은 revision이며 검색 결과별 revision이다. 추출 상태는 전체 그래프 DTO에 포함되지 않으므로 단독 추출 상태 변경은 전체 그래프 revision에 포함하지 않는다.
-- 현재 Wiki 모델이 없으므로 `wikiTarget=null`. 위키 workspace 병합 후 서버에서 target을 주입하고 동일 revision hash 입력에 포함한다. 클라이언트는 섹션 선택을 하지 않는다.
-- `ConceptSelection`은 `{conceptId, sessionId?, wikiTarget}`. 전체 그래프 노드 선택에는 sessionId를 **생략**, 특정 출처를 사용자가 선택한 경우에만 전달한다. 실제 reader callback 연결 전에는 위키 이동 버튼을 표시하지 않는다.
+- `lib/wiki/target.ts`의 공통 배치 resolver로 실제 `wikiTarget`을 주입한 뒤 revision을 계산한다. 그래프와 target은 같은 RepeatableRead snapshot에서 읽는다. 전체 그래프 기본 target은 sessionId 없이 첫 문단(동일 order는 stableKey 순), 문단이 없으면 empty-document이며 위키가 없으면 null이다. 클라이언트는 섹션 선택을 하지 않는다.
+- `ConceptSelection`은 `{conceptId, sessionId?, wikiTarget}`. 전체 그래프 노드 선택에는 sessionId를 **생략**, 특정 출처를 사용자가 선택한 경우에만 전달한다. 기본 선택은 실제 reader를 즉시 열고, 특정 출처 선택은 reader API에 해당 sessionId를 전달해 서버가 문단을 다시 결정한다. 위키가 없는 기본 선택은 설명·출처 패널을 유지하며 출처를 선택해 생성을 요청할 수 있다.
 - 모든 응답(401/400/500 포함)은 JSON 및 `Cache-Control: no-store`. 서버 오류 상세는 로그에만 남긴다.
 - 출처는 기존 `GET /api/concepts/:id`를 sessionId 없이 조회한다. 해당 GET에 검증/try-catch/no-store 오류 응답과 출처 소유권 필터를 보강했다. PATCH/DELETE 정책은 변경하지 않았다.
-- 전체 화면은 진입·새로고침·창 포커스 복귀·네트워크 복귀 시 조회한다. 전체 DTO에는 진행 중 extraction 정보가 없으므로 세션 그래프의 2초 pending polling을 복제하지 않는다. 위키 변경 후 즉시 갱신은 병합 시 adapter와 함께 연결한다.
+- 전체 화면은 진입·새로고침·창 포커스 복귀·네트워크 복귀 시 조회한다. 전체 DTO에는 진행 중 extraction 정보가 없으므로 세션 그래프의 2초 pending polling을 복제하지 않는다. 전체 그래프 query key는 `[graphs, global, q]`다. 위키 작업 완료·삭제의 공통 graphs invalidation으로 활성 전체 그래프도 다시 조회한다. 갱신 중 기존 canvas와 사용자 시점을 유지한다.
 
 ## 10. 위키 조회와 관련 문단 이동
 
 | Method / 경로               | query                   | 응답                                   |
 | --------------------------- | ----------------------- | -------------------------------------- |
-| GET /api/wiki               | cursor, limit, q        | WikiSummary[]; updatedAt DESC, id DESC |
+| GET /api/wiki               | cursor, limit, q        | WikiSummary[]; createdAt DESC, id DESC |
 | GET /api/wiki/:conceptId    | sessionId?, sectionKey? | Wiki                                   |
 | DELETE /api/wiki/:conceptId | 없음                    | 204; 노드·관계 보존                    |
+
+목록 기본 정렬은 최근 생성순(`createdAt DESC, id DESC`)이다. `limit`은 1~100 정수(기본 20), `q`는 최대 100자의 개념명 부분 일치 검색이다. `nextCursor`는 생성일·ID·사용자·검색어를 포함한 opaque 문자열이며 클라이언트는 해석하지 않고 그대로 전달한다. 정렬과 동일한 복합 keyset 조건으로 조회하므로 보완으로 updatedAt이 바뀌거나 직전 경계 위키가 삭제되어도 순서가 유지된다. 잘못된 커서·다른 검색/사용자 커서·잘못된 limit은 400이다. 이전 ID-only 커서는 호환되지 않으므로 목록 첫 페이지부터 다시 조회한다.
 
 노드 선택 시 graph.wikiTarget으로 직접 위키를 연다. 별도 상세 화면에서 링크를 다시 누르게 하지 않는다. 조회 시 서버가 target을 다시 계산하여 오래된 그래프 snapshot도 복구한다.
 
@@ -335,17 +337,17 @@ AI 작업은 요청 연결과 수명을 분리한다. POST는 작업을 영속 �
 
 첫 접속에서는 예시를 자동으로 열지 않는다. 무료 3회 질문은 미확정이므로 익명 채팅 API나 사용량 차감 계약을 추가하지 않는다. 기존 chat 인증과 draft의 경계를 유지한다.
 
-| 화면 / 행동           | 사용하는 계약                                                   |
-| --------------------- | --------------------------------------------------------------- |
-| 비로그인 빈 채팅·추천 질문 선택 | 로컬 입력만 변경, API 호출·자동 전송 없음 |
-| 명시적으로 연 예시 탐색 | 로컬 fixture, API 불필요                                        |
-| 질문 후 로그인        | draft → Auth.js → chat(draftId)                                 |
-| 헤더 로그인           | draft(intent=restore, 작성 내용 있을 때만) → Auth.js → sessions |
-| 학습 공간 진입        | session + messages + session graph                              |
-| 질문·중단·실패 복구   | chat SSE + generation 조회/cancel                               |
-| 노드 클릭             | wikiTarget → wiki 조회 → sectionKey 앵커 이동                   |
-| 위키 없음             | 개념 설명 + 생성 버튼 → wiki job                                |
-| 내 위키 / 전체 그래프 | wiki 목록 / graph                                               |
+| 화면 / 행동                     | 사용하는 계약                                                   |
+| ------------------------------- | --------------------------------------------------------------- |
+| 비로그인 빈 채팅·추천 질문 선택 | 로컬 입력만 변경, API 호출·자동 전송 없음                       |
+| 명시적으로 연 예시 탐색         | 로컬 fixture, API 불필요                                        |
+| 질문 후 로그인                  | draft → Auth.js → chat(draftId)                                 |
+| 헤더 로그인                     | draft(intent=restore, 작성 내용 있을 때만) → Auth.js → sessions |
+| 학습 공간 진입                  | session + messages + session graph                              |
+| 질문·중단·실패 복구             | chat SSE + generation 조회/cancel                               |
+| 노드 클릭                       | wikiTarget → wiki 조회 → sectionKey 앵커 이동                   |
+| 위키 없음                       | 개념 설명 + 생성 버튼 → wiki job                                |
+| 내 위키 / 전체 그래프           | wiki 목록 / graph                                               |
 
 구현 수용 테스트는 최소 다음을 포함한다.
 
@@ -363,3 +365,11 @@ AI 작업은 요청 연결과 수명을 분리한다. POST는 작업을 영속 �
 본 명세를 채택할 때 TRD의 API 목록에 생성 작업·취소·재시도 경로를 반영한다. `.codex/rules/api-routes.md`에는 초안/인증 공개 경로, SSE 응답 예외, 타 사용자 리소스 404 정책을 반영해야 한다. 개념 전역 삭제의 위키 cascade와 컨텍스트 한도 초과 거절은 REQUIREMENTS에 추가할 제안이다.
 
 내구성 있는 작업 실행 방식, 실제 모델별 컨텍스트 한도, 운영 rate limit 수치는 배포 환경에 맞춰 별도로 설정한다. 이 문서에서 API 구현이나 해당 기반의 존재를 전제하지 않는다.
+
+## 프론트엔드 페이지 이동 계약 (위키 독립 페이지 후속)
+
+- `/wiki`: 내 위키 목록·검색·삭제. 검색어 `q`는 URL에 보관한다.
+- `/wiki/:conceptId`: 실제 위키 읽기. 선택적인 `sessionId`는 사용자 선택 출처이며 기본 전체 그래프 이동에는 없다. `from`은 검증된 내부 복귀 경로다. `sourceSessionId`/`messageId`는 원본 대화 미리보기 상태다. 질문/대화 본문은 URL에 넣지 않는다.
+- `/graph`: 채팅 사이드바 없는 독립 전체 그래프. 위키와 canvas를 분할하지 않는다.
+- 모든 페이지는 기존 인증을 적용한다. API와 문단 target resolver 계약은 그대로다. 페이지 이동·새로고침만으로 생성/보완을 실행하지 않는다.
+- 진행 중 작업은 authenticated layout에서 관찰하고 완료 후 기존 query invalidation을 수행한다. 자세한 UX·검증: `docs/task/05-wiki-pages-ux.md`.
