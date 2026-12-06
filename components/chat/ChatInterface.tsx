@@ -49,7 +49,7 @@ export default function ChatInterface() {
               <br />
               질문과 답변은 이 대화에 저장돼요.
             </p>
-            <div className="mt-9 flex flex-col items-start gap-2">
+            <div className="mt-8 flex flex-wrap gap-2">
               {SUGGESTIONS.map((question) => (
                 <button
                   key={question}
@@ -57,7 +57,7 @@ export default function ChatInterface() {
                   onClick={() => {
                     if (!state.question.trim()) chat.handleQuestion(question)
                   }}
-                  className="text-gg-muted decoration-gg-border hover:text-gg-accent min-h-11 rounded-lg py-2 text-left text-sm underline underline-offset-4 disabled:opacity-50"
+                  className="border-gg-border text-gg-muted hover:border-gg-accent hover:text-gg-text rounded-full border px-4 py-2 text-sm transition-colors hover:bg-white disabled:opacity-50"
                 >
                   {question}
                 </button>

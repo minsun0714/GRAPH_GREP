@@ -157,7 +157,7 @@ export default function GuestExperience() {
               어떤 개념이 궁금한가요?
             </h1>
             <p className="text-gg-muted mt-3 text-sm leading-6 sm:text-base">
-              질문 하나에서 시작하는, 연결되는 지식.
+              AI 답변이 개념 그래프로 쌓여요.
             </p>
           </section>
           <form
