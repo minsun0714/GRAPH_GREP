@@ -279,6 +279,19 @@ MVP는 그래프 **polling**을 사용한다. pending/running 추출이 있을 �
 
 그래프 응답은 완전한 snapshot이고 페이지를 나누거나 임의로 잘라 반환하지 않는다. q는 이름/별칭에 맞는 노드와 그 노드 사이 엣지만 반환한다. 전체 그래프의 extractions는 `[]`이며 세션 그래프에는 해당 세션의 추출 상태를 반환한다. 대규모 그래프 제한·부분 로딩은 후속 계약이다.
 
+### ⑥ 전체 그래프 구현 계약 (2026-12-06)
+
+- `GET /api/graph`와 `/graph` 구현. 기존 Concept ID를 그대로 사용하며 같은 이름/별칭의 다른 ID를 조회 시 병합하지 않는다. TRD §13의 조회 시 중복 개념 통합 제안보다 이 계약을 우선한다.
+- `q`는 생략/빈 문자열/공백이면 전체 조회. 최대 100 Unicode code points(공백 제거 전 검증), 앞뒤 공백 제거 후 이름·별칭의 **대소문자 무시 리터럴 부분 문자열**로 검색한다. `%`, `_`는 와일드카드가 아니다. 반복 q와 미지원 query 필드는 400이다. pagination/limit은 지원하지 않는다.
+- 검색 결과의 두 끝이 모두 포함되는 관계만 반환한다. 표시 엣지는 `(source,target,label,direction,sourceType)`의 SHA-256으로 안정적인 ID를 만들고, undirected의 양 끝 ID를 사전순 정규화한다. 원본 관계 행을 수정하거나 지우지 않는다.
+- 소유한 Concept 전체가 대상이며 SessionConcept·위키 유무로 제외하지 않는다. 관계는 userId와 양 끝 Concept 소유권을 모두 검사한다. 전체 그래프 `position=null`, `extractions=[]`.
+- 일관된 읽기를 위해 RepeatableRead 트랜잭션을 사용한다. 데이터 수를 임의 제한하지 않는다. revision은 정렬된 응답 내용(이름·설명·관계·wikiTarget 포함)과 검색에 해당하는 개념의 별칭·출처 연결/제목을 해시한다. 같은 결과는 같은 revision이며 검색 결과별 revision이다. 추출 상태는 전체 그래프 DTO에 포함되지 않으므로 단독 추출 상태 변경은 전체 그래프 revision에 포함하지 않는다.
+- 현재 Wiki 모델이 없으므로 `wikiTarget=null`. 위키 workspace 병합 후 서버에서 target을 주입하고 동일 revision hash 입력에 포함한다. 클라이언트는 섹션 선택을 하지 않는다.
+- `ConceptSelection`은 `{conceptId, sessionId?, wikiTarget}`. 전체 그래프 노드 선택에는 sessionId를 **생략**, 특정 출처를 사용자가 선택한 경우에만 전달한다. 실제 reader callback 연결 전에는 위키 이동 버튼을 표시하지 않는다.
+- 모든 응답(401/400/500 포함)은 JSON 및 `Cache-Control: no-store`. 서버 오류 상세는 로그에만 남긴다.
+- 출처는 기존 `GET /api/concepts/:id`를 sessionId 없이 조회한다. 해당 GET에 검증/try-catch/no-store 오류 응답과 출처 소유권 필터를 보강했다. PATCH/DELETE 정책은 변경하지 않았다.
+- 전체 화면은 진입·새로고침·창 포커스 복귀·네트워크 복귀 시 조회한다. 전체 DTO에는 진행 중 extraction 정보가 없으므로 세션 그래프의 2초 pending polling을 복제하지 않는다. 위키 변경 후 즉시 갱신은 병합 시 adapter와 함께 연결한다.
+
 ## 10. 위키 조회와 관련 문단 이동
 
 | Method / 경로               | query                   | 응답                                   |

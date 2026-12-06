@@ -5,6 +5,7 @@ import {
   extractionSchema,
   graphSchema,
   type GraphAdapter,
+  type GlobalGraphAdapter,
 } from './contracts'
 
 export class GraphApiError extends Error {
@@ -59,4 +60,10 @@ export function graphErrorMessage(error: unknown): string {
     if (error.status === 429) return '요청이 많아요. 잠시 후 다시 시도해 주세요.'
   }
   return '변경 내용을 확인하지 못했어요. 연결을 확인하고 다시 시도해 주세요.'
+}
+
+export const globalGraphApiAdapter: GlobalGraphAdapter = {
+  graph: (query, signal) =>
+    request(`/api/graph?q=${encodeURIComponent(query)}`, graphSchema, { signal }),
+  concept: (id, signal) => request(conceptPath(id), conceptSchema, { signal }),
 }

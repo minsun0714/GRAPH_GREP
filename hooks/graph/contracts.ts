@@ -62,7 +62,7 @@ export type ConceptUpdate = z.infer<typeof conceptUpdateSchema>
 /** Stage 05 opens the reader directly and resolves the appropriate section itself. */
 export type ConceptSelection = {
   conceptId: string
-  sessionId: string
+  sessionId?: string
   wikiTarget: GraphNode['wikiTarget']
 }
 export interface GraphAdapter {
@@ -71,4 +71,9 @@ export interface GraphAdapter {
   update(conceptId: string, input: ConceptUpdate): Promise<Concept>
   remove(conceptId: string): Promise<void>
   retry(extractionId: string, key: string): Promise<Extraction>
+}
+
+export interface GlobalGraphAdapter {
+  graph(query: string, signal?: AbortSignal): Promise<Graph>
+  concept(conceptId: string, signal?: AbortSignal): Promise<Concept>
 }
