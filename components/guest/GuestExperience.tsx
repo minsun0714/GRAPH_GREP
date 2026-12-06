@@ -150,7 +150,7 @@ export default function GuestExperience() {
           </div>
         </section>
         <div
-          className={`mx-auto w-full max-w-3xl pb-[max(2rem,env(safe-area-inset-bottom))] ${exampleOpen ? 'bg-gg-ground sticky bottom-0 mt-auto pt-4' : 'pt-[clamp(3rem,8dvh,5rem)] sm:pt-[clamp(4rem,16dvh,10rem)]'}`}
+          className={`mx-auto w-full max-w-3xl pb-[max(2rem,env(safe-area-inset-bottom))] ${exampleOpen ? 'bg-gg-ground sticky bottom-0 mt-auto pt-4' : 'pt-16 sm:pt-24'}`}
         >
           <section hidden={exampleOpen} aria-label="새 질문" className="mb-8 text-center sm:mb-10">
             <h1 className="text-3xl leading-snug font-semibold tracking-tight sm:text-4xl">
@@ -210,7 +210,7 @@ export default function GuestExperience() {
           <div
             hidden={exampleOpen}
             aria-label="추천 질문"
-            className="mt-6 flex flex-col items-stretch gap-2 sm:flex-row sm:justify-center"
+            className="mt-5 flex flex-wrap justify-center gap-2"
           >
             {[
               { label: 'HTTP와 HTTPS', question: 'HTTP와 HTTPS는 어떻게 다른가요?' },
@@ -223,19 +223,9 @@ export default function GuestExperience() {
                 aria-label={suggestion.question}
                 disabled={!isReady || isSaving}
                 onClick={() => handleSuggestion(suggestion.question)}
-                className="border-gg-border text-gg-muted hover:border-gg-accent hover:text-gg-text flex min-h-11 items-center justify-between gap-3 rounded-full border px-4 py-2 text-sm transition-colors hover:bg-white disabled:opacity-45"
+                className="border-gg-border text-gg-muted hover:border-gg-accent hover:text-gg-text rounded-full border px-4 py-2 text-sm transition-colors hover:bg-white disabled:opacity-45"
               >
                 {suggestion.label}
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  className="size-3.5 shrink-0"
-                >
-                  <path d="M7 17 17 7M7 7h10v10" />
-                </svg>
               </button>
             ))}
           </div>
