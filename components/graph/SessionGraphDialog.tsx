@@ -15,6 +15,7 @@ import { useRouter } from 'next/navigation'
 import { wikiHref } from '@/hooks/wiki/navigation'
 import { readStored, writeStored } from '@/hooks/chat/storage'
 import { graphReturnKey, graphReturnSchema } from '@/hooks/graph/returnState'
+import { registerBatch, type BatchJobEntry } from '@/hooks/wiki/completions'
 
 export default function SessionGraphDialog({
   sessionId,
@@ -156,6 +157,19 @@ export default function SessionGraphDialog({
       client.setQueryData<WikiJob[]>(['wiki-job-registry'], (current = []) => [
         ...new Map([...current, ...jobs].map((job) => [job.id, job])).values(),
       ])
+      const nodeNameById = new Map(
+        (graph.data?.nodes ?? []).map((n) => [n.id, n.name ?? '해당 개념'])
+      )
+      const batchId = crypto.randomUUID()
+      const batchEntries: BatchJobEntry[] = jobs.map((job) => ({
+        jobId: job.id,
+        conceptId: job.conceptId,
+        sessionId: job.sessionId,
+      }))
+      const conceptNames: Record<string, string> = {}
+      for (const job of jobs)
+        conceptNames[job.conceptId] = nodeNameById.get(job.conceptId) ?? '해당 개념'
+      if (jobs.length > 0) registerBatch(client, batchId, batchEntries, conceptNames)
       for (const job of jobs) {
         client.setQueryData(['wiki-active-job', job.conceptId, job.sessionId], job)
         writeStored(`wiki-job:${job.conceptId}:${job.sessionId}`, job)

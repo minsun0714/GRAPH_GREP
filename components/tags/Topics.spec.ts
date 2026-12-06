@@ -212,3 +212,161 @@ test('topic select supports many topics, keyboard navigation and narrow screens'
   await expect(page.getByRole('option', { name: '추가 주제 11', exact: true })).toBeVisible()
   await page.screenshot({ path: '/tmp/topics-overflow-wiki.png' })
 })
+
+test('wiki completion offers a direct link, marks unread results and does not repeat after refresh', async ({
+  page,
+}) => {
+  const pending = {
+    id: 'notice-job',
+    conceptId: ids[0],
+    sessionId: 'fixture-source',
+    status: 'pending',
+    result: null,
+    wikiId: null,
+    errorCode: null,
+  }
+  await page.addInitScript(
+    ({ userId, pending }) => {
+      if (!sessionStorage.getItem('notice-fixture-seeded')) {
+        sessionStorage.setItem(`graphgrep:wiki-jobs:${userId}`, JSON.stringify([pending]))
+        sessionStorage.setItem(
+          `graphgrep:wiki-batches:${userId}`,
+          JSON.stringify([
+            {
+              batchId: pending.id,
+              jobs: [
+                { jobId: pending.id, conceptId: pending.conceptId, sessionId: pending.sessionId },
+              ],
+              terminalResults: {},
+              conceptNames: { [pending.conceptId]: 'React' },
+            },
+          ])
+        )
+        sessionStorage.setItem('notice-fixture-seeded', '1')
+      }
+    },
+    { userId, pending }
+  )
+  await page.route('**/api/wiki-jobs/notice-job', (route) =>
+    route.fulfill({ json: { data: { ...pending, status: 'completed', result: 'created' } } })
+  )
+  await page.goto(`${BASE}/graph`)
+  const notice = page.getByRole('status').filter({ hasText: 'React 위키를 정리했어요.' })
+  await expect(notice).toBeVisible()
+  await page.getByRole('link', { name: '내 위키', exact: true }).click()
+  await expect(page.getByText('새로 정리됨', { exact: true })).toBeVisible()
+  await page.screenshot({ path: '/tmp/wiki-completion-desktop.png' })
+  await notice.getByRole('button', { name: '보기', exact: true }).click()
+  await expect(page).toHaveURL(new RegExp(`/wiki/${ids[0]}$`))
+  await expect(page.getByRole('heading', { name: 'React', exact: true })).toBeVisible()
+  await expect(page.getByText('새로 정리됨', { exact: true })).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'React', exact: true })).toBeVisible()
+  await expect(notice).toHaveCount(0)
+})
+
+test('wiki completion stays quiet for the document already being read', async ({ page }) => {
+  const pending = {
+    id: 'reading-notice',
+    conceptId: ids[0],
+    sessionId: 'fixture-source',
+    status: 'pending',
+    result: null,
+    wikiId: null,
+    errorCode: null,
+  }
+  await page.addInitScript(
+    ({ userId, pending }) => {
+      sessionStorage.setItem(`graphgrep:wiki-jobs:${userId}`, JSON.stringify([pending]))
+      sessionStorage.setItem(
+        `graphgrep:wiki-batches:${userId}`,
+        JSON.stringify([
+          {
+            batchId: pending.id,
+            jobs: [
+              { jobId: pending.id, conceptId: pending.conceptId, sessionId: pending.sessionId },
+            ],
+            terminalResults: {},
+            conceptNames: { [pending.conceptId]: 'React' },
+          },
+        ])
+      )
+    },
+    { userId, pending }
+  )
+  let polled = false
+  await page.route('**/api/wiki-jobs/reading-notice', (route) => {
+    polled = true
+    return route.fulfill({ json: { data: { ...pending, status: 'completed', result: 'updated' } } })
+  })
+  await page.goto(`${BASE}/wiki/${ids[0]}`)
+  await expect.poll(() => polled).toBe(true)
+  await expect(page.getByRole('heading', { name: 'React', exact: true })).toBeVisible()
+  await expect(page.getByText('React 위키를 정리했어요.', { exact: true })).toHaveCount(0)
+})
+
+test('a partially failed batch announces once and keeps successful results discoverable on mobile', async ({
+  page,
+}) => {
+  const jobs = ids.map((conceptId, index) => ({
+    id: `batch-job-${index}`,
+    conceptId,
+    sessionId: 'fixture-source',
+    status: 'pending',
+    result: null,
+    wikiId: null,
+    errorCode: null,
+  }))
+  await page.addInitScript(
+    ({ userId, jobs }) => {
+      if (sessionStorage.getItem('batch-fixture-seeded')) return
+      sessionStorage.setItem('batch-fixture-seeded', '1')
+      sessionStorage.setItem(`graphgrep:wiki-jobs:${userId}`, JSON.stringify(jobs))
+      sessionStorage.setItem(
+        `graphgrep:wiki-batches:${userId}`,
+        JSON.stringify([
+          {
+            batchId: 'mixed-batch',
+            jobs: jobs.map((job) => ({
+              jobId: job.id,
+              conceptId: job.conceptId,
+              sessionId: job.sessionId,
+            })),
+            terminalResults: {},
+            conceptNames: Object.fromEntries(
+              jobs.map((job, index) => [job.conceptId, ['React', 'Cache', 'PostgreSQL'][index]])
+            ),
+          },
+        ])
+      )
+    },
+    { userId, jobs }
+  )
+  await page.route('**/api/wiki-jobs/batch-job-*', (route) => {
+    const index = Number(route.request().url().split('-').at(-1))
+    return route.fulfill({
+      json: {
+        data: {
+          ...jobs[index],
+          status: index === 2 ? 'failed' : 'completed',
+          result: index === 2 ? null : 'created',
+          errorCode: index === 2 ? 'GENERATION_FAILED' : null,
+        },
+      },
+    })
+  })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(`${BASE}/graph`)
+  const notice = page
+    .getByRole('alert')
+    .filter({ hasText: '위키 2개를 정리했어요. 1개는 완성하지 못했어요.' })
+  await expect(notice).toBeVisible()
+  await page.screenshot({ path: '/tmp/wiki-completion-mobile.png' })
+  await notice.getByRole('button', { name: '보기', exact: true }).click()
+  await expect(page).toHaveURL(`${BASE}/wiki`)
+  await expect(page.getByText('새로 정리됨', { exact: true })).toHaveCount(2)
+  await page.reload()
+  await expect(page.getByText('새로 정리됨', { exact: true })).toHaveCount(2)
+  await expect(notice).toHaveCount(0)
+  expect(await prisma.wiki.count({ where: { userId } })).toBe(3)
+})

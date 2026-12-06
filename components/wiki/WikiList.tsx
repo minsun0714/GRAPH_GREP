@@ -1,4 +1,5 @@
 'use client'
+import { useUnreadWikis } from '@/hooks/useWikiCompletionNotifications'
 import TopicSelect from '@/components/tags/TopicSelect'
 import Link from 'next/link'
 import { useWikiList } from '@/hooks/useWikiList'
@@ -27,6 +28,7 @@ export default function WikiList({
   standalone = false,
   compact = false,
 }: WikiListProps) {
+  const unread = useUnreadWikis()
   const { query, scrollRef, selectedId, input, setInput, q, tag, items, headingRef, handleSearch } =
     useWikiList(adapter, visible)
   const tooLong = [...input.trim()].length > 100
@@ -172,6 +174,9 @@ export default function WikiList({
                       {item.title}
                     </span>
                   </button>
+                  {unread.data.includes(item.conceptId) && (
+                    <span className="text-gg-accent shrink-0 text-xs font-medium">새로 정리됨</span>
+                  )}
                 </li>
               ))}
             </ul>

@@ -14,6 +14,7 @@ import ChatIcon from './ChatIcon'
 import WorkspaceHeader from '@/components/navigation/WorkspaceHeader'
 import WikiWorkspace from '@/components/wiki/WikiWorkspace'
 import SessionGraphDialog from '@/components/graph/SessionGraphDialog'
+import { useWikiCompletionNotifications } from '@/hooks/useWikiCompletionNotifications'
 import { useWikiJobMonitor } from '@/hooks/useWikiJobMonitor'
 
 const ChatContext = createContext<ChatWorkspaceModel | null>(null)
@@ -44,6 +45,7 @@ export default function ChatWorkspace({ userId, name, image, children }: ChatWor
   const chat = useChat(userId)
   const sessions = useSessions()
   useWikiJobMonitor(userId)
+  useWikiCompletionNotifications(userId)
   const graphRefreshKey = chat.state.messages
     .filter((message) => message.role === 'assistant')
     .map((message) => message.id)

@@ -31,6 +31,8 @@ export function useLogout({ userId, onSignedOut }: UseLogoutOptions) {
             key?.startsWith('wiki-job:') ||
             key?.startsWith('graphgrep:graph-return:') ||
             key === `graphgrep:wiki-jobs:${userId}` ||
+            key === `graphgrep:wiki-unread:${userId}` ||
+            key === `graphgrep:wiki-batches:${userId}` ||
             key === 'graphgrep:guest-draft:v1'
           )
             sessionStorage.removeItem(key)

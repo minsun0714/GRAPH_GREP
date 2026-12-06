@@ -9,6 +9,7 @@ import { z } from 'zod'
 import { readStored, writeStored } from './chat/storage'
 import { queryKeys } from '@/lib/query/client'
 import type { WikiAdapter, WikiJob, WikiSelection } from './wiki/contracts'
+import { registerBatch, type BatchJobEntry } from './wiki/completions'
 export type WikiAction = 'read' | 'update' | 'delete'
 export function useWikiActions(adapter: WikiAdapter, selection: WikiSelection) {
   const client = useQueryClient()
@@ -104,6 +105,18 @@ export function useWikiActions(adapter: WikiAdapter, selection: WikiSelection) {
       job,
     ])
     writeStored(`wiki-job:${selection.conceptId}:${sourceId}`, job)
+    // Batch of one — look up title from any cached wiki entry for this concept.
+    const batchId = crypto.randomUUID()
+    const wikiEntries = client.getQueriesData<{ title?: string }>({
+      queryKey: ['wiki', selection.conceptId],
+    })
+    const wikiTitle = wikiEntries.find(([, data]) => data?.title)?.[1]?.title ?? '해당 개념'
+    const entry: BatchJobEntry = {
+      jobId: job.id,
+      conceptId: job.conceptId,
+      sessionId: job.sessionId,
+    }
+    registerBatch(client, batchId, [entry], { [job.conceptId]: wikiTitle })
     // Polling survives route navigation through the existing global job monitor.
     handleChooseSource(sourceId)
   }

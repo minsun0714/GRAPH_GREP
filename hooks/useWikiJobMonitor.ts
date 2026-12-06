@@ -5,6 +5,13 @@ import { wikiApiAdapter } from './wiki/apiAdapter'
 import { wikiJobSchema, type WikiJob } from './wiki/contracts'
 import { readStored, writeStored } from './chat/storage'
 import { queryKeys } from '@/lib/query/client'
+import {
+  batchRegistryStorageKey,
+  persistBatchRegistry,
+  restoreBatchRegistry,
+  tryResolveBatches,
+  wikiBatchArraySchema,
+} from './wiki/completions'
 
 /** Lives in the authenticated layout, so leaving a document does not stop job observation. */
 export function useWikiJobMonitor(userId: string) {
@@ -16,14 +23,25 @@ export function useWikiJobMonitor(userId: string) {
     staleTime: Infinity,
   })
   useEffect(() => {
-    const key = `graphgrep:wiki-jobs:${userId}`
-    const stored = readStored(key, wikiJobSchema.array()) ?? []
+    const jobKey = `graphgrep:wiki-jobs:${userId}`
+    const stored = readStored(jobKey, wikiJobSchema.array()) ?? []
     client.setQueryData<WikiJob[]>(['wiki-job-registry'], (current = []) => [
       ...new Map([...stored, ...current].map((job) => [job.id, job])).values(),
     ])
-    return client.getQueryCache().subscribe((event) => {
-      if (event.query.queryKey[0] === 'wiki-job-registry') writeStored(key, event.query.state.data)
+
+    const batchKey = batchRegistryStorageKey(userId)
+    const storedBatches = readStored(batchKey, wikiBatchArraySchema) ?? []
+    restoreBatchRegistry(client, storedBatches)
+
+    const unsubJobs = client.getQueryCache().subscribe((event) => {
+      if (event.query.queryKey[0] === 'wiki-job-registry')
+        writeStored(jobKey, event.query.state.data)
     })
+    const unsubBatches = persistBatchRegistry(client, batchKey, writeStored)
+    return () => {
+      unsubJobs()
+      unsubBatches()
+    }
   }, [client, userId])
   const results = useQueries({
     queries: registry.data.map((job) => ({
@@ -39,6 +57,10 @@ export function useWikiJobMonitor(userId: string) {
       return job && (job.status === 'completed' || job.status === 'failed') ? [job] : []
     })
     if (!finished.length) return
+
+    // Resolve batches before invalidating so wiki cache titles are still readable.
+    tryResolveBatches(client, finished)
+
     const ids = new Set(finished.map((job) => job.id))
     client.setQueryData<WikiJob[]>(['wiki-job-registry'], (current = []) =>
       current.filter((job) => !ids.has(job.id))

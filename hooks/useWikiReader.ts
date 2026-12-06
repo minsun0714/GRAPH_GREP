@@ -6,6 +6,7 @@ import { WikiApiError, wikiError } from './wiki/apiAdapter'
 import { wikiJobSchema, type WikiAdapter, type WikiJob, type WikiSelection } from './wiki/contracts'
 import { readStored, writeStored } from './chat/storage'
 import { z } from 'zod'
+import { registerBatch, type BatchJobEntry } from './wiki/completions'
 
 export function useWikiReader(selection: WikiSelection, adapter: WikiAdapter) {
   const client = useQueryClient()
@@ -99,6 +100,18 @@ export function useWikiReader(selection: WikiSelection, adapter: WikiAdapter) {
     lock.current = true
     setSending(true)
     setError(null)
+    // batchId is shared across the success and recovery paths so the same job
+    // is never registered in two batches.
+    const batchId = crypto.randomUUID()
+    const conceptTitle = document.data?.title ?? concept.data?.name ?? '해당 개념'
+    function registerJob(job: WikiJob) {
+      const entry: BatchJobEntry = {
+        jobId: job.id,
+        conceptId: job.conceptId,
+        sessionId: job.sessionId,
+      }
+      registerBatch(client, batchId, [entry], { [job.conceptId]: conceptTitle })
+    }
     try {
       requestKey.current ??= crypto.randomUUID()
       writeStored(`${storageKey}:request`, requestKey.current)
@@ -110,6 +123,7 @@ export function useWikiReader(selection: WikiSelection, adapter: WikiAdapter) {
       writeStored(storageKey, next)
       client.setQueryData(jobKey, next)
       setJob(next)
+      registerJob(next)
       return next
     } catch (cause) {
       if (cause instanceof WikiApiError && cause.jobId) {
@@ -122,6 +136,7 @@ export function useWikiReader(selection: WikiSelection, adapter: WikiAdapter) {
           writeStored(storageKey, recovered)
           client.setQueryData(jobKey, recovered)
           setJob(recovered)
+          registerJob(recovered)
           return recovered
         } catch (failure) {
           setError(failure)
