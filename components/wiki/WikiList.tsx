@@ -6,7 +6,6 @@ import type { WikiAdapter, WikiSelection } from '@/hooks/wiki/contracts'
 import ChatIcon from '@/components/chat/ChatIcon'
 import Button from '@/components/ui/Button'
 import { ErrorToast } from '@/components/ui/Toast'
-import Spinner from '@/components/ui/Spinner'
 type WikiListProps = {
   onDismiss?: () => void
   adapter: WikiAdapter
@@ -97,9 +96,21 @@ export default function WikiList({
             className="min-h-0 flex-1 overflow-y-auto"
           >
             {query.isPending && (
-              <div className="mt-8 flex justify-center">
-                <Spinner label="위키를 불러오고 있어요…" />
-              </div>
+              <ul
+                aria-label="위키를 불러오고 있어요…"
+                aria-busy="true"
+                className="mt-4 divide-y divide-[var(--gg-border)]"
+              >
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <li key={i} className="px-2 py-4">
+                    <div
+                      className="h-5 rounded-full bg-[var(--gg-border)] motion-safe:animate-pulse"
+                      style={{ width: `${[65, 80, 50, 72, 58][i]}%` }}
+                    />
+                    <div className="mt-2 h-3 w-24 rounded-full bg-[var(--gg-border)] motion-safe:animate-pulse" />
+                  </li>
+                ))}
+              </ul>
             )}
             <ErrorToast error={query.error ? wikiError(query.error) : null} />
             {query.error && (

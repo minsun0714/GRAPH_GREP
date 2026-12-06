@@ -4,7 +4,6 @@ import type { Session } from '@/types/api'
 import Button from '@/components/ui/Button'
 import SessionMenu from './SessionMenu'
 import { ErrorToast } from '@/components/ui/Toast'
-import Spinner from '@/components/ui/Spinner'
 import { useSessionActions } from '@/hooks/useSessionActions'
 
 type SessionSidebarProps = {
@@ -36,9 +35,16 @@ export default function SessionSidebar(props: SessionSidebarProps) {
     <>
       <nav aria-label="최근 대화" className="mt-3 min-h-0 flex-1 overflow-y-auto px-3 pb-6">
         {props.loading && !props.sessions.length && (
-          <div className="flex justify-center py-4">
-            <Spinner size="sm" label="대화를 불러오고 있어요…" />
-          </div>
+          <ul aria-label="대화를 불러오고 있어요…" aria-busy="true" className="space-y-1">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <li key={i} className="rounded-lg px-2 py-3">
+                <div
+                  className="h-3.5 rounded-full bg-[var(--gg-border)] motion-safe:animate-pulse"
+                  style={{ width: `${[72, 55, 85, 60, 78, 50][i]}%` }}
+                />
+              </li>
+            ))}
+          </ul>
         )}
         {!props.loading && !props.error && !props.sessions.length && (
           <p className="px-2 text-sm leading-6 text-[var(--gg-muted)]">
