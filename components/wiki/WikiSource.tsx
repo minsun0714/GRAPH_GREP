@@ -1,0 +1,88 @@
+'use client'
+import Link from 'next/link'
+import type { Source } from '@/types/api'
+import { useWikiSource } from '@/hooks/useWikiSource'
+import { useWikiAnchor } from '@/hooks/useWikiAnchor'
+import Button from '@/components/ui/Button'
+import MessageBubble from '@/components/chat/MessageBubble'
+import { ChatApiError } from '@/hooks/chat/apiAdapter'
+type WikiSourceProps = { source: Source; onBack: () => void; onClose: () => void }
+export default function WikiSource({ source, onBack, onClose }: WikiSourceProps) {
+  const model = useWikiSource(source)
+  const ref = useWikiAnchor(
+    source.messageId,
+    model.found ? (source.messageId ?? 'ready') : undefined,
+    model.found
+  )
+  const authExpired = model.error instanceof ChatApiError && model.error.status === 401
+  const deleted = model.error instanceof ChatApiError && model.error.status === 404
+  return (
+    <section aria-label="원본 대화 확인" className="flex h-full min-h-0 flex-col">
+      <div className="flex flex-wrap gap-2 border-b border-[var(--gg-border)] p-3">
+        <Button variant="quiet" onClick={onBack}>
+          위키로 돌아가기
+        </Button>
+        <Button variant="quiet" onClick={onClose}>
+          대화로 돌아가기
+        </Button>
+      </div>
+      <div
+        ref={ref}
+        tabIndex={-1}
+        className="relative min-h-0 flex-1 overflow-y-auto px-6 py-6 md:px-8"
+      >
+        <h2 className="mb-6 text-xl font-semibold">{source.sessionTitle}</h2>
+        {model.isFetching && <p role="status">원본 대화를 찾고 있어요…</p>}
+        {model.error && (
+          <div role="alert">
+            <p>
+              {deleted
+                ? '출처 없음 · 원본 대화가 삭제되었어요. 위키 내용은 그대로 남아 있어요.'
+                : '원본 대화를 불러오지 못했어요.'}
+            </p>
+            {authExpired && (
+              <Link
+                className="mt-3 block text-[var(--gg-accent)] underline"
+                href={`/login?intent=restore&returnTo=${encodeURIComponent(`/chat/${source.sessionId}`)}`}
+              >
+                다시 로그인
+              </Link>
+            )}
+            {!deleted && !authExpired && (
+              <Button variant="secondary" onClick={() => void model.refetch()}>
+                다시 불러오기
+              </Button>
+            )}
+          </div>
+        )}
+        {!model.found && !model.hasNextPage && !model.isPending && !model.error && (
+          <p className="mb-4 text-sm text-[var(--gg-muted)]">
+            해당 메시지를 찾을 수 없어 남아 있는 대화를 보여드려요.
+          </p>
+        )}
+        {model.hasNextPage && model.found && (
+          <Button
+            variant="quiet"
+            disabled={model.isFetching}
+            onClick={() => void model.fetchNextPage()}
+          >
+            이전 메시지 보기
+          </Button>
+        )}
+        {!model.error &&
+          model.messages.map((message) => (
+            <div
+              key={message.id}
+              data-section-key={message.id}
+              tabIndex={-1}
+              className={
+                message.id === source.messageId ? 'rounded-xl bg-[var(--gg-selection)] p-4' : ''
+              }
+            >
+              <MessageBubble role={message.role} content={message.content} />
+            </div>
+          ))}
+      </div>
+    </section>
+  )
+}

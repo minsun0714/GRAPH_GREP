@@ -28,7 +28,7 @@ export default function SessionGraph({
   onOpenWiki,
 }: SessionGraphProps) {
   const model = useSessionGraph(sessionId, enabled, refreshKey, adapter)
-  const { selected, handleSelect, handleClose } = useGraphSelection(
+  const { selected, showDetails, handleDetails, handleSelect, handleClose } = useGraphSelection(
     model.graph,
     sessionId,
     onOpenWiki
@@ -116,7 +116,14 @@ export default function SessionGraph({
           onViewChange={onViewChange}
         />
       )}
-      {selected && (
+      {selected && onOpenWiki && (
+        <div className="shrink-0 border-t border-[var(--gg-border)] px-5 py-2">
+          <Button variant="quiet" aria-expanded={showDetails} onClick={handleDetails}>
+            개념 정보 관리
+          </Button>
+        </div>
+      )}
+      {selected && (!onOpenWiki || showDetails) && (
         <NodeDetailPanel
           key={selected.id}
           node={selected}

@@ -106,6 +106,7 @@ export default function KnowledgeGraph({
             }
             if (moved) onViewChange({ positions: nextPositions, viewport: instance?.getViewport() })
           }}
+          onNodeClick={(_event, node) => onSelect(node.id)}
           onNodeDragStop={(_event, node) =>
             onViewChange({
               positions: { ...positions, [node.id]: node.position },

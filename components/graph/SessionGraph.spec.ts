@@ -167,6 +167,8 @@ async function fixture(page: Page) {
       setTimeout(complete, 300)
       return route.fulfill({ status: 202, json: { data: extraction } })
     }
+    if (path.startsWith('/api/wiki/'))
+      return route.fulfill({ status: 404, json: { error: '위키 없음', code: 'WIKI_NOT_FOUND' } })
     if (path.startsWith('/api/concepts/')) {
       const id = path.split('/')[3],
         node = graph.nodes.find((n) => n.id === id)
@@ -260,7 +262,9 @@ test('node selection has honest wiki absence; global edit/delete require confirm
   await node(page, 'c0').focus()
   await expect(node(page, 'c0')).toBeFocused()
   await page.keyboard.press('Enter')
+  await page.getByRole('button', { name: '개념 정보 관리' }).click()
   await expect(page.getByText('아직 작성된 위키가 없어요.')).toBeVisible()
+  await node(page, 'c0').focus()
   await page.keyboard.press('ArrowDown')
   const moved = await node(page, 'c0').evaluate(
     (element) => (element as HTMLElement).style.transform
@@ -273,6 +277,7 @@ test('node selection has honest wiki absence; global edit/delete require confirm
     await node(page, 'c0').evaluate((element) => (element as HTMLElement).style.transform)
   ).toBe(moved)
   await node(page, 'c0').click()
+  await page.getByRole('button', { name: '개념 정보 관리' }).click()
   await page.getByRole('button', { name: '개념 수정' }).click()
   await page.getByRole('textbox', { name: '개념명' }).fill('리액트')
   await expect(page.getByRole('button', { name: '모든 세션에 저장' })).toBeDisabled()
@@ -360,18 +365,26 @@ test('real API and DB: session graph restore, global concept update/delete (no A
   await page.goto(`${BASE}/chat/${session.id}`)
   await expect(node(page, concept.id)).toBeVisible({ timeout: 15000 })
   await node(page, concept.id).click()
+  await page.getByRole('button', { name: '개념 정보 관리' }).click()
   await expect(page.getByText('아직 작성된 위키가 없어요.')).toBeVisible()
   await page.getByRole('button', { name: '개념 수정', exact: true }).click()
   await page.getByRole('textbox', { name: '설명', exact: true }).fill('실제 API로 수정한 설명')
   await page.getByRole('checkbox').check()
   await page.getByRole('button', { name: '모든 세션에 저장' }).click()
   await expect(
-    page.getByRole('paragraph').filter({ hasText: '실제 API로 수정한 설명' })
+    page
+      .getByRole('region', { name: '선택한 개념' })
+      .getByRole('paragraph')
+      .filter({ hasText: '실제 API로 수정한 설명' })
   ).toBeVisible()
   await page.reload()
   await node(page, concept.id).click()
+  await page.getByRole('button', { name: '개념 정보 관리' }).click()
   await expect(
-    page.getByRole('paragraph').filter({ hasText: '실제 API로 수정한 설명' })
+    page
+      .getByRole('region', { name: '선택한 개념' })
+      .getByRole('paragraph')
+      .filter({ hasText: '실제 API로 수정한 설명' })
   ).toBeVisible()
   await page.getByRole('button', { name: '개념 삭제', exact: true }).click()
   await page.getByRole('checkbox').check()

@@ -34,7 +34,7 @@ export default function NodeDetailPanel({
       </p>
       <p className="mt-3 text-sm text-[var(--gg-muted)]">
         {node.wikiTarget
-          ? '연결된 위키가 있어요. 위키 읽기는 다음 단계에서 제공해요.'
+          ? '연결된 위키가 있어요. 그래프에서 개념을 선택하면 바로 읽을 수 있어요.'
           : '아직 작성된 위키가 없어요.'}
       </p>
       {editor.detail && (
