@@ -40,16 +40,13 @@ export default function SessionGraph({
     model.graph?.extractions.filter((e) => e.status === 'pending' || e.status === 'running') ?? []
   const failed = model.graph?.extractions.filter((e) => e.status === 'failed') ?? []
   return (
-    <section
-      aria-label="세션 그래프"
-      className="flex h-full min-h-0 flex-col bg-[var(--gg-ground)]"
-    >
+    <section aria-label="세션 그래프" className="bg-gg-ground flex h-full min-h-0 flex-col">
       <div className="shrink-0 px-5 pt-5 pb-3">
         <div className="flex items-center justify-between gap-3">
           <h2 className="font-semibold">이 대화의 개념</h2>
-          <span className="text-xs text-[var(--gg-muted)]">{model.graph?.nodes.length ?? 0}개</span>
+          <span className="text-gg-muted text-xs">{model.graph?.nodes.length ?? 0}개</span>
         </div>
-        <p className="mt-2 text-xs leading-5 text-[var(--gg-muted)]">
+        <p className="text-gg-muted mt-2 text-xs leading-5">
           연결을 따라 살펴보고, 개념을 눌러 자세히 읽어보세요.
         </p>
       </div>
@@ -59,7 +56,7 @@ export default function SessionGraph({
       ))}
       <div aria-live="polite" className="max-h-44 shrink-0 overflow-y-auto px-5 text-sm leading-6">
         {pending.length > 0 && (
-          <p className="mb-3 rounded-lg bg-[#fbf0db] px-3 py-2 text-[#805b19]">
+          <p className="bg-gg-warning-bg text-gg-warning mb-3 rounded-lg px-3 py-2">
             대화에서 개념을 정리하고 있어요. ({pending.length}건)
           </p>
         )}
@@ -100,7 +97,7 @@ export default function SessionGraph({
       {!model.loading && !model.graph?.nodes.length && (
         <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
           <h3 className="text-lg font-medium">아직 연결된 개념이 없어요</h3>
-          <p className="mt-3 max-w-xs text-sm leading-7 text-[var(--gg-muted)]">
+          <p className="text-gg-muted mt-3 max-w-xs text-sm leading-7">
             답변이 완성되면 개념과 관계를 정리해 이곳에 보여드려요.
           </p>
         </div>
@@ -115,7 +112,7 @@ export default function SessionGraph({
         />
       )}
       {selected && onOpenWiki && (
-        <div className="shrink-0 border-t border-[var(--gg-border)] px-5 py-2">
+        <div className="border-gg-border shrink-0 border-t px-5 py-2">
           {!selected.wikiTarget && (
             <>
               <p className="py-2 text-sm leading-6">

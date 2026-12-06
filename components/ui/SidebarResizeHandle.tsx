@@ -17,7 +17,7 @@ export default function SidebarResizeHandle({ label, resize }: SidebarResizeHand
       aria-valuemax={resize.maxWidth}
       aria-valuenow={resize.width}
       tabIndex={0}
-      className="absolute inset-y-0 -right-1 z-10 hidden w-2 cursor-col-resize touch-none hover:bg-[var(--gg-accent)]/20 focus-visible:bg-[var(--gg-selection)] md:block"
+      className="hover:bg-gg-accent/20 focus-visible:bg-gg-selection absolute inset-y-0 -right-1 z-10 hidden w-2 cursor-col-resize touch-none md:block"
       onPointerDown={resize.handlePointerDown}
       onPointerMove={resize.handlePointerMove}
       onPointerUp={resize.handlePointerUp}

@@ -21,7 +21,7 @@ export default function GlobalGraph({ adapter, onOpenWiki, compact = false }: Gl
     <main
       id="global-graph"
       tabIndex={-1}
-      className="relative flex min-h-0 flex-1 flex-col bg-[var(--gg-ground)]"
+      className="bg-gg-ground relative flex min-h-0 flex-1 flex-col"
     >
       <h1 className="sr-only">전체 지식 그래프</h1>
       <GlobalGraphSearch
@@ -37,9 +37,9 @@ export default function GlobalGraph({ adapter, onOpenWiki, compact = false }: Gl
       <div className="absolute top-4 right-4 z-10 max-w-[calc(100%-5rem)]">
         <ErrorToast error={model.error} />
         {model.error && (
-          <div className="rounded-xl border border-[var(--gg-border)] bg-white p-4 text-sm">
+          <div className="border-gg-border rounded-xl border bg-white p-4 text-sm">
             {model.graph && !model.unauthorized && (
-              <p role="status" className="mb-2 text-[var(--gg-muted)]">
+              <p role="status" className="text-gg-muted mb-2">
                 마지막으로 불러온 결과를 표시하고 있어요.
               </p>
             )}
@@ -79,11 +79,11 @@ export default function GlobalGraph({ adapter, onOpenWiki, compact = false }: Gl
             </div>
           )}
           {empty && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[var(--gg-ground)] p-6 text-center">
+            <div className="bg-gg-ground absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
               <h2 className="text-lg font-medium">
                 {model.search ? '일치하는 개념이 없어요' : '아직 쌓인 개념이 없어요'}
               </h2>
-              <p className="max-w-sm text-sm leading-7 text-[var(--gg-muted)]">
+              <p className="text-gg-muted max-w-sm text-sm leading-7">
                 {model.search
                   ? '다른 이름이나 별칭으로 검색해 보세요.'
                   : '대화를 시작하면 답변에서 정리된 개념들이 이곳에 모여요.'}
@@ -93,7 +93,7 @@ export default function GlobalGraph({ adapter, onOpenWiki, compact = false }: Gl
                   전체 개념 보기
                 </Button>
               ) : (
-                <Link href="/chat" className="py-3 text-sm text-[var(--gg-accent)] underline">
+                <Link href="/chat" className="text-gg-accent py-3 text-sm underline">
                   새 대화 시작
                 </Link>
               )}

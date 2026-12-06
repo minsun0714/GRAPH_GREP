@@ -26,14 +26,14 @@ export default function WikiWorkspace({ userId, children, expanded, resize }: Wi
         {!expanded && (
           <div
             aria-hidden="true"
-            className="hidden w-14 shrink-0 border-r border-[var(--gg-border)] bg-[var(--gg-ground)] md:block"
+            className="hidden w-14 shrink-0 border-r border-gg-border bg-gg-ground md:block"
           />
         )}
         <aside
           id="wiki-sidebar"
           ref={listRef}
           aria-label="위키 탐색 목록"
-          className={`${showList ? 'flex' : 'hidden'} relative min-h-0 w-full shrink-0 flex-col border-r border-[var(--gg-border)] bg-[var(--gg-ground)] ${expanded ? 'md:flex md:w-[var(--sidebar-width)]' : 'md:hidden'}`}
+          className={`${showList ? 'flex' : 'hidden'} relative min-h-0 w-full shrink-0 flex-col border-r border-gg-border bg-gg-ground ${expanded ? 'md:flex md:w-[var(--sidebar-width)]' : 'md:hidden'}`}
         >
           <WikiList
             adapter={wikiApiAdapter}

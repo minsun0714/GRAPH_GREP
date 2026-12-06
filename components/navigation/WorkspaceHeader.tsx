@@ -44,10 +44,10 @@ export default function WorkspaceHeader({
     { href: '/graph', label: '전체 그래프', active: pathname === '/graph' },
   ]
   return (
-    <header className="shrink-0 border-b border-[var(--gg-border)] bg-white">
+    <header className="border-gg-border shrink-0 border-b bg-white">
       <div className="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-1">
         <div
-          className={`flex min-h-16 shrink-0 items-center justify-between gap-4 px-4 ${sidebar?.expanded ? 'md:w-[var(--sidebar-width)] md:border-r md:border-[var(--gg-border)] md:bg-[var(--gg-ground)]' : ''} ${sidebar && !sidebar.expanded ? 'md:gap-4 md:pr-0 md:pl-0' : ''}`}
+          className={`flex min-h-16 shrink-0 items-center justify-between gap-4 px-4 ${sidebar?.expanded ? 'md:border-gg-border md:bg-gg-ground md:w-[var(--sidebar-width)] md:border-r' : ''} ${sidebar && !sidebar.expanded ? 'md:gap-4 md:pr-0 md:pl-0' : ''}`}
         >
           <Link
             href={chatHref}
@@ -67,7 +67,7 @@ export default function WorkspaceHeader({
               aria-controls={sidebar.controls}
               aria-expanded={sidebar.expanded}
               onClick={sidebar.onToggle}
-              className={`${sidebar.desktopOnly ? 'hidden md:flex' : 'flex'} size-11 shrink-0 items-center justify-center rounded-lg text-[var(--gg-muted)] hover:bg-[var(--gg-selection)] ${!sidebar.expanded ? 'md:order-1 md:h-16 md:w-14 md:rounded-none md:border-r md:border-[var(--gg-border)] md:bg-[var(--gg-ground)]' : ''}`}
+              className={`${sidebar.desktopOnly ? 'hidden md:flex' : 'flex'} text-gg-muted hover:bg-gg-selection size-11 shrink-0 items-center justify-center rounded-lg ${!sidebar.expanded ? 'md:border-gg-border md:bg-gg-ground md:order-1 md:h-16 md:w-14 md:rounded-none md:border-r' : ''}`}
             >
               <svg
                 aria-hidden="true"
@@ -98,17 +98,14 @@ export default function WorkspaceHeader({
               scroll={false}
               onClick={onNavigate}
               aria-current={link.active ? 'page' : undefined}
-              className={`flex min-h-11 flex-1 items-center justify-center rounded-lg px-4 text-sm font-semibold whitespace-nowrap md:flex-none ${link.active ? 'bg-[var(--gg-selection)] text-[var(--gg-accent)]' : 'text-[var(--gg-muted)] hover:bg-[var(--gg-ground)] hover:text-[var(--gg-text)]'}`}
+              className={`flex min-h-11 flex-1 items-center justify-center rounded-lg px-4 text-sm font-semibold whitespace-nowrap md:flex-none ${link.active ? 'bg-gg-selection text-gg-accent' : 'text-gg-muted hover:bg-gg-ground hover:text-gg-text'}`}
             >
               {link.label}
             </Link>
           ))}
         </nav>
         <div className="ml-auto flex min-w-0 items-center gap-1 pr-4">
-          <span
-            className="hidden max-w-32 truncate text-sm text-[var(--gg-muted)] sm:block"
-            title={name}
-          >
+          <span className="text-gg-muted hidden max-w-32 truncate text-sm sm:block" title={name}>
             {name}
           </span>
           <Button

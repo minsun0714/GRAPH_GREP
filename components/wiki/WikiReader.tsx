@@ -55,7 +55,7 @@ export default function WikiReader({
       <div className="flex min-h-0 flex-1 flex-col">
         <nav
           aria-label="위키 탐색"
-          className="shrink-0 border-b border-[var(--gg-border)] px-6 py-3 md:px-8"
+          className="shrink-0 border-b border-gg-border px-6 py-3 md:px-8"
         >
           <div className="mx-auto flex max-w-3xl items-center justify-between gap-2">
             {onShowList && (
@@ -64,7 +64,7 @@ export default function WikiReader({
                 aria-label="위키 목록 열기"
                 title="위키 목록 열기"
                 onClick={onShowList}
-                className="flex size-11 shrink-0 items-center justify-center rounded-lg text-[var(--gg-muted)] hover:bg-[var(--gg-ground)] md:hidden"
+                className="flex size-11 shrink-0 items-center justify-center rounded-lg text-gg-muted hover:bg-gg-ground md:hidden"
               >
                 <ChatIcon name="sidebar" />
               </button>
@@ -77,7 +77,7 @@ export default function WikiReader({
                 <time
                   dateTime={wiki.updatedAt}
                   aria-label={`마지막 정리 ${new Date(wiki.updatedAt).toLocaleDateString('ko-KR')}`}
-                  className="shrink-0 text-xs leading-6 whitespace-nowrap text-[var(--gg-muted)]"
+                  className="shrink-0 text-xs leading-6 whitespace-nowrap text-gg-muted"
                 >
                   {new Date(wiki.updatedAt).toLocaleDateString('ko-KR')} 정리
                 </time>
@@ -119,7 +119,7 @@ export default function WikiReader({
             {model.missing && (
               <div className="mt-6">
                 <p className="text-base leading-8">{model.concept?.description}</p>
-                <p className="mt-6 text-sm leading-7 text-[var(--gg-muted)]">
+                <p className="mt-6 text-sm leading-7 text-gg-muted">
                   아직 위키가 없어요. 아래에서 출처 대화를 선택하면 배운 내용을 정리하고 출처와 함께
                   보관할 수 있어요.
                 </p>
@@ -128,7 +128,7 @@ export default function WikiReader({
             <div
               role="status"
               aria-live="polite"
-              className="mt-5 text-sm leading-7 text-[var(--gg-muted)]"
+              className="mt-5 text-sm leading-7 text-gg-muted"
             >
               {model.busy &&
                 '대화를 바탕으로 위키를 정리하고 있어요. 다른 페이지로 이동해도 작업은 계속돼요.'}
@@ -165,7 +165,7 @@ export default function WikiReader({
             )}
             {selection.sessionId && model.missing && (
               <div className="mt-4">
-                <p className="text-sm text-[var(--gg-muted)]">
+                <p className="text-sm text-gg-muted">
                   선택한 출처: {selectedSource?.sessionTitle ?? '대화 확인 중…'}
                 </p>
                 <Button
@@ -179,7 +179,7 @@ export default function WikiReader({
               </div>
             )}
             {model.missing && (
-              <section className="mt-6 rounded-xl border border-[var(--gg-border)] p-4">
+              <section className="mt-6 rounded-xl border border-gg-border p-4">
                 <h3 className="font-medium">출처 대화 선택</h3>
                 {sources.length > 0 ? (
                   <div className="mt-3">
@@ -196,19 +196,19 @@ export default function WikiReader({
                       allowClear
                       clearLabel="기본 문단 보기"
                     />
-                    <p className="mt-3 text-sm leading-6 text-[var(--gg-muted)]">
+                    <p className="mt-3 text-sm leading-6 text-gg-muted">
                       대화를 선택하면 관련 문단으로 이동해요. 내용은 보완 버튼을 눌러야 바뀌어요.
                     </p>
                   </div>
                 ) : (
-                  <p className="mt-3 text-sm leading-7 text-[var(--gg-muted)]">
+                  <p className="mt-3 text-sm leading-7 text-gg-muted">
                     남아 있는 출처 대화가 없어요. 개념과 작성된 내용은 그대로 보관돼요.
                   </p>
                 )}
               </section>
             )}
             {wiki?.sections.length === 0 && (
-              <p className="mt-8 text-[var(--gg-muted)]">
+              <p className="mt-8 text-gg-muted">
                 아직 정리된 문단이 없어요. 제목 옆 위키 메뉴에서 내용을 보완할 수 있어요.
               </p>
             )}
@@ -218,11 +218,11 @@ export default function WikiReader({
                 data-section-key={section.stableKey}
                 tabIndex={-1}
                 aria-label={section.heading}
-                className={`mt-10 scroll-mt-6 rounded-xl p-4 outline-offset-4 md:p-5 ${section.stableKey === wiki.target.sectionKey ? 'bg-[var(--gg-selection)]' : ''}`}
+                className={`mt-10 scroll-mt-6 rounded-xl p-4 outline-offset-4 md:p-5 ${section.stableKey === wiki.target.sectionKey ? 'bg-gg-selection' : ''}`}
               >
                 <h3 className="mb-4 text-xl leading-8 font-semibold">{section.heading}</h3>
                 {section.stableKey === wiki.target.sectionKey && (
-                  <p className="mb-4 text-xs font-medium text-[var(--gg-accent)]">
+                  <p className="mb-4 text-xs font-medium text-gg-accent">
                     현재 선택한 관련 문단
                   </p>
                 )}
@@ -232,8 +232,8 @@ export default function WikiReader({
               </section>
             ))}
             {wiki && (
-              <footer className="mt-12 border-t border-[var(--gg-border)] pt-6">
-                <p className="mt-6 text-xs leading-6 text-[var(--gg-muted)]">
+              <footer className="mt-12 border-t border-gg-border pt-6">
+                <p className="mt-6 text-xs leading-6 text-gg-muted">
                   AI가 정리한 내용이에요. 중요한 내용은 원본 대화와 함께 확인해 주세요.
                 </p>
               </footer>

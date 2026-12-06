@@ -41,15 +41,15 @@ export default function ChatInterface() {
         state.messages.length === 0 &&
         !state.partial && (
           <section className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col justify-center overflow-y-auto px-6 py-10 md:px-10">
-            <h2 className="text-3xl leading-tight font-semibold tracking-tight md:text-[2.5rem]">
+            <h2 className="text-3xl leading-tight font-semibold tracking-tight md:text-4xl">
               어떤 개념이 궁금한가요?
             </h2>
-            <p className="mt-5 max-w-lg text-base leading-8 text-[var(--gg-muted)]">
+            <p className="text-gg-muted mt-5 max-w-lg text-base leading-8">
               이해되지 않는 개념부터 시작해 보세요.
               <br />
               질문과 답변은 이 대화에 저장돼요.
             </p>
-            <div className="mt-9 flex flex-col items-start gap-2">
+            <div className="mt-8 flex flex-wrap gap-2">
               {SUGGESTIONS.map((question) => (
                 <button
                   key={question}
@@ -57,7 +57,7 @@ export default function ChatInterface() {
                   onClick={() => {
                     if (!state.question.trim()) chat.handleQuestion(question)
                   }}
-                  className="min-h-11 rounded-lg py-2 text-left text-sm text-[var(--gg-muted)] underline decoration-[var(--gg-border)] underline-offset-4 hover:text-[var(--gg-accent)] disabled:opacity-50"
+                  className="border-gg-border text-gg-muted hover:border-gg-accent hover:text-gg-text rounded-full border px-4 py-2 text-sm transition-colors hover:bg-white disabled:opacity-50"
                 >
                   {question}
                 </button>
@@ -68,7 +68,7 @@ export default function ChatInterface() {
       {state.phase === 'error' && !state.messages.length && (
         <section className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-6">
           <h2 className="text-2xl font-semibold">대화를 불러오지 못했어요</h2>
-          <p className="mt-4 text-[var(--gg-muted)]">
+          <p className="text-gg-muted mt-4">
             연결과 로그인 상태를 확인하거나 새 대화를 시작해 주세요.
           </p>
           <Button variant="secondary" className="mt-6 self-start" onClick={chat.handleNew}>
@@ -89,15 +89,11 @@ export default function ChatInterface() {
       )}
       <div className="w-full shrink-0 px-5 pb-5 md:pb-7">
         <div className="mx-auto max-w-3xl">
-          <div
-            role="status"
-            aria-live="polite"
-            className="mb-3 text-sm leading-6 text-[var(--gg-muted)]"
-          >
+          <div role="status" aria-live="polite" className="text-gg-muted mb-3 text-sm leading-6">
             {status}
           </div>
           {state.phase === 'failed' && (
-            <div className="mb-3 rounded-xl bg-[#faedec] p-4 text-sm leading-6 text-[#a33c36]">
+            <div className="bg-gg-error-bg text-gg-error mb-3 rounded-xl p-4 text-sm leading-6">
               답변을 완성하지 못했어요. 질문은 저장되어 있어요.
               <Button variant="quiet" className="ml-1" onClick={() => void chat.handleRetry()}>
                 답변 다시 시도
@@ -105,7 +101,7 @@ export default function ChatInterface() {
             </div>
           )}
           {state.phase === 'cancelled' && (
-            <div className="mb-3 text-sm leading-6 text-[var(--gg-muted)]">
+            <div className="text-gg-muted mb-3 text-sm leading-6">
               답변 생성을 중단했어요. 부분 답변은 저장하지 않았어요.
               <Button variant="quiet" onClick={() => void chat.handleRetry()}>
                 답변 다시 시도
@@ -113,7 +109,7 @@ export default function ChatInterface() {
             </div>
           )}
           {state.phase === 'unconfirmed' && (
-            <div className="mb-3 rounded-xl bg-[#fbf0db] p-4 text-sm leading-6 text-[#805b19]">
+            <div className="bg-gg-warning-bg text-gg-warning mb-3 rounded-xl p-4 text-sm leading-6">
               질문 접수 여부를 확인하지 못했어요. 중복 전송을 막기 위해 같은 요청으로 확인해 주세요.
               <Button variant="secondary" onClick={() => void chat.handleRetry()}>
                 접수 상태 확인
@@ -141,7 +137,7 @@ export default function ChatInterface() {
           {state.authExpired && (
             <Link
               href={`/login?intent=restore&returnTo=${encodeURIComponent(chat.sessionId ? `/chat/${chat.sessionId}` : '/chat')}`}
-              className="mb-3 block text-sm font-semibold text-[var(--gg-accent)] underline"
+              className="text-gg-accent mb-3 block text-sm font-semibold underline"
             >
               다시 로그인
             </Link>
@@ -158,7 +154,7 @@ export default function ChatInterface() {
               event.preventDefault()
               if (!busy && !unavailable && !overLimit) void chat.handleSend()
             }}
-            className="rounded-xl border border-[var(--gg-border)] bg-white p-3 focus-within:border-[var(--gg-accent)]"
+            className="border-gg-border focus-within:border-gg-accent rounded-xl border bg-white p-3"
           >
             <label htmlFor={inputId} className="sr-only">
               질문
@@ -173,7 +169,7 @@ export default function ChatInterface() {
               aria-describedby={overLimit ? helpId : undefined}
               aria-invalid={overLimit || undefined}
               placeholder="궁금한 개념을 질문해 보세요"
-              className="max-h-40 min-h-16 w-full resize-y bg-transparent px-2 py-2 text-base leading-7 outline-none disabled:opacity-55"
+              className="max-h-40 min-h-16 w-full resize-y bg-transparent px-2 py-2 text-base leading-7 outline-none focus-visible:outline-none disabled:opacity-55"
               onKeyDown={(event) => {
                 if (
                   event.key === 'Enter' &&
@@ -188,7 +184,7 @@ export default function ChatInterface() {
             />
             <div className="flex items-center justify-end gap-3 px-1">
               {overLimit && (
-                <p id={helpId} className="mr-auto text-xs leading-5 text-[#a33c36]">
+                <p id={helpId} className="text-gg-error mr-auto text-xs leading-5">
                   질문은 10,000자까지 입력할 수 있어요.
                 </p>
               )}
@@ -210,7 +206,7 @@ export default function ChatInterface() {
               )}
             </div>
           </form>
-          <p className="mt-3 text-center text-xs leading-5 text-[var(--gg-muted)]">
+          <p className="text-gg-muted mt-3 text-center text-xs leading-5">
             AI 답변은 정확하지 않을 수 있어요. 중요한 내용은 한 번 더 확인해 주세요.
           </p>
         </div>

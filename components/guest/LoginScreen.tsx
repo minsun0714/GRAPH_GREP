@@ -17,7 +17,7 @@ export default function LoginScreen({ isSend, hasOAuthError, destination }: Logi
       '위키와 그래프는 내 계정에서만 볼 수 있어요. 로그인만으로 질문 전송이나 위키 보완이 실행되지는 않아요.'
   }
   return (
-    <main className="gg-system flex min-h-dvh flex-col bg-[var(--gg-ground)] px-6 text-[var(--gg-text)]">
+    <main className="gg-system flex min-h-dvh flex-col bg-gg-ground px-6 text-gg-text">
       <header className="mx-auto w-full max-w-7xl py-6">
         <Link href="/" className="text-xl font-bold">
           GraphGrep.
@@ -25,12 +25,12 @@ export default function LoginScreen({ isSend, hasOAuthError, destination }: Logi
       </header>
       <section className="mx-auto my-auto w-full max-w-md py-12">
         <h1 className="text-2xl leading-snug font-semibold">{heading}</h1>
-        <p className="mt-5 leading-8 text-[var(--gg-muted)]">
+        <p className="mt-5 leading-8 text-gg-muted">
           로그인하면 대화와 연결된 개념을 나만의 공간에 쌓을 수 있어요.
         </p>
-        <div className="my-8 border-y border-[var(--gg-border)] py-6">
+        <div className="my-8 border-y border-gg-border py-6">
           <h2 className="font-semibold">{noticeTitle}</h2>
-          <p id="auth-notice" className="mt-2 text-sm leading-7 text-[var(--gg-muted)]">
+          <p id="auth-notice" className="mt-2 text-sm leading-7 text-gg-muted">
             {notice}
           </p>
         </div>
@@ -41,11 +41,11 @@ export default function LoginScreen({ isSend, hasOAuthError, destination }: Logi
         />
         <Link
           href="/"
-          className="mt-4 flex min-h-12 items-center justify-center rounded-lg border border-[var(--gg-border)] px-4 font-medium text-[var(--gg-muted)] hover:bg-white"
+          className="mt-4 flex min-h-12 items-center justify-center rounded-lg border border-gg-border px-4 font-medium text-gg-muted hover:bg-white"
         >
           체험으로 돌아가기
         </Link>
-        <p className="mt-5 text-center text-sm text-[var(--gg-muted)]">
+        <p className="mt-5 text-center text-sm text-gg-muted">
           돌아가도 질문은 전송되지 않아요.
         </p>
       </section>

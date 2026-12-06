@@ -7,7 +7,7 @@ type MarkdownMessageProps = { content: string }
 /** Model output is untrusted: no raw HTML or automatically loaded remote images. */
 export default function MarkdownMessage({ content }: MarkdownMessageProps) {
   return (
-    <div className="min-w-0 [&_code]:rounded [&_code]:bg-[var(--gg-ground)] [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.875em] [&_li]:my-1 [&_li]:pl-1 [&_li>p]:my-1 [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-3 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_strong]:font-semibold [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-6">
+    <div className="[&_code]:bg-gg-ground min-w-0 [&_code]:rounded [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-sm [&_li]:my-1 [&_li]:pl-1 [&_li>p]:my-1 [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-3 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_strong]:font-semibold [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-6">
       <Markdown
         remarkPlugins={[remarkGfm]}
         skipHtml
@@ -37,18 +37,18 @@ export default function MarkdownMessage({ content }: MarkdownMessageProps) {
             return <CodeBlock code={code} language={language} />
           },
           blockquote: ({ children }) => (
-            <blockquote className="my-4 border-l-2 border-[var(--gg-accent)] pl-4 text-[var(--gg-muted)]">
+            <blockquote className="border-gg-accent text-gg-muted my-4 border-l-2 pl-4">
               {children}
             </blockquote>
           ),
-          hr: () => <hr className="my-6 border-[var(--gg-border)]" />,
+          hr: () => <hr className="border-gg-border my-6" />,
           a: ({ href, children }) =>
             href ? (
               <a
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[var(--gg-accent)] underline underline-offset-4 hover:text-[var(--gg-accent-hover)] focus-visible:outline-2"
+                className="text-gg-accent hover:text-gg-accent-hover underline underline-offset-4 focus-visible:outline-2"
               >
                 {children}
               </a>
@@ -56,14 +56,14 @@ export default function MarkdownMessage({ content }: MarkdownMessageProps) {
               <span>{children}</span>
             ),
           img: ({ alt }) => (
-            <span className="text-sm text-[var(--gg-muted)]">[이미지: {alt || '설명 없음'}]</span>
+            <span className="text-gg-muted text-sm">[이미지: {alt || '설명 없음'}]</span>
           ),
           table: ({ children }) => (
             <div
               tabIndex={0}
               role="region"
               aria-label="답변 표"
-              className="my-4 max-w-full overflow-x-auto rounded-lg border border-[var(--gg-border)] focus-visible:outline-2 focus-visible:outline-[var(--gg-accent)]"
+              className="border-gg-border focus-visible:outline-gg-accent my-4 max-w-full overflow-x-auto rounded-lg border focus-visible:outline-2"
             >
               <table className="w-full border-collapse text-left text-sm leading-6">
                 {children}
@@ -71,12 +71,12 @@ export default function MarkdownMessage({ content }: MarkdownMessageProps) {
             </div>
           ),
           th: ({ children }) => (
-            <th className="border-b border-[var(--gg-border)] bg-[var(--gg-ground)] px-4 py-3 font-semibold">
+            <th className="border-gg-border bg-gg-ground border-b px-4 py-3 font-semibold">
               {children}
             </th>
           ),
           td: ({ children }) => (
-            <td className="border-b border-[var(--gg-border)] px-4 py-3 align-top">{children}</td>
+            <td className="border-gg-border border-b px-4 py-3 align-top">{children}</td>
           ),
         }}
       >

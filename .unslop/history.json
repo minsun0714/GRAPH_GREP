@@ -1,0 +1,355 @@
+[
+  {
+    "date": "2026-12-06T15:53:32",
+    "commit": "6ba55ec",
+    "score": 58,
+    "files": 181,
+    "audit": false,
+    "allowed": [],
+    "penalties": [
+      {
+        "rule": "[#53] Focus outline removed",
+        "count": 3,
+        "points": 8
+      },
+      {
+        "rule": "[#3] Raw colors outside tokens",
+        "count": 45,
+        "points": 8
+      },
+      {
+        "rule": "[#1] Tailwind arbitrary values",
+        "count": 29,
+        "points": 8
+      },
+      {
+        "rule": "[#33] Emoji in the UI",
+        "count": 2,
+        "points": 4
+      },
+      {
+        "rule": "[#30] Gradient fills",
+        "count": 2,
+        "points": 4
+      },
+      {
+        "rule": "[#1] Tokens used but never defined",
+        "count": 2,
+        "points": 4
+      },
+      {
+        "rule": "[#68] Border and shadow on one card",
+        "count": 2,
+        "points": 2
+      },
+      {
+        "rule": "[#57] Fixed widths of 400px+",
+        "count": 1,
+        "points": 2
+      },
+      {
+        "rule": "[#1] Values off the spacing scale",
+        "count": 2,
+        "points": 1.0
+      },
+      {
+        "rule": "[#22] Semi-transparent white text",
+        "count": 1,
+        "points": 1
+      }
+    ]
+  },
+  {
+    "date": "2026-12-06T16:18:28",
+    "commit": "6ba55ec",
+    "score": 67,
+    "files": 56,
+    "audit": false,
+    "allowed": [],
+    "penalties": [
+      {
+        "rule": "[#53] Focus outline removed",
+        "count": 3,
+        "points": 8
+      },
+      {
+        "rule": "[#3] Raw colors outside tokens",
+        "count": 20,
+        "points": 8
+      },
+      {
+        "rule": "[#1] Tailwind arbitrary values",
+        "count": 20,
+        "points": 8
+      },
+      {
+        "rule": "[#1] Tokens used but never defined",
+        "count": 2,
+        "points": 4
+      },
+      {
+        "rule": "[#30] Gradient fills",
+        "count": 1,
+        "points": 2
+      },
+      {
+        "rule": "[#57] Fixed widths of 400px+",
+        "count": 1,
+        "points": 2
+      },
+      {
+        "rule": "[#22] Semi-transparent white text",
+        "count": 1,
+        "points": 1
+      }
+    ]
+  },
+  {
+    "date": "2026-12-06T16:21:39",
+    "commit": "6ba55ec",
+    "score": 74,
+    "files": 56,
+    "audit": false,
+    "allowed": [],
+    "penalties": [
+      {
+        "rule": "[#53] Focus outline removed",
+        "count": 3,
+        "points": 8
+      },
+      {
+        "rule": "[#1] Tailwind arbitrary values",
+        "count": 19,
+        "points": 8
+      },
+      {
+        "rule": "[#1] Tokens used but never defined",
+        "count": 2,
+        "points": 4
+      },
+      {
+        "rule": "[#3] Raw colors outside tokens",
+        "count": 5,
+        "points": 2.5
+      },
+      {
+        "rule": "[#30] Gradient fills",
+        "count": 1,
+        "points": 2
+      },
+      {
+        "rule": "[#22] Semi-transparent white text",
+        "count": 1,
+        "points": 1
+      }
+    ]
+  },
+  {
+    "date": "2026-12-06T16:22:27",
+    "commit": "6ba55ec",
+    "score": 77,
+    "files": 56,
+    "audit": false,
+    "allowed": [],
+    "penalties": [
+      {
+        "rule": "[#53] Focus outline removed",
+        "count": 3,
+        "points": 8
+      },
+      {
+        "rule": "[#1] Tailwind arbitrary values",
+        "count": 19,
+        "points": 8
+      },
+      {
+        "rule": "[#1] Tokens used but never defined",
+        "count": 2,
+        "points": 4
+      },
+      {
+        "rule": "[#30] Gradient fills",
+        "count": 1,
+        "points": 2
+      },
+      {
+        "rule": "[#22] Semi-transparent white text",
+        "count": 1,
+        "points": 1
+      }
+    ]
+  },
+  {
+    "date": "2026-12-06T16:43:05",
+    "commit": "e807a02",
+    "score": 80,
+    "files": 49,
+    "audit": false,
+    "allowed": [],
+    "penalties": [
+      {
+        "rule": "[#53] Focus outline removed",
+        "count": 1,
+        "points": 8
+      },
+      {
+        "rule": "[#1] Tokens used but never defined",
+        "count": 63,
+        "points": 6
+      },
+      {
+        "rule": "[#1] Tailwind arbitrary values",
+        "count": 10,
+        "points": 5.0
+      },
+      {
+        "rule": "[#22] Semi-transparent white text",
+        "count": 1,
+        "points": 1
+      }
+    ]
+  },
+  {
+    "date": "2026-12-06T16:48:34",
+    "commit": "e807a02",
+    "score": 80,
+    "files": 49,
+    "audit": false,
+    "allowed": [],
+    "penalties": [
+      {
+        "rule": "[#53] Focus outline removed",
+        "count": 1,
+        "points": 8
+      },
+      {
+        "rule": "[#1] Tokens used but never defined",
+        "count": 9,
+        "points": 6
+      },
+      {
+        "rule": "[#1] Tailwind arbitrary values",
+        "count": 10,
+        "points": 5.0
+      },
+      {
+        "rule": "[#22] Semi-transparent white text",
+        "count": 1,
+        "points": 1
+      }
+    ]
+  },
+  {
+    "date": "2026-12-06T16:49:04",
+    "commit": "e807a02",
+    "score": 84,
+    "files": 50,
+    "audit": false,
+    "allowed": [],
+    "penalties": [
+      {
+        "rule": "[#53] Focus outline removed",
+        "count": 1,
+        "points": 8
+      },
+      {
+        "rule": "[#1] Tailwind arbitrary values",
+        "count": 10,
+        "points": 5.0
+      },
+      {
+        "rule": "[#30] Gradient fills",
+        "count": 1,
+        "points": 2
+      },
+      {
+        "rule": "[#22] Semi-transparent white text",
+        "count": 1,
+        "points": 1
+      }
+    ]
+  },
+  {
+    "date": "2026-12-06T16:52:11",
+    "commit": "552f039",
+    "score": 84,
+    "files": 50,
+    "audit": false,
+    "allowed": [],
+    "penalties": [
+      {
+        "rule": "[#53] Focus outline removed",
+        "count": 1,
+        "points": 8
+      },
+      {
+        "rule": "[#1] Tailwind arbitrary values",
+        "count": 10,
+        "points": 5.0
+      },
+      {
+        "rule": "[#30] Gradient fills",
+        "count": 1,
+        "points": 2
+      },
+      {
+        "rule": "[#22] Semi-transparent white text",
+        "count": 1,
+        "points": 1
+      }
+    ]
+  },
+  {
+    "date": "2026-12-06T16:53:22",
+    "commit": "e65766f",
+    "score": 83,
+    "files": 50,
+    "audit": false,
+    "allowed": [],
+    "penalties": [
+      {
+        "rule": "[#53] Focus outline removed",
+        "count": 1,
+        "points": 8
+      },
+      {
+        "rule": "[#1] Tailwind arbitrary values",
+        "count": 10,
+        "points": 5.0
+      },
+      {
+        "rule": "[#30] Gradient fills",
+        "count": 1,
+        "points": 2
+      },
+      {
+        "rule": "[#22] Semi-transparent white text",
+        "count": 1,
+        "points": 1
+      },
+      {
+        "rule": "[#68] Border and shadow on one card",
+        "count": 1,
+        "points": 1
+      }
+    ]
+  },
+  {
+    "date": "2026-12-06T16:55:48",
+    "commit": "b4f47c7",
+    "score": 95,
+    "files": 50,
+    "audit": false,
+    "allowed": [
+      "gradient ×1",
+      "translucent-text ×1"
+    ],
+    "penalties": [
+      {
+        "rule": "[#1] Tailwind arbitrary values",
+        "count": 10,
+        "points": 5.0
+      }
+    ]
+  }
+]

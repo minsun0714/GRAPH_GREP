@@ -1,0 +1,209 @@
+{
+  "url": "http://localhost:3000/graph",
+  "widths": {
+    "390": {
+      "screenshot": "/Users/minsun/orca/workspaces/GRAPH_GREP/ui-unslop/.unslop/audit-graph/w390.png",
+      "overflow": {
+        "viewport": 390,
+        "scrollWidth": 390,
+        "culprits": []
+      },
+      "tinyText": []
+    },
+    "1280": {
+      "screenshot": "/Users/minsun/orca/workspaces/GRAPH_GREP/ui-unslop/.unslop/audit-graph/w1280.png",
+      "overflow": {
+        "viewport": 1280,
+        "scrollWidth": 1280,
+        "culprits": []
+      },
+      "tinyText": []
+    }
+  },
+  "generated": "2026-12-06T07:32:02.463Z",
+  "devices": {},
+  "measure": {
+    "title": "GraphGrep | 대화에서 지식으로",
+    "census": {
+      "fontSizes": [
+        {
+          "value": "16px",
+          "n": 3,
+          "sample": "p.mt-5.leading-8.text-[var(--gg-muted)] \"로그인하면 대화와 연결된 개념을 나만의 공간에 쌓을 수 있어요.\""
+        },
+        {
+          "value": "14px",
+          "n": 3,
+          "sample": "p#auth-notice.mt-2.text-sm.leading-7 \"위키와 그래프는 내 계정에서만 볼 수 있어요. 로그인만으로 질문 전송이나\""
+        },
+        {
+          "value": "20px",
+          "n": 1,
+          "sample": "a.text-xl.font-bold \"GraphGrep.\""
+        },
+        {
+          "value": "24px",
+          "n": 1,
+          "sample": "h1.text-2xl.leading-snug.font-semibold \"학습을 이어가려면 로그인해 주세요\""
+        }
+      ],
+      "fontWeights": [
+        {
+          "value": "600",
+          "n": 3,
+          "sample": "h1.text-2xl.leading-snug.font-semibold \"학습을 이어가려면 로그인해 주세요\""
+        },
+        {
+          "value": "400",
+          "n": 3,
+          "sample": "p.mt-5.leading-8.text-[var(--gg-muted)] \"로그인하면 대화와 연결된 개념을 나만의 공간에 쌓을 수 있어요.\""
+        },
+        {
+          "value": "700",
+          "n": 1,
+          "sample": "a.text-xl.font-bold \"GraphGrep.\""
+        },
+        {
+          "value": "500",
+          "n": 1,
+          "sample": "a.mt-4.flex.min-h-12 \"체험으로 돌아가기\""
+        }
+      ],
+      "fontFamilies": [
+        {
+          "value": "Pretendard",
+          "n": 8,
+          "sample": "a.text-xl.font-bold \"GraphGrep.\""
+        }
+      ],
+      "textColors": [
+        {
+          "value": "rgb(98, 110, 104)",
+          "n": 4,
+          "sample": "p.mt-5.leading-8.text-[var(--gg-muted)] \"로그인하면 대화와 연결된 개념을 나만의 공간에 쌓을 수 있어요.\""
+        },
+        {
+          "value": "rgb(32, 39, 36)",
+          "n": 3,
+          "sample": "a.text-xl.font-bold \"GraphGrep.\""
+        },
+        {
+          "value": "rgb(255, 255, 255)",
+          "n": 1,
+          "sample": "button.inline-flex.min-h-10.items-center \"Google로 계속하기\""
+        }
+      ],
+      "backgrounds": [
+        {
+          "value": "rgb(247, 248, 246)",
+          "n": 1,
+          "sample": "main.gg-system.flex.min-h-dvh \"GraphGrep. 학습을 이어가려면 로그인해 주세요 로그인하면 대화와 \""
+        },
+        {
+          "value": "rgb(20, 125, 112)",
+          "n": 1,
+          "sample": "button.inline-flex.min-h-10.items-center \"Google로 계속하기\""
+        }
+      ],
+      "radii": [
+        {
+          "value": "8px",
+          "n": 2,
+          "sample": "button.inline-flex.min-h-10.items-center \"Google로 계속하기\""
+        }
+      ],
+      "shadows": [],
+      "letterSpacing": [],
+      "spacing": [
+        {
+          "value": 24,
+          "n": 6,
+          "sample": "main.gg-system.flex.min-h-dvh \"GraphGrep. 학습을 이어가려면 로그인해 주세요 로그인하면 대화와 \""
+        },
+        {
+          "value": 16,
+          "n": 5,
+          "sample": "button.inline-flex.min-h-10.items-center \"Google로 계속하기\""
+        },
+        {
+          "value": 8,
+          "n": 3,
+          "sample": "p#auth-notice.mt-2.text-sm.leading-7 \"위키와 그래프는 내 계정에서만 볼 수 있어요. 로그인만으로 질문 전송이나\""
+        },
+        {
+          "value": 48,
+          "n": 2,
+          "sample": "section.mx-auto.my-auto.w-full \"학습을 이어가려면 로그인해 주세요 로그인하면 대화와 연결된 개념을 나만의\""
+        },
+        {
+          "value": 145,
+          "n": 2,
+          "sample": "section.mx-auto.my-auto.w-full \"학습을 이어가려면 로그인해 주세요 로그인하면 대화와 연결된 개념을 나만의\""
+        },
+        {
+          "value": 20,
+          "n": 2,
+          "sample": "p.mt-5.leading-8.text-[var(--gg-muted)] \"로그인하면 대화와 연결된 개념을 나만의 공간에 쌓을 수 있어요.\""
+        },
+        {
+          "value": 32,
+          "n": 2,
+          "sample": "div.my-8.border-y.border-[var(--gg-border)] \"로그인 후 보던 페이지로 돌아가요 위키와 그래프는 내 계정에서만 볼 수 \""
+        }
+      ],
+      "offScaleSpacing": [
+        {
+          "value": 145,
+          "n": 2,
+          "sample": "section.mx-auto.my-auto.w-full \"학습을 이어가려면 로그인해 주세요 로그인하면 대화와 연결된 개념을 나만의\""
+        }
+      ]
+    },
+    "contrastFails": [],
+    "contrastUnknown": 0,
+    "graphicsFails": [],
+    "emoji": [],
+    "smallTargets": [
+      {
+        "el": "a.text-xl.font-bold \"GraphGrep.\"",
+        "w": 109,
+        "h": 23
+      }
+    ],
+    "gradientText": [],
+    "glow": [],
+    "longLines": [],
+    "alignedText": [],
+    "emptyBlocks": [],
+    "defaultMargins": [],
+    "focusableCount": 3,
+    "leftEdges": [
+      {
+        "value": 416,
+        "n": 4,
+        "sample": "h1.text-2xl.leading-snug.font-semibold \"학습을 이어가려면 로그인해 주세요\""
+      },
+      {
+        "value": 584,
+        "n": 1,
+        "sample": "a.mt-4.flex.min-h-12 \"체험으로 돌아가기\""
+      }
+    ],
+    "craft": {
+      "colorScheme": "normal",
+      "selectionThemed": false,
+      "transitionAll": [],
+      "dots": []
+    }
+  },
+  "focus": {
+    "checked": 3,
+    "missing": []
+  },
+  "textScale": {
+    "checked": 8,
+    "grew": 8,
+    "fixed": []
+  },
+  "grayscale": "/Users/minsun/orca/workspaces/GRAPH_GREP/ui-unslop/.unslop/audit-graph/w1280-grayscale.png"
+}
