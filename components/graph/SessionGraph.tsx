@@ -1,4 +1,5 @@
 'use client'
+import type { ReactNode } from 'react'
 import { useGraphSelection } from '@/hooks/useGraphSelection'
 import Link from 'next/link'
 import { useSessionGraph } from '@/hooks/useSessionGraph'
@@ -19,6 +20,7 @@ type SessionGraphProps = {
   initialView?: GraphView
   onViewChange: (view: GraphView) => void
   selectionIds?: string[]
+  detail?: ReactNode
   activeId?: string
   disabledReasons?: Record<string, string>
   selectionDisabled?: boolean
@@ -35,6 +37,7 @@ export default function SessionGraph({
   onOpenWiki,
   selectionIds,
   activeId,
+  detail,
   selectionDisabled,
   disabledReasons,
   onChoose,
@@ -111,6 +114,7 @@ export default function SessionGraph({
       {Boolean(model.graph?.nodes.length) && model.graph && (
         <KnowledgeGraph
           graph={model.graph}
+          detail={detail}
           selectedId={activeId ?? selected?.id ?? null}
           selectedIds={selectionIds}
           onToggle={onChoose}

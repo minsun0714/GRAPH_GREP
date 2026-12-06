@@ -97,7 +97,7 @@ test.afterEach(async () => {
   if (userId) await prisma.user.delete({ where: { id: userId } })
 })
 const node = (page: Page, index: number) => page.getByTestId(`rf__node-${concepts[index]}`)
-const detail = (page: Page) => page.locator('[data-concept-popover]')
+const detail = (page: Page) => page.locator('[data-concept-card]')
 async function snapshot(page: Page): Promise<Graph> {
   const response = await page.request.get(`${BASE}/api/graph`)
   expect(response.status()).toBe(200)
@@ -747,15 +747,15 @@ test('wiki actions keep reading clean; keyboard menu, source dialog, explicit up
   expect(await prisma.conceptRelation.count({ where: { userId } })).toBe(0)
 })
 
-test('unified global popup: toggle, explicit reading, return, keyboard and mobile', async ({
+test('expanded concept node: toggle, explicit reading, return, keyboard and mobile', async ({
   page,
 }) => {
   await page.goto(`${BASE}/graph`)
   await node(page, 0).click()
-  const popup = page.getByRole('dialog', { name: 'React 개념', exact: true })
+  const popup = page.getByRole('region', { name: 'React 개념', exact: true })
   await expect(popup).toBeVisible()
   await expect(page).toHaveURL(/\/graph$/)
-  await expect(popup.getByRole('region', { name: '선택한 개념' })).toHaveCount(1)
+  await expect(node(page, 0).locator('[data-concept-card]')).toHaveCount(1)
   await page.screenshot({ path: '/tmp/graphgrep-global-popover-desktop.png' })
   await page.keyboard.press('Escape')
   await expect(popup).toHaveCount(0)
@@ -778,14 +778,14 @@ test('unified global popup: toggle, explicit reading, return, keyboard and mobil
   await page.screenshot({ path: '/tmp/graphgrep-global-popover-mobile.png' })
   await page.keyboard.press('Escape')
   await node(page, 1).click()
-  const missing = page.getByRole('dialog', { name: '새 개념 개념', exact: true })
+  const missing = page.getByRole('region', { name: '새 개념 개념', exact: true })
   await expect(missing.getByRole('combobox', { name: '정리할 대화' })).toBeVisible()
   await expect(missing.getByRole('button', { name: '위키 생성 재시도' })).toBeDisabled()
   await missing.getByRole('combobox').selectOption(sessions[1])
   await expect(missing.getByRole('button', { name: '위키 생성 재시도' })).toBeEnabled()
   await page.keyboard.press('Escape')
   await node(page, 2).click()
-  const orphan = page.getByRole('dialog', { name: '출처 없는 개념 개념', exact: true })
+  const orphan = page.getByRole('region', { name: '출처 없는 개념 개념', exact: true })
   await expect(orphan).toContainText('연결된 대화가 없어')
   await expect(orphan.getByRole('button', { name: '위키 생성 재시도' })).toBeDisabled()
 })

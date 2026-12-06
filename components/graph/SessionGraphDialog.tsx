@@ -9,7 +9,7 @@ import Button from '@/components/ui/Button'
 import { useToast } from '@/components/ui/Toast'
 import ChatIcon from '@/components/chat/ChatIcon'
 import SessionGraph from './SessionGraph'
-import ConceptPopover from './ConceptPopover'
+import ConceptCard from './ConceptCard'
 import { wikiJobSchema, type WikiJob } from '@/hooks/wiki/contracts'
 import { useRouter } from 'next/navigation'
 import { wikiHref } from '@/hooks/wiki/navigation'
@@ -207,10 +207,31 @@ export default function SessionGraphDialog({
       <dialog
         ref={dialog}
         aria-labelledby="session-graph-title"
+        onKeyDownCapture={(event) => {
+          const target = event.target as HTMLElement
+          if (
+            event.key === 'Escape' &&
+            wiki &&
+            !target.closest('details[open]') &&
+            target.closest('dialog') === dialog.current
+          ) {
+            event.preventDefault()
+            event.stopPropagation()
+            const id = wiki.conceptId
+            setWiki(null)
+            requestAnimationFrame(() =>
+              canvas.current?.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"]`)?.focus()
+            )
+          }
+        }}
         onCancel={(event) => {
           event.preventDefault()
-          if (wiki) setWiki(null)
-          else if (mode && !saving) startMode(null)
+          if (wiki) {
+            setWiki(null)
+            canvas.current
+              ?.querySelector<HTMLElement>(`[data-id="${CSS.escape(wiki.conceptId)}"]`)
+              ?.focus()
+          } else if (mode && !saving) startMode(null)
           else close()
         }}
         onClose={(event) => {
@@ -346,7 +367,9 @@ export default function SessionGraphDialog({
             className="relative min-h-0 flex-1"
             onPointerDownCapture={(event) => {
               const target = event.target as HTMLElement
-              if (!target.closest('[data-concept-popover], .react-flow__node')) setWiki(null)
+              if (!target.closest('.react-flow__node')) {
+                setWiki(null)
+              }
             }}
           >
             {visited && (
@@ -361,6 +384,19 @@ export default function SessionGraphDialog({
                     current?.conceptId === selection.conceptId ? null : selection
                   )
                 }}
+                detail={
+                  wiki && graph.data?.nodes.find((node) => node.id === wiki.conceptId) ? (
+                    <ConceptCard
+                      key={wiki.conceptId}
+                      node={graph.data.nodes.find((node) => node.id === wiki.conceptId)!}
+                      sessionId={sessionId}
+                      onClose={() => setWiki(null)}
+                      onOpenWiki={() => openWiki(wiki)}
+                      onAdd={() => save([wiki.conceptId])}
+                      adding={saving}
+                    />
+                  ) : undefined
+                }
                 activeId={wiki?.conceptId}
                 selectionIds={mode ? chosen : undefined}
                 selectionDisabled={saving}
@@ -373,19 +409,6 @@ export default function SessionGraphDialog({
                         )
                     : undefined
                 }
-              />
-            )}
-            {wiki && graph.data?.nodes.find((node) => node.id === wiki.conceptId) && (
-              <ConceptPopover
-                key={wiki.conceptId}
-                node={graph.data.nodes.find((node) => node.id === wiki.conceptId)!}
-                sessionId={sessionId}
-                container={canvas}
-                view={view}
-                onClose={() => setWiki(null)}
-                onOpenWiki={() => openWiki(wiki)}
-                onAdd={() => save([wiki.conceptId])}
-                adding={saving}
               />
             )}
           </div>

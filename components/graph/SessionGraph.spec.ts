@@ -196,10 +196,18 @@ test('explicit preparation, curated save, modal wiki and return preserve convers
   await expect(page.getByTestId(`rf__node-${ids[0]}`)).toBeVisible()
   expect(requests).toBe(1)
   await expect(dialog.getByRole('checkbox')).toHaveCount(0)
-  const camera = await page.locator('.react-flow__viewport').getAttribute('style')
+  let camera = await page.locator('.react-flow__viewport').getAttribute('style')
   await page.getByTestId(`rf__node-${ids[0]}`).getByText('DNS', { exact: true }).click()
-  await expect(page.getByRole('dialog', { name: 'DNS 개념', exact: true })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'DNS 개념', exact: true })).toBeVisible()
   await expect(page).toHaveURL(`${BASE}/chat/${sessionId}`)
+  // Expanding near a canvas boundary may pan enough to reveal the card. Return restores that view.
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+      )
+  )
+  camera = await page.locator('.react-flow__viewport').getAttribute('style')
   await page.getByRole('button', { name: '위키 읽기', exact: true }).click()
   await expect(page).toHaveURL(new RegExp('/wiki/' + ids[0]))
   await expect(page.getByRole('heading', { name: '이 대화에서 본 DNS' })).toBeVisible()
@@ -215,7 +223,7 @@ test('explicit preparation, curated save, modal wiki and return preserve convers
   await dialog.getByRole('checkbox', { name: 'DNS 선택' }).check()
   await page.getByTestId(`rf__node-${ids[1]}`).getByText('TCP', { exact: true }).click()
   await expect(dialog.getByRole('checkbox', { name: 'TCP 선택' })).toBeChecked()
-  await expect(page.getByRole('dialog', { name: 'TCP 개념' })).toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'TCP 개념' })).toHaveCount(0)
   await dialog.getByRole('button', { name: '선택한 2개 내 지식에 추가', exact: true }).click()
   await expect(dialog.getByRole('status').filter({ hasText: '2개 개념을' })).toBeVisible()
   const global = await page.request.get(`${BASE}/api/graph`)
@@ -238,7 +246,7 @@ test('explicit preparation, curated save, modal wiki and return preserve convers
   await page.screenshot({ path: '/tmp/graphgrep-selection-mobile.png' })
   await dialog.getByRole('button', { name: '취소', exact: true }).click()
   await page.getByTestId(`rf__node-${ids[0]}`).getByText('DNS', { exact: true }).click()
-  await expect(page.getByRole('dialog', { name: 'DNS 개념', exact: true })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'DNS 개념', exact: true })).toBeVisible()
   await expect(page).toHaveURL(`${BASE}/chat/${sessionId}`)
   await page.getByRole('button', { name: '위키 읽기', exact: true }).click()
   await expect(page).toHaveURL(new RegExp('/wiki/' + ids[0]))
@@ -271,11 +279,11 @@ test('existing graph opens without extraction and saved selection survives reloa
   await page.getByRole('button', { name: '그래프 보기', exact: true }).click()
   await dialog.getByRole('button', { name: '내 지식에 추가', exact: true }).click()
   await expect(dialog.getByRole('checkbox', { name: 'HTTP 선택', exact: true })).toBeDisabled()
-  await expect(
-    page
-      .getByTestId(`rf__node-${ids[2]}`)
-      .getByRole('img', { name: '위키 정리 중 · 지식은 저장됨', exact: true })
-  ).toBeVisible()
+  await dialog.getByRole('button', { name: '취소', exact: true }).click()
+  await page.getByTestId(`rf__node-${ids[2]}`).getByText('HTTP', { exact: true }).click()
+  await expect(page.getByRole('region', { name: 'HTTP 개념', exact: true })).toContainText(
+    '닫아도 계속'
+  )
   expect(requests).toBe(0)
   await page.mouse.click(4, 4)
   await expect(dialog).not.toBeVisible()
@@ -336,19 +344,20 @@ test('one action saves knowledge, background failure keeps it, and retry can com
   await dialog.getByRole('button', { name: '선택한 3개 내 지식에 추가', exact: true }).click()
   await expect(dialog.getByRole('checkbox')).toHaveCount(0)
   const node = page.getByTestId(`rf__node-${ids[1]}`)
-  await expect(node.getByRole('img', { name: '위키 정리 중 · 지식은 저장됨' })).toBeVisible()
+  await node.getByText('TCP', { exact: true }).click()
+  await expect(node.locator('[data-concept-card]')).toContainText('닫아도 계속')
+  await page.keyboard.press('Escape')
   const job = await prisma.wikiJob.findFirstOrThrow({ where: { userId, conceptId: ids[1] } })
   await prisma.wikiJob.update({
     where: { id: job.id },
     data: { status: 'failed', errorCode: 'AI_GENERATION_FAILED' },
   })
-  await expect(node.getByRole('img', { name: '위키 정리 실패 · 지식은 저장됨' })).toBeVisible()
   expect((await prisma.concept.findUniqueOrThrow({ where: { id: ids[1] } })).savedAt).not.toBeNull()
   // A fresh page still knows the failure without relying on local job state.
   await page.reload()
   await page.getByRole('button', { name: '그래프 보기', exact: true }).click()
   await node.getByText('TCP', { exact: true }).click()
-  const popover = page.getByRole('dialog', { name: 'TCP 개념' })
+  const popover = page.getByRole('region', { name: 'TCP 개념' })
   await expect(popover.getByRole('button', { name: '위키 생성 재시도' })).toBeEnabled()
   await page.screenshot({ path: '/tmp/graphgrep-knowledge-failed.png' })
   await page.route(`**/api/wiki/${ids[1]}/generations`, async (route) => {
@@ -385,7 +394,6 @@ test('one action saves knowledge, background failure keeps it, and retry can com
     where: { id: job.id },
     data: { status: 'completed', result: 'created', wikiId: wiki.id },
   })
-  await expect(node.getByRole('img', { name: '내 지식에 추가됨', exact: true })).toBeVisible()
   await expect(page).toHaveURL(`${BASE}/chat/${sessionId}`)
   await node.getByText('TCP', { exact: true }).click()
   await popover.getByRole('button', { name: '위키 읽기' }).click()

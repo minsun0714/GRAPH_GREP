@@ -14,7 +14,8 @@ export const RELATION_LABELS: Record<string, string> = {
 /** Same relation presentation for session and future global canvases. */
 export function createFlowEdges(
   graph: Graph,
-  positions: Record<string, Point> = {}
+  positions: Record<string, Point> = {},
+  focusedId: string | null = null
 ): RelationFlowEdge[] {
   const names = new Map(graph.nodes.map((node) => [node.id, node.name]))
   return uniqueEdges(graph.edges, graph.nodes).map((edge) => ({
@@ -23,8 +24,20 @@ export function createFlowEdges(
     ...relationHandles(positions[edge.source], positions[edge.target]),
     data: { inferred: edge.sourceType === 'inferred' },
     markerEnd: edge.direction === 'directed' ? { type: MarkerType.ArrowClosed } : undefined,
-    className: edge.sourceType === 'inferred' ? 'gg-relation-inferred' : '',
-    label: RELATION_LABELS[edge.label] ?? edge.label,
+    className: [
+      edge.sourceType === 'inferred' ? 'gg-relation-inferred' : '',
+      focusedId
+        ? edge.source === focusedId || edge.target === focusedId
+          ? 'gg-relation-related'
+          : 'gg-relation-muted'
+        : '',
+    ]
+      .filter(Boolean)
+      .join(' '),
+    label:
+      focusedId && (edge.source === focusedId || edge.target === focusedId)
+        ? (RELATION_LABELS[edge.label] ?? edge.label)
+        : undefined,
     ariaLabel: `${names.get(edge.source)} ${RELATION_LABELS[edge.label] ?? edge.label} ${names.get(edge.target)}, ${edge.direction === 'directed' ? '방향 있음' : '방향 없음'}, ${edge.sourceType === 'inferred' ? '추론 관계' : '추출 관계'}`,
   }))
 }

@@ -46,3 +46,33 @@
   font-size: 12px;
   fill: var(--gg-edge-label);
 }
+
+/* Keep the layout fixed while exposing the selected concept's immediate context. */
+.gg-graph .react-flow__node-concept,
+.gg-graph .react-flow__edge {
+  transition: opacity 160ms ease-out;
+}
+.gg-graph .gg-node-muted {
+  opacity: 0.38;
+}
+.gg-graph .gg-node-muted:hover,
+.gg-graph .gg-node-muted:focus-visible {
+  opacity: 1;
+}
+.gg-graph .gg-relation-muted {
+  opacity: 0.16;
+}
+.gg-graph .gg-relation-related .react-flow__edge-path {
+  stroke: var(--gg-edge-label);
+  stroke-width: 2.5;
+}
+.gg-graph .gg-relation-related .react-flow__edge-text {
+  fill: #e2eee7;
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gg-graph .react-flow__node-concept,
+  .gg-graph .react-flow__edge {
+    transition: none;
+  }
+}

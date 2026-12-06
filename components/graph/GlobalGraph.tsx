@@ -9,7 +9,7 @@ import { useGlobalGraph } from '@/hooks/useGlobalGraph'
 import type { ConceptSelection, GlobalGraphAdapter } from '@/hooks/graph/contracts'
 import KnowledgeGraph from './KnowledgeGraph'
 import GlobalGraphSearch from './GlobalGraphSearch'
-import ConceptPopover from './ConceptPopover'
+import ConceptCard from './ConceptCard'
 
 type GlobalGraphProps = {
   compact?: boolean
@@ -39,13 +39,21 @@ export default function GlobalGraph({ adapter, onOpenWiki }: GlobalGraphProps) {
       id="global-graph"
       tabIndex={-1}
       className="bg-gg-canvas relative flex min-h-0 flex-1 flex-col"
-      onKeyDown={(event) => {
-        if (event.key === 'Escape' && model.selected) {
+      onKeyDownCapture={(event) => {
+        if (
+          event.key === 'Escape' &&
+          model.selected &&
+          !(event.target as HTMLElement).closest('details[open], dialog')
+        ) {
+          event.preventDefault()
           event.stopPropagation()
+          const selectedId = model.selected.id
           model.handleClose()
-          canvas.current
-            ?.querySelector<HTMLElement>('[data-id="' + CSS.escape(model.selected.id) + '"]')
-            ?.focus()
+          requestAnimationFrame(() =>
+            canvas.current
+              ?.querySelector<HTMLElement>('[data-id="' + CSS.escape(selectedId) + '"]')
+              ?.focus()
+          )
         }
       }}
     >
@@ -90,8 +98,9 @@ export default function GlobalGraph({ adapter, onOpenWiki }: GlobalGraphProps) {
           ref={canvas}
           className="relative flex min-h-40 min-w-0 flex-1 flex-col"
           onPointerDownCapture={(event) => {
-            if (!(event.target as HTMLElement).closest('[data-concept-popover], .react-flow__node'))
+            if (!(event.target as HTMLElement).closest('.react-flow__node')) {
               model.handleClose()
+            }
           }}
         >
           {bounds && model.canvasReady && model.graph && (
@@ -105,6 +114,20 @@ export default function GlobalGraph({ adapter, onOpenWiki }: GlobalGraphProps) {
                 layoutBounds={bounds}
                 selectedId={model.selected?.id ?? null}
                 onSelect={model.handleSelect}
+                detail={
+                  model.selected ? (
+                    <ConceptCard
+                      node={{ ...model.selected, saved: true }}
+                      onClose={model.handleClose}
+                      onOpenWiki={() =>
+                        onOpenWiki?.({
+                          conceptId: model.selected!.id,
+                          wikiTarget: model.selected!.wikiTarget,
+                        })
+                      }
+                    />
+                  ) : undefined
+                }
                 initialView={model.view.current}
                 onViewChange={model.handleViewChange}
               />
@@ -135,21 +158,6 @@ export default function GlobalGraph({ adapter, onOpenWiki }: GlobalGraphProps) {
                 </Link>
               )}
             </div>
-          )}
-          {model.selected && (
-            <ConceptPopover
-              key={model.selected.id}
-              node={{ ...model.selected, saved: true }}
-              container={canvas}
-              view={model.liveView}
-              onClose={model.handleClose}
-              onOpenWiki={() =>
-                onOpenWiki?.({
-                  conceptId: model.selected!.id,
-                  wikiTarget: model.selected!.wikiTarget,
-                })
-              }
-            />
           )}
         </div>
       </div>

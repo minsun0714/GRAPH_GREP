@@ -88,9 +88,9 @@ test('real API: multi-session graph, alias search, keyboard selection, view pres
   const react = canvas.locator('.react-flow__node').filter({ hasText: 'React' })
   await react.focus()
   await page.keyboard.press('Enter')
-  await expect(page.locator('[data-concept-popover]')).toContainText('React의 개념 설명입니다.')
+  await expect(page.locator('[data-concept-card]')).toContainText('React의 개념 설명입니다.')
   await expect(
-    page.locator('[data-concept-popover]').getByRole('combobox', { name: '정리할 대화' })
+    page.locator('[data-concept-card]').getByRole('combobox', { name: '정리할 대화' })
   ).toBeVisible()
   expect(await viewport.getAttribute('style')).toBe(transform)
   if (!(await page.getByRole('searchbox', { name: '개념 검색' }).isVisible()))
@@ -238,7 +238,7 @@ test('real API: 300-node snapshot render/search/select measurement (no truncatio
   const node = page.getByTestId('knowledge-graph').locator('.react-flow__node')
   await node.focus()
   await page.keyboard.press('Enter')
-  await expect(page.locator('[data-concept-popover]')).toContainText('Concept 296')
+  await expect(page.locator('[data-concept-card]')).toContainText('Concept 296')
   console.log(
     JSON.stringify({
       nodes: 300,
@@ -288,11 +288,11 @@ test('mock timing/fault injection: loading, stale search cancellation and detail
   )
   await page.getByRole('button', { name: '화면 맞춤', exact: true }).click()
   await page.getByTestId('knowledge-graph').locator('.react-flow__node').click()
-  await expect(page.locator('[data-concept-popover]').getByRole('alert')).toBeVisible()
+  await expect(page.locator('[data-concept-card]').getByRole('alert')).toBeVisible()
   failDetail = false
   await page.getByRole('button', { name: '다시 확인' }).click()
   await expect(
-    page.locator('[data-concept-popover]').getByRole('combobox', { name: '정리할 대화' })
+    page.locator('[data-concept-card]').getByRole('combobox', { name: '정리할 대화' })
   ).toBeVisible()
 })
 
@@ -388,5 +388,67 @@ test('compact clusters use the canvas width and preserve dragged nodes on additi
   await expect(all).toHaveCount(16)
   await page.getByRole('button', { name: '화면 맞춤', exact: true }).click()
   await page.screenshot({ path: '/tmp/global-clusters-mobile.png' })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})
+
+test('node exploration highlights only direct neighbors and restores the full graph without moving nodes', async ({
+  page,
+}) => {
+  const extra = await prisma.concept.create({
+    data: { userId, canonicalName: '독립 이웃', savedAt: new Date() },
+  })
+  await prisma.conceptRelation.create({
+    data: {
+      userId,
+      sessionId: sessionIds[0],
+      sourceConceptId: conceptIds[2],
+      targetConceptId: extra.id,
+      label: 'requires',
+      direction: 'directed',
+      savedAt: new Date(),
+    },
+  })
+  await page.goto(`${BASE}/graph`)
+  const canvas = page.getByTestId('knowledge-graph')
+  const react = page.getByTestId(`rf__node-${conceptIds[0]}`)
+  const browser = page.getByTestId(`rf__node-${conceptIds[1]}`)
+  const orphan = page.getByTestId(`rf__node-${conceptIds[2]}`)
+  await expect(canvas.locator('.react-flow__node')).toHaveCount(4)
+  await expect(canvas.locator('.react-flow__edge-text')).toHaveCount(0)
+  const center = () =>
+    react.evaluate((element) => {
+      const box = element.getBoundingClientRect()
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+    })
+  const beforeCenter = await center()
+  const neighborPosition = await browser.getAttribute('style')
+  await react.focus()
+  await page.keyboard.press('Enter')
+  await expect(react).toHaveClass(/gg-node-related/)
+  await expect(browser).toHaveClass(/gg-node-related/)
+  await expect(orphan).toHaveClass(/gg-node-muted/)
+  await expect(canvas.locator('.gg-relation-related')).toHaveCount(1)
+  await expect(canvas.locator('.gg-relation-muted')).toHaveCount(1)
+  await expect(canvas.locator('.react-flow__edge-text')).toHaveText('사용')
+  await expect(react.locator('[data-concept-card]')).toBeVisible()
+  await expect.poll(async () => Math.abs((await center()).x - beforeCenter.x)).toBeLessThan(1)
+  await expect.poll(async () => Math.abs((await center()).y - beforeCenter.y)).toBeLessThan(1)
+  await expect(browser).toHaveAttribute('style', neighborPosition!)
+  await page.screenshot({ path: '/tmp/graph-neighbors-desktop.png' })
+  await page.keyboard.press('Escape')
+  await expect(canvas.locator('.gg-node-muted')).toHaveCount(0)
+  await expect(canvas.locator('.react-flow__edge-text')).toHaveCount(0)
+  await orphan.focus()
+  await page.keyboard.press('Enter')
+  await expect(react).toHaveClass(/gg-node-muted/)
+  await expect(canvas.locator('.react-flow__edge-text')).toHaveText('필요')
+  await canvas.locator('.react-flow__pane').click({ position: { x: 12, y: 110 } })
+  await expect(canvas.locator('.gg-node-muted')).toHaveCount(0)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await react.focus()
+  await page.keyboard.press('Enter')
+  await expect(orphan).toHaveClass(/gg-node-muted/)
+  await page.screenshot({ path: '/tmp/graph-neighbors-mobile.png' })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })

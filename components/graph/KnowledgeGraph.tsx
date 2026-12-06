@@ -1,6 +1,7 @@
 'use client'
-import { useEffect, useRef } from 'react'
-import { ReactFlow, Handle, Position, type NodeProps } from '@xyflow/react'
+import type { ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { ReactFlow, Handle, Position, NodeChangeset, type NodeProps } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import './graph.css'
 import type { Graph } from '@/hooks/graph/contracts'
@@ -23,14 +24,16 @@ function ConceptRenderer({ data, selected }: NodeProps<ConceptFlowNode>) {
           position={position}
         />
       ))}
-      <ConceptNode
-        concept={data.concept}
-        selected={Boolean(selected)}
-        checked={data.checked}
-        onToggle={data.onToggle}
-        selectionDisabled={data.selectionDisabled}
-        disabledReason={data.disabledReason}
-      />
+      {data.detail || (
+        <ConceptNode
+          concept={data.concept}
+          selected={Boolean(selected)}
+          checked={data.checked}
+          onToggle={data.onToggle}
+          selectionDisabled={data.selectionDisabled}
+          disabledReason={data.disabledReason}
+        />
+      )}
       {[Position.Top, Position.Bottom, Position.Left, Position.Right].map((position) => (
         <Handle
           key={`source-${position}`}
@@ -42,6 +45,8 @@ function ConceptRenderer({ data, selected }: NodeProps<ConceptFlowNode>) {
     </>
   )
 }
+// Display spacing also applies to restored graphs; persist positions in their original units.
+const NODE_SPACING = 1.6
 const NODE_TYPES = { concept: ConceptRenderer }
 type KnowledgeGraphProps = {
   graph: Graph
@@ -50,6 +55,7 @@ type KnowledgeGraphProps = {
   onToggle?: (id: string) => void
   disabledReasons?: Record<string, string>
   selectionDisabled?: boolean
+  detail?: ReactNode
   selectedId: string | null
   onSelect: (id: string) => void
   initialView?: GraphView
@@ -60,6 +66,7 @@ export default function KnowledgeGraph({
   graph,
   layoutBounds,
   selectedId,
+  detail,
   selectedIds,
   onToggle,
   selectionDisabled,
@@ -102,34 +109,114 @@ export default function KnowledgeGraph({
       cancelAnimationFrame(frame)
     }
   }, [instance])
+  // Selection for saving remains independent of exploring one concept.
+  const focusedId =
+    !onToggle && graph.nodes.some((node) => node.id === selectedId) ? selectedId : null
+  const neighbors = new Set<string>()
+  if (focusedId) {
+    neighbors.add(focusedId)
+    const visibleIds = new Set(graph.nodes.map((node) => node.id))
+    for (const edge of graph.edges) {
+      if (!visibleIds.has(edge.source) || !visibleIds.has(edge.target)) continue
+      if (edge.source === focusedId) neighbors.add(edge.target)
+      if (edge.target === focusedId) neighbors.add(edge.source)
+    }
+  }
+  const [collapsedHeights, setCollapsedHeights] = useState<Record<string, number>>({})
+  const nextHeights = { ...collapsedHeights }
+  let heightChanged = false
+  for (const node of layoutNodes) {
+    if (
+      node.measured?.width === 160 &&
+      node.measured.height &&
+      nextHeights[node.id] !== node.measured.height
+    ) {
+      nextHeights[node.id] = node.measured.height
+      heightChanged = true
+    }
+  }
+  if (heightChanged) setCollapsedHeights(nextHeights)
+  const expandedId = detail ? focusedId : null
+  // Keep text readable at overview zoom; only move the camera when the card would be clipped.
+  useEffect(() => {
+    if (!expandedId || !instance) return
+    const node = layoutNodes.find((item) => item.id === expandedId)
+    if (node?.measured?.width !== 280) return
+    const root = canvasRef.current
+    const element = root?.querySelector<HTMLElement>(`[data-id="${CSS.escape(expandedId)}"]`)
+    if (!root || !element) return
+    const bounds = root.getBoundingClientRect()
+    const box = element.getBoundingClientRect()
+    const viewport = instance.getViewport()
+    const zoom = Math.max(viewport.zoom, Math.min(0.85, (bounds.width - 32) / 280))
+    const scale = zoom / viewport.zoom
+    const left = (box.left - bounds.left - viewport.x) * scale + viewport.x
+    const top = (box.top - bounds.top - viewport.y) * scale + viewport.y
+    const dx = left < 16 ? 16 - left : Math.min(0, bounds.width - 16 - left - box.width * scale)
+    const dy = top < 72 ? 72 - top : Math.min(0, bounds.height - 72 - top - box.height * scale)
+    if (zoom !== viewport.zoom || Math.abs(dx) > 1 || Math.abs(dy) > 1)
+      void instance.setViewport({ x: viewport.x + dx, y: viewport.y + dy, zoom })
+  }, [expandedId, instance, layoutNodes])
+  const offset = (id: string) => ({ x: 80, y: (nextHeights[id] ?? 56) / 2 })
+  const storedPosition = (id: string, position: { x: number; y: number }) => ({
+    x: (position.x - (id === expandedId ? offset(id).x : 0)) / NODE_SPACING,
+    y: (position.y - (id === expandedId ? offset(id).y : 0)) / NODE_SPACING,
+  })
   const nodes = layoutNodes.map((node) => ({
     ...node,
     selected: node.id === selectedId,
+    origin: (node.id === expandedId ? [0.5, 0.5] : [0, 0]) as [number, number],
+    position:
+      node.id === expandedId
+        ? {
+            x: node.position.x * NODE_SPACING + offset(node.id).x,
+            y: node.position.y * NODE_SPACING + offset(node.id).y,
+          }
+        : { x: node.position.x * NODE_SPACING, y: node.position.y * NODE_SPACING },
+    zIndex: node.id === expandedId ? 10 : 0,
+    className: focusedId
+      ? neighbors.has(node.id)
+        ? 'gg-node-related'
+        : 'gg-node-muted'
+      : undefined,
     data: {
       ...node.data,
+      detail: node.id === focusedId ? detail : undefined,
       checked: selectedIds?.includes(node.id),
       disabledReason: disabledReasons?.[node.id],
       onToggle,
       selectionDisabled,
     },
   }))
-  const edges = createFlowEdges(graph, positions)
+  const displayPositions = Object.fromEntries(
+    Object.entries(positions).map(([id, p]) => [
+      id,
+      { x: p.x * NODE_SPACING, y: p.y * NODE_SPACING },
+    ])
+  )
+  const edges = createFlowEdges(graph, displayPositions, focusedId)
   return (
     <div
       ref={canvasRef}
       className="gg-graph gg-session-canvas relative flex min-h-36 flex-1 flex-col"
       data-testid="knowledge-graph"
-      onKeyDown={(event) => {
+      onKeyDownCapture={(event) => {
         if (event.key !== 'Enter' && event.key !== ' ') return
         const target = event.target as HTMLElement
         if (!target.classList.contains('react-flow__node')) return
         const id = target.getAttribute('data-id')
         if (id) {
           event.preventDefault()
+          event.stopPropagation()
           onSelect(id)
         }
       }}
     >
+      <span className="sr-only" role="status" aria-live="polite">
+        {focusedId
+          ? `${graph.nodes.find((node) => node.id === focusedId)?.name}: 직접 연결된 개념 ${neighbors.size - 1}개. 빈 공간이나 Escape로 전체 보기를 복원하세요.`
+          : ''}
+      </span>
       <ReactFlow<ConceptFlowNode, RelationFlowEdge>
         nodes={nodes}
         edges={edges}
@@ -144,10 +231,17 @@ export default function KnowledgeGraph({
         edgesReconnectable={false}
         deleteKeyCode={null}
         onNodesChange={(changes) => {
-          handleChanges(changes)
+          const normalized = new NodeChangeset<ConceptFlowNode>(
+            Array.from(changes, (change) =>
+              change.type === 'position' && change.position
+                ? { ...change, position: storedPosition(change.id, change.position) }
+                : change
+            )
+          )
+          handleChanges(normalized)
           const nextPositions = { ...positions }
           let moved = false
-          for (const change of changes) {
+          for (const change of normalized) {
             if (change.type === 'position' && change.position) {
               nextPositions[change.id] = change.position
               moved = true
@@ -158,7 +252,7 @@ export default function KnowledgeGraph({
         onNodeClick={(_event, node) => onSelect(node.id)}
         onNodeDragStop={(_event, node) =>
           onViewChange({
-            positions: { ...positions, [node.id]: node.position },
+            positions: { ...positions, [node.id]: storedPosition(node.id, node.position) },
             viewport: instance?.getViewport(),
           })
         }

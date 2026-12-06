@@ -10,6 +10,7 @@ type ChatIconProps = {
     | 'close'
     | 'logout'
     | 'arrow-down'
+    | 'sparkle'
   className?: string
 }
 const paths = {
@@ -23,6 +24,8 @@ const paths = {
   edit: 'm15 5 4 4M5 19l4-1L20 7l-4-4L5 14z',
   delete: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7M14 10v7',
   close: 'm6 6 12 12M6 18 18 6',
+  sparkle:
+    'm12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3z',
 }
 export default function ChatIcon({ name, className = 'size-5' }: ChatIconProps) {
   return (

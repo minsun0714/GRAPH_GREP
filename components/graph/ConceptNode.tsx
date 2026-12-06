@@ -1,4 +1,3 @@
-import GraphStatusIcon from './GraphStatusIcon'
 import type { GraphNode } from '@/hooks/graph/contracts'
 type ConceptNodeProps = {
   concept: GraphNode
@@ -41,17 +40,6 @@ export default function ConceptNode({
       <span className={onToggle ? 'min-w-0 pl-6' : 'min-w-0'}>
         <span className="block text-base font-bold wrap-anywhere">{concept.name}</span>
       </span>
-      <span className={`absolute -top-2 right-2 flex gap-1 ${disabledReason ? 'opacity-60' : ''}`}>
-        {concept.saved && <GraphStatusIcon kind={nodeStatus(concept)} />}
-      </span>
     </div>
   )
-}
-
-function nodeStatus(concept: GraphNode): 'saved' | 'pending' | 'failed' {
-  return concept.knowledgeStatus === 'failed'
-    ? 'failed'
-    : ['pending', 'running'].includes(concept.knowledgeStatus ?? '')
-      ? 'pending'
-      : 'saved'
 }

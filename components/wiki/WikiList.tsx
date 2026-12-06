@@ -175,7 +175,9 @@ export default function WikiList({
                     </span>
                   </button>
                   {unread.data.includes(item.conceptId) && (
-                    <span className="text-gg-accent shrink-0 text-xs font-medium">새로 정리됨</span>
+                    <span role="img" aria-label="새로 정리됨" className="text-gg-accent shrink-0">
+                      <ChatIcon name="sparkle" className="size-3.5" />
+                    </span>
                   )}
                 </li>
               ))}
