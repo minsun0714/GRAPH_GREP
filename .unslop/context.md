@@ -26,14 +26,14 @@
 - 고정 패널 높이: h-[440px] 예시 대화 프리뷰 높이 (스크롤 영역), h-[480px] 사이드바 레이아웃 프리뷰
 - 최대 컨테이너 너비: max-w-[1240px], max-w-[1440px] 헤더/메인 레이아웃 최대 너비
 - fluid/safe-area 패딩: pb-[max(2rem,env(safe-area-inset-bottom))], pt-[clamp(...)]
-- CSS 토큰 cross-file 참조: graph.css의 var(--gg-*) 경고는 globals.css에 정의된 false positive
+- CSS 토큰 cross-file 참조: graph.css의 var(--gg-*), var(--gg-canvas) 경고는 globals.css에 정의된 false positive
 - GlobalGraphSearch placeholder:text-white/60: bg-black 위 흰색 placeholder, 대비 약 7:1 (#22 false positive — 검은 배경에서는 허용)
 
 ## Colors (토큰, .gg-system 기준)
 
-- ground: #f7f8f6 text: #202724 muted: #626e68
-- border: #dde3de accent: #147d70 accent-hover: #10665c
-- selection: #e7f3ef selection-bg: #c6e6dd
+- ground: #f8f7f4 canvas: #0e1a16 text: #202724 muted: #626e68
+- border: #dde3de accent: #1a6b8a accent-hover: #155b75
+- selection: #e7f0f5 selection-bg: #c6dce8
 - error: #a33c36 error-bg: #faedec warning: #805b19 warning-bg: #fbf0db
 - action: #202024 edge: #76887f toast: #1a1a1a
 

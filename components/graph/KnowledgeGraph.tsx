@@ -105,7 +105,7 @@ export default function KnowledgeGraph({
         }}
       />
       <div className="pointer-events-none absolute right-3 bottom-3 left-3 flex items-end justify-between gap-2">
-        <span className="text-gg-muted pointer-events-none text-xs select-none">
+        <span className="pointer-events-none text-xs text-white/50 select-none">
           점선은 추론한 관계
         </span>
         <div className="pointer-events-auto">

@@ -9,6 +9,7 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-gg-ground: var(--gg-ground);
+  --color-gg-canvas: var(--gg-canvas);
   --color-gg-text: var(--gg-text);
   --color-gg-muted: var(--gg-muted);
   --color-gg-border: var(--gg-border);
@@ -53,20 +54,21 @@ body {
 
 /* GraphGrep design system */
 .gg-system {
-  --gg-ground: #f7f8f6;
+  --gg-ground: #f8f7f4;
+  --gg-canvas: #0e1a16;
   --gg-text: #202724;
   --gg-muted: #626e68;
   --gg-border: #dde3de;
-  --gg-accent: #147d70;
-  --gg-accent-hover: #10665c;
-  --gg-selection: #e7f3ef;
-  --gg-selection-bg: #c6e6dd;
+  --gg-accent: #1a6b8a;
+  --gg-accent-hover: #155b75;
+  --gg-selection: #e7f0f5;
+  --gg-selection-bg: #c6dce8;
   --gg-action: #202024;
   --gg-action-hover: #38383f;
   --gg-edge: #76887f;
   --gg-node-edge: #8c9f94;
   --gg-edge-label: #485b51;
-  --gg-graph-dot: #d5ded7;
+  --gg-graph-dot: #243028;
   --gg-scrollbar: #b3c4bc;
   --gg-toast: #1a1a1a;
   --gg-error: #a33c36;
@@ -120,7 +122,7 @@ body {
   text-decoration: underline;
 }
 .gg-graph {
-  background-color: var(--gg-ground);
+  background-color: var(--gg-canvas);
   background-image: radial-gradient(var(--gg-graph-dot) 1px, transparent 1px);
   background-size: 20px 20px;
 }

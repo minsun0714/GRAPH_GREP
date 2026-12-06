@@ -2,13 +2,13 @@
   --xy-node-color: var(--gg-text);
   --xy-edge-stroke: var(--gg-edge);
   --xy-edge-stroke-width: 1.5;
-  --xy-edge-label-color: var(--gg-text);
-  --xy-edge-label-background-color: var(--gg-ground);
-  --xy-attribution-background-color: var(--gg-ground);
+  --xy-edge-label-color: #9db8ab;
+  --xy-edge-label-background-color: var(--gg-canvas);
+  --xy-attribution-background-color: var(--gg-canvas);
   font-family: inherit;
 }
 .gg-graph .react-flow__node-concept {
-  border-radius: 12px;
+  border-radius: 8px;
 }
 .gg-graph .react-flow__handle {
   width: 5px;
