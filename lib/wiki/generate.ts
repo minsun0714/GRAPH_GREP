@@ -285,8 +285,12 @@ async function enhanceWiki(params: {
 }
 
 async function loadMessagePairs(sessionId: string) {
+  // user 메시지는 extractionStatus가 없으므로 role별로 조건을 분리
   const messages = await prisma.message.findMany({
-    where: { sessionId, extractionStatus: { not: null } },
+    where: {
+      sessionId,
+      OR: [{ role: 'user' }, { role: 'assistant', extractionStatus: { not: null } }],
+    },
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     select: { id: true, role: true, content: true },
   })
