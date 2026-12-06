@@ -3,13 +3,10 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/client'
 import { globalGraphApiAdapter, GraphApiError } from './graph/apiAdapter'
-import type { Concept, ConceptSelection, GlobalGraphAdapter, Graph } from './graph/contracts'
+import type { GlobalGraphAdapter, Graph } from './graph/contracts'
 import type { GraphView } from './graph/layout'
 
-export function useGlobalGraph(
-  adapter: GlobalGraphAdapter = globalGraphApiAdapter,
-  onOpenWiki?: (selection: ConceptSelection) => void
-) {
+export function useGlobalGraph(adapter: GlobalGraphAdapter = globalGraphApiAdapter) {
   const client = useQueryClient()
   const saved = client.getQueryData<{ query: string; selectedId: string | null; view: GraphView }>([
     'global-graph-view',
@@ -20,14 +17,9 @@ export function useGlobalGraph(
     () => client.getQueryData(queryKeys.globalGraph(saved?.query.trim() ?? '')) ?? null
   )
   const [selectedId, setSelectedId] = useState<string | null>(saved?.selectedId ?? null)
-  const [detailState, setDetailState] = useState<{
-    key: string
-    value: Concept | null
-    error: string
-  } | null>(null)
-  const [detailAttempt, setDetailAttempt] = useState(0)
   const [canvasReady, setCanvasReady] = useState(Boolean(graph?.nodes.length))
   const view = useRef<GraphView>(saved?.view ?? { positions: {} })
+  const [liveView, setLiveView] = useState<GraphView>(saved?.view ?? { positions: {} })
   const validQuery = [...query].length <= 100
   const selected = graph?.nodes.find(({ id }) => id === selectedId)
   const result = useQuery({
@@ -41,6 +33,13 @@ export function useGlobalGraph(
       }
       return next
     },
+    refetchInterval: (query) =>
+      !query.state.error &&
+      query.state.data?.nodes.some(
+        (node) => node.knowledgeStatus === 'pending' || node.knowledgeStatus === 'running'
+      )
+        ? 2000
+        : false,
     retry: false,
     staleTime: 0,
     refetchOnWindowFocus: false,
@@ -76,27 +75,6 @@ export function useGlobalGraph(
       document.removeEventListener('visibilitychange', handleResume)
     }
   }, [handleRefresh])
-  const detailKey = `${selected?.id}:${graph?.revision}:${detailAttempt}`
-  useEffect(() => {
-    if (!selected) return
-    const controller = new AbortController()
-    async function loadDetail(id: string) {
-      try {
-        const next = await adapter.concept(id, controller.signal)
-        if (!controller.signal.aborted) setDetailState({ key: detailKey, value: next, error: '' })
-      } catch {
-        if (!controller.signal.aborted)
-          setDetailState({
-            key: detailKey,
-            value: null,
-            error: '출처를 불러오지 못했어요. 다시 시도해 주세요.',
-          })
-      }
-    }
-    void loadDetail(selected.id)
-    return () => controller.abort()
-  }, [adapter, selected, detailKey])
-
   function remember(nextQuery = query, nextSelected = selectedId) {
     client.setQueryData(['global-graph-view'], {
       query: nextQuery,
@@ -109,16 +87,16 @@ export function useGlobalGraph(
     remember(value)
   }
   function handleSelect(id: string) {
-    setSelectedId(id)
-    remember(query, id)
-    const node = graph?.nodes.find((item) => item.id === id)
-    if (node) onOpenWiki?.({ conceptId: id, wikiTarget: node.wikiTarget })
+    const next = selectedId === id ? null : id
+    setSelectedId(next)
+    remember(query, next)
   }
   function handleViewChange(next: GraphView) {
     view.current = {
       positions: { ...view.current.positions, ...next.positions },
       viewport: next.viewport,
     }
+    setLiveView(view.current)
     remember()
   }
   return {
@@ -132,9 +110,8 @@ export function useGlobalGraph(
     validQuery,
     canvasReady,
     selected,
-    detail: detailState?.key === detailKey ? detailState.value : null,
-    detailError: detailState?.key === detailKey ? detailState.error : '',
     view,
+    liveView,
     handleViewChange,
     handleSelect,
     handleClose: () => {
@@ -142,6 +119,5 @@ export function useGlobalGraph(
       remember(query, null)
     },
     handleRefresh,
-    handleDetailRetry: () => setDetailAttempt((value) => value + 1),
   }
 }

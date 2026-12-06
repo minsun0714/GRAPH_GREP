@@ -10,6 +10,9 @@
   --color-foreground: var(--foreground);
   --color-gg-ground: var(--gg-ground);
   --color-gg-canvas: var(--gg-canvas);
+  --color-gg-node-inactive: var(--gg-node-inactive);
+  --color-gg-node-inactive-border: var(--gg-node-inactive-border);
+  --color-gg-node-inactive-text: var(--gg-node-inactive-text);
   --color-gg-text: var(--gg-text);
   --color-gg-muted: var(--gg-muted);
   --color-gg-border: var(--gg-border);
@@ -25,6 +28,8 @@
   --color-gg-warning: var(--gg-warning);
   --color-gg-warning-bg: var(--gg-warning-bg);
   --color-gg-toast: var(--gg-toast);
+  --color-gg-saved: var(--gg-saved);
+  --color-gg-saved-bg: var(--gg-saved-bg);
   --color-gg-code-bg: var(--gg-code-bg);
   --color-gg-code-border: var(--gg-code-border);
   --color-gg-code-text: var(--gg-code-text);
@@ -56,6 +61,9 @@ body {
 .gg-system {
   --gg-ground: #f8f7f4;
   --gg-canvas: #0e1a16;
+  --gg-node-inactive: #24332c;
+  --gg-node-inactive-border: #3c4a42;
+  --gg-node-inactive-text: #a0aea6;
   --gg-text: #202724;
   --gg-muted: #626e68;
   --gg-border: #dde3de;
@@ -67,10 +75,12 @@ body {
   --gg-action-hover: #38383f;
   --gg-edge: #76887f;
   --gg-node-edge: #8c9f94;
-  --gg-edge-label: #485b51;
+  --gg-edge-label: #9db8ab;
   --gg-graph-dot: #243028;
   --gg-scrollbar: #b3c4bc;
   --gg-toast: #1a1a1a;
+  --gg-saved: #287058;
+  --gg-saved-bg: #e8f3ed;
   --gg-error: #a33c36;
   --gg-error-bg: #faedec;
   --gg-warning: #805b19;

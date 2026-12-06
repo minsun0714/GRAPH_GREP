@@ -7,7 +7,6 @@ import type { ConceptSelection, GraphAdapter } from '@/hooks/graph/contracts'
 import type { GraphView } from '@/hooks/graph/layout'
 import WikiCreateAction from '@/components/wiki/WikiCreateAction'
 import Button from '@/components/ui/Button'
-import { ErrorToast } from '@/components/ui/Toast'
 import Spinner from '@/components/ui/Spinner'
 import KnowledgeGraph from './KnowledgeGraph'
 import NodeDetailPanel from './NodeDetailPanel'
@@ -19,6 +18,11 @@ type SessionGraphProps = {
   adapter?: GraphAdapter
   initialView?: GraphView
   onViewChange: (view: GraphView) => void
+  selectionIds?: string[]
+  activeId?: string
+  disabledReasons?: Record<string, string>
+  selectionDisabled?: boolean
+  onChoose?: (id: string) => void
   onOpenWiki?: (selection: ConceptSelection) => void
 }
 export default function SessionGraph({
@@ -29,6 +33,11 @@ export default function SessionGraph({
   initialView,
   onViewChange,
   onOpenWiki,
+  selectionIds,
+  activeId,
+  selectionDisabled,
+  disabledReasons,
+  onChoose,
 }: SessionGraphProps) {
   const model = useSessionGraph(sessionId, enabled, refreshKey, adapter)
   const { selected, showDetails, handleDetails, handleSelect, handleClose } = useGraphSelection(
@@ -41,19 +50,16 @@ export default function SessionGraph({
   const failed = model.graph?.extractions.filter((e) => e.status === 'failed') ?? []
   return (
     <section aria-label="세션 그래프" className="bg-gg-ground flex h-full min-h-0 flex-col">
-      <div className="shrink-0 px-5 pt-5 pb-3">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="font-semibold">이 대화의 개념</h2>
-          <span className="text-gg-muted text-xs">{model.graph?.nodes.length ?? 0}개</span>
-        </div>
-        <p className="text-gg-muted mt-2 text-xs leading-5">
-          연결을 따라 살펴보고, 개념을 눌러 자세히 읽어보세요.
+      {model.error && (
+        <p role="alert" className="text-gg-error px-5 py-2 text-sm">
+          {model.error}
         </p>
-      </div>
-      <ErrorToast error={model.error} />
-      {failed.map((extraction) => (
-        <ErrorToast key={extraction.id} error="개념 추출에 실패했어요. 기존 그래프는 그대로예요." />
-      ))}
+      )}
+      {failed.length > 0 && (
+        <p role="status" className="px-5 py-2 text-sm">
+          정리하지 못한 답변 {failed.length}개가 있어요. 기존 그래프는 그대로예요.
+        </p>
+      )}
       <div aria-live="polite" className="max-h-44 shrink-0 overflow-y-auto px-5 text-sm leading-6">
         {pending.length > 0 && (
           <p className="bg-gg-warning-bg text-gg-warning mb-3 rounded-lg px-3 py-2">
@@ -98,20 +104,33 @@ export default function SessionGraph({
         <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
           <h3 className="text-lg font-medium">아직 연결된 개념이 없어요</h3>
           <p className="text-gg-muted mt-3 max-w-xs text-sm leading-7">
-            답변이 완성되면 개념과 관계를 정리해 이곳에 보여드려요.
+            대화 정리하기를 누르면 완료된 답변의 개념과 관계를 보여드려요.
           </p>
         </div>
       )}
       {Boolean(model.graph?.nodes.length) && model.graph && (
         <KnowledgeGraph
           graph={model.graph}
-          selectedId={selected?.id ?? null}
-          onSelect={handleSelect}
+          selectedId={activeId ?? selected?.id ?? null}
+          selectedIds={selectionIds}
+          onToggle={onChoose}
+          selectionDisabled={selectionDisabled}
+          disabledReasons={disabledReasons}
+          onSelect={(id) => {
+            if (onChoose) {
+              if (!selectionDisabled && !disabledReasons?.[id]) onChoose(id)
+              return
+            }
+            const node = model.graph?.nodes.find((n) => n.id === id)
+            if (node && onOpenWiki)
+              onOpenWiki({ conceptId: id, sessionId, wikiTarget: node.wikiTarget })
+            else handleSelect(id)
+          }}
           initialView={initialView}
           onViewChange={onViewChange}
         />
       )}
-      {selected && onOpenWiki && (
+      {selected && !selectionIds && onOpenWiki && (
         <div className="border-gg-border shrink-0 border-t px-5 py-2">
           {!selected.wikiTarget && (
             <>
@@ -129,7 +148,7 @@ export default function SessionGraph({
           </Button>
         </div>
       )}
-      {selected && (!onOpenWiki || showDetails) && (
+      {selected && !selectionIds && (!onOpenWiki || showDetails) && (
         <NodeDetailPanel
           key={selected.id}
           node={selected}

@@ -1,4 +1,5 @@
 'use client'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import Button from '@/components/ui/Button'
 import { ErrorToast } from '@/components/ui/Toast'
@@ -7,21 +8,45 @@ import { useGlobalGraph } from '@/hooks/useGlobalGraph'
 import type { ConceptSelection, GlobalGraphAdapter } from '@/hooks/graph/contracts'
 import KnowledgeGraph from './KnowledgeGraph'
 import GlobalGraphSearch from './GlobalGraphSearch'
-import GlobalConceptPanel from './GlobalConceptPanel'
+import ConceptPopover from './ConceptPopover'
 
 type GlobalGraphProps = {
   compact?: boolean
   adapter?: GlobalGraphAdapter
   onOpenWiki?: (selection: ConceptSelection) => void
 }
-export default function GlobalGraph({ adapter, onOpenWiki, compact = false }: GlobalGraphProps) {
-  const model = useGlobalGraph(adapter, onOpenWiki)
+export default function GlobalGraph({ adapter, onOpenWiki }: GlobalGraphProps) {
+  const model = useGlobalGraph(adapter)
+  const canvas = useRef<HTMLDivElement>(null)
+  const [bounds, setBounds] = useState<{ width: number; height: number } | null>(null)
+  useEffect(() => {
+    const element = canvas.current
+    if (!element) return
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect
+      if (width > 0 && height > 0)
+        setBounds((current) =>
+          current?.width === width && current.height === height ? current : { width, height }
+        )
+    })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
   const empty = model.graph && !model.graph.nodes.length && !model.loading && !model.error
   return (
     <main
       id="global-graph"
       tabIndex={-1}
-      className="bg-gg-ground relative flex min-h-0 flex-1 flex-col"
+      className="bg-gg-canvas relative flex min-h-0 flex-1 flex-col"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && model.selected) {
+          event.stopPropagation()
+          model.handleClose()
+          canvas.current
+            ?.querySelector<HTMLElement>('[data-id="' + CSS.escape(model.selected.id) + '"]')
+            ?.focus()
+        }
+      }}
     >
       <h1 className="sr-only">전체 지식 그래프</h1>
       <GlobalGraphSearch
@@ -56,9 +81,16 @@ export default function GlobalGraph({ adapter, onOpenWiki, compact = false }: Gl
           </div>
         )}
       </div>
-      <div className={`flex min-h-0 flex-1 flex-col ${compact ? '' : 'lg:flex-row'}`}>
-        <div className="relative flex min-h-40 min-w-0 flex-1 flex-col">
-          {model.canvasReady && model.graph && (
+      <div className="flex min-h-0 flex-1 flex-col">
+        <div
+          ref={canvas}
+          className="relative flex min-h-40 min-w-0 flex-1 flex-col"
+          onPointerDownCapture={(event) => {
+            if (!(event.target as HTMLElement).closest('[data-concept-popover], .react-flow__node'))
+              model.handleClose()
+          }}
+        >
+          {bounds && model.canvasReady && model.graph && (
             <div
               className={`flex min-h-0 flex-1 flex-col ${model.graph.nodes.length ? '' : 'invisible'}`}
               inert={!model.graph.nodes.length || undefined}
@@ -66,6 +98,7 @@ export default function GlobalGraph({ adapter, onOpenWiki, compact = false }: Gl
             >
               <KnowledgeGraph
                 graph={model.graph}
+                layoutBounds={bounds}
                 selectedId={model.selected?.id ?? null}
                 onSelect={model.handleSelect}
                 initialView={model.view.current}
@@ -81,12 +114,12 @@ export default function GlobalGraph({ adapter, onOpenWiki, compact = false }: Gl
           {empty && (
             <div className="bg-gg-ground absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
               <h2 className="text-lg font-medium">
-                {model.search ? '일치하는 개념이 없어요' : '아직 쌓인 개념이 없어요'}
+                {model.search ? '일치하는 개념이 없어요' : '아직 추가한 개념이 없어요'}
               </h2>
               <p className="text-gg-muted max-w-sm text-sm leading-7">
                 {model.search
                   ? '다른 이름이나 별칭으로 검색해 보세요.'
-                  : '대화를 시작하면 답변에서 정리된 개념들이 이곳에 모여요.'}
+                  : '대화의 그래프에서 남기고 싶은 개념을 선택해 추가해 보세요.'}
               </p>
               {model.search ? (
                 <Button variant="secondary" onClick={() => model.handleQuery('')}>
@@ -99,18 +132,22 @@ export default function GlobalGraph({ adapter, onOpenWiki, compact = false }: Gl
               )}
             </div>
           )}
+          {model.selected && (
+            <ConceptPopover
+              key={model.selected.id}
+              node={{ ...model.selected, saved: true }}
+              container={canvas}
+              view={model.liveView}
+              onClose={model.handleClose}
+              onOpenWiki={() =>
+                onOpenWiki?.({
+                  conceptId: model.selected!.id,
+                  wikiTarget: model.selected!.wikiTarget,
+                })
+              }
+            />
+          )}
         </div>
-        {model.selected && (
-          <GlobalConceptPanel
-            compact={compact}
-            node={model.selected}
-            detail={model.detail}
-            error={model.detailError}
-            onClose={model.handleClose}
-            onRetry={model.handleDetailRetry}
-            onOpenWiki={onOpenWiki}
-          />
-        )}
       </div>
     </main>
   )

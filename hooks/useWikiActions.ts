@@ -160,6 +160,7 @@ export function useWikiActions(adapter: WikiAdapter, selection: WikiSelection) {
     handleAction,
     handleClose,
     handleConfirm,
+    handleDismissMenu: () => setMenuOpen(false),
     handleToggle: () => setMenuOpen((value) => !value),
   }
 }

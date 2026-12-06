@@ -21,7 +21,12 @@ test.beforeEach(async ({ context }) => {
   }
   for (const name of ['React', 'Browser', '보존된 개념']) {
     const concept = await prisma.concept.create({
-      data: { userId, canonicalName: name, description: `${name}의 개념 설명입니다.` },
+      data: {
+        userId,
+        savedAt: new Date(),
+        canonicalName: name,
+        description: `${name}의 개념 설명입니다.`,
+      },
     })
     conceptIds.push(concept.id)
   }
@@ -36,6 +41,7 @@ test.beforeEach(async ({ context }) => {
     await prisma.conceptRelation.create({
       data: {
         userId,
+        savedAt: new Date(),
         sourceConceptId: conceptIds[0],
         targetConceptId: conceptIds[1],
         label: 'uses',
@@ -77,11 +83,9 @@ test('real API: multi-session graph, alias search, keyboard selection, view pres
   const react = canvas.locator('.react-flow__node').filter({ hasText: 'React' })
   await react.focus()
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('region', { name: '선택한 개념' })).toContainText(
-    'React의 개념 설명입니다.'
-  )
+  await expect(page.locator('[data-concept-popover]')).toContainText('React의 개념 설명입니다.')
   await expect(
-    page.getByRole('region', { name: '선택한 개념' }).getByRole('link', { name: 'React 시작하기' })
+    page.locator('[data-concept-popover]').getByRole('combobox', { name: '정리할 대화' })
   ).toBeVisible()
   expect(await viewport.getAttribute('style')).toBe(transform)
   if (!(await page.getByRole('searchbox', { name: '개념 검색' }).isVisible()))
@@ -103,15 +107,8 @@ test('real API: multi-session graph, alias search, keyboard selection, view pres
     page.evaluate(() => window.dispatchEvent(new Event('focus'))),
   ])
   expect(await viewport.getAttribute('style')).toBe(transform)
-  await page.screenshot({ path: 'test-results/global-desktop.png' })
-  await page
-    .getByRole('region', { name: '선택한 개념' })
-    .getByRole('link', { name: 'React 시작하기' })
-    .click()
-  await expect(page).toHaveURL(`${BASE}/chat/${sessionIds[0]}`, { timeout: 15000 })
-  await expect(page.getByRole('region', { name: '세션 그래프' })).toBeVisible()
-  await page.getByRole('link', { name: '전체 그래프', exact: true }).click()
-  await expect(page.getByRole('heading', { name: '전체 지식 그래프' })).toBeVisible()
+  await page.screenshot({ path: '/tmp/global-desktop.png' })
+  await page.keyboard.press('Escape')
   await page.reload()
   await expect(page.getByText('3개 개념 · 1개 관계', { exact: true })).toBeVisible()
 })
@@ -124,14 +121,12 @@ test('real API: mobile selection, orphan sources, deletion refresh, empty state'
   const canvas = page.getByTestId('knowledge-graph')
   await expect(canvas.locator('.react-flow__node')).toHaveCount(3)
   await canvas.locator('.react-flow__node').filter({ hasText: '보존된 개념' }).click()
-  await expect(
-    page.getByText('남아 있는 출처 대화가 없어요. 개념과 관계는 그래프에 보존돼요.')
-  ).toBeVisible()
-  await page.screenshot({ path: 'test-results/global-mobile.png' })
+  await expect(page.getByText('연결된 대화가 없어 위키를 정리할 수 없어요.')).toBeVisible()
+  await page.screenshot({ path: '/tmp/global-mobile.png' })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true
   )
-  await page.getByRole('button', { name: '선택 닫기' }).click()
+  await page.keyboard.press('Escape')
   await prisma.learningSession.deleteMany({ where: { userId } })
   await Promise.all([
     page.waitForResponse(
@@ -155,7 +150,7 @@ test('real API: mobile selection, orphan sources, deletion refresh, empty state'
     ),
     page.evaluate(() => window.dispatchEvent(new Event('focus'))),
   ])
-  await expect(page.getByRole('heading', { name: '아직 쌓인 개념이 없어요' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '아직 추가한 개념이 없어요' })).toBeVisible()
   await expect(page.getByRole('complementary', { name: '대화 목록' })).toHaveCount(0)
   await page
     .getByRole('navigation', { name: '주요 메뉴' })
@@ -178,7 +173,7 @@ test('mock fault injection only: initial loading, errors, retry, stale data and 
   await expect(
     page.getByRole('alert').filter({ hasText: '그래프를 불러오지 못했어요.' })
   ).toContainText('그래프를 불러오지 못했어요.')
-  await expect(page.getByRole('heading', { name: '아직 쌓인 개념이 없어요' })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: '아직 추가한 개념이 없어요' })).toHaveCount(0)
   fail = false
   await page.getByRole('button', { name: '다시 시도', exact: true }).click()
   await expect(page.getByText('3개 개념 · 1개 관계', { exact: true })).toBeVisible()
@@ -205,6 +200,7 @@ test('real API: 300-node snapshot render/search/select measurement (no truncatio
   await prisma.concept.createMany({
     data: Array.from({ length: 297 }, (_, index) => ({
       userId,
+      savedAt: new Date(),
       canonicalName: `Concept ${index}`,
       description: '성능 검증 fixture',
     })),
@@ -213,6 +209,7 @@ test('real API: 300-node snapshot render/search/select measurement (no truncatio
   await prisma.conceptRelation.createMany({
     data: concepts.slice(1).map((concept, index) => ({
       userId,
+      savedAt: new Date(),
       sourceConceptId: concepts[index].id,
       targetConceptId: concept.id,
       label: 'requires',
@@ -236,7 +233,7 @@ test('real API: 300-node snapshot render/search/select measurement (no truncatio
   const node = page.getByTestId('knowledge-graph').locator('.react-flow__node')
   await node.focus()
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('region', { name: '선택한 개념' })).toContainText('Concept 296')
+  await expect(page.locator('[data-concept-popover]')).toContainText('Concept 296')
   console.log(
     JSON.stringify({
       nodes: 300,
@@ -286,13 +283,11 @@ test('mock timing/fault injection: loading, stale search cancellation and detail
   )
   await page.getByRole('button', { name: '화면 맞춤', exact: true }).click()
   await page.getByTestId('knowledge-graph').locator('.react-flow__node').click()
-  await expect(page.getByText('출처를 불러오지 못했어요. 다시 시도해 주세요.')).toBeVisible()
+  await expect(page.locator('[data-concept-popover]').getByRole('alert')).toBeVisible()
   failDetail = false
-  await page.getByRole('button', { name: '출처 다시 불러오기' }).click()
+  await page.getByRole('button', { name: '다시 확인' }).click()
   await expect(
-    page
-      .getByRole('region', { name: '선택한 개념' })
-      .getByRole('link', { name: '브라우저 알아보기' })
+    page.locator('[data-concept-popover]').getByRole('combobox', { name: '정리할 대화' })
   ).toBeVisible()
 })
 
@@ -302,4 +297,91 @@ test('real HTTP: unauthenticated requests cannot read the graph', async ({ reque
   expect(response.status()).toBe(401)
   expect(response.headers()['cache-control']).toBe('no-store')
   expect(await response.json()).toMatchObject({ code: 'UNAUTHENTICATED' })
+})
+
+test('compact clusters use the canvas width and preserve dragged nodes on additions', async ({
+  page,
+}) => {
+  const names = [
+    'TypeScript',
+    '타입 추론',
+    '제네릭',
+    '유니온 타입',
+    'PostgreSQL',
+    '인덱스',
+    '트랜잭션',
+    '정규화',
+    '네트워크',
+    'HTTP',
+    'TCP',
+    'DNS',
+  ]
+  const added: string[] = []
+  for (const canonicalName of names) {
+    const concept = await prisma.concept.create({
+      data: { userId, canonicalName, savedAt: new Date() },
+    })
+    added.push(concept.id)
+  }
+  await prisma.conceptRelation.createMany({
+    data: added
+      .filter((_, i) => i % 4 !== 0)
+      .map((id) => {
+        const i = added.indexOf(id)
+        return {
+          userId,
+          savedAt: new Date(),
+          sourceConceptId: added[Math.floor(i / 4) * 4],
+          targetConceptId: id,
+          label: 'uses' as const,
+          direction: 'directed' as const,
+        }
+      }),
+  })
+  await page.goto(`${BASE}/graph`)
+  const all = page.locator('.react-flow__node')
+  await expect(all).toHaveCount(15)
+  await page.getByRole('button', { name: '화면 맞춤', exact: true }).click()
+  const boxes = await all.evaluateAll((elements) =>
+    elements.map((element) => {
+      const box = element.getBoundingClientRect()
+      return { x: box.x, y: box.y, right: box.right, bottom: box.bottom }
+    })
+  )
+  const width = Math.max(...boxes.map((b) => b.right)) - Math.min(...boxes.map((b) => b.x))
+  const height = Math.max(...boxes.map((b) => b.bottom)) - Math.min(...boxes.map((b) => b.y))
+  expect(width / height).toBeGreaterThan(1)
+  await page.screenshot({ path: '/tmp/global-clusters-desktop.png' })
+  const first = all.filter({ hasText: 'TypeScript' })
+  const before = await first.boundingBox()
+  if (!before) throw new Error('Missing node')
+  await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(before.x + before.width / 2 + 70, before.y + before.height / 2 + 50, {
+    steps: 8,
+  })
+  await page.mouse.up()
+  const dragged = await first.getAttribute('style')
+  const extra = await prisma.concept.create({
+    data: { userId, canonicalName: '타입 가드', savedAt: new Date() },
+  })
+  await prisma.conceptRelation.create({
+    data: {
+      userId,
+      savedAt: new Date(),
+      sourceConceptId: added[0],
+      targetConceptId: extra.id,
+      label: 'uses',
+      direction: 'directed',
+    },
+  })
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await expect(all).toHaveCount(16)
+  await expect(first).toHaveAttribute('style', dragged!)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.reload()
+  await expect(all).toHaveCount(16)
+  await page.getByRole('button', { name: '화면 맞춤', exact: true }).click()
+  await page.screenshot({ path: '/tmp/global-clusters-mobile.png' })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })

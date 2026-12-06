@@ -10,15 +10,11 @@ import { useWikiSidebar } from '@/hooks/useWikiSidebar'
 import { useWorkspaceUI } from '@/hooks/useWorkspaceUI'
 import SessionSidebar from '@/components/sessions/SessionSidebar'
 import Button from '@/components/ui/Button'
-import { ErrorToast } from '@/components/ui/Toast'
 import ChatIcon from './ChatIcon'
 import WorkspaceHeader from '@/components/navigation/WorkspaceHeader'
 import WikiWorkspace from '@/components/wiki/WikiWorkspace'
-import SessionGraph from '@/components/graph/SessionGraph'
-import { useSessionGraphPresence } from '@/hooks/useSessionGraphPresence'
-import { useGraphWorkspace } from '@/hooks/useGraphWorkspace'
+import SessionGraphDialog from '@/components/graph/SessionGraphDialog'
 import { useWikiJobMonitor } from '@/hooks/useWikiJobMonitor'
-import { useWikiNavigation } from '@/hooks/useWikiNavigation'
 
 const ChatContext = createContext<ChatWorkspaceModel | null>(null)
 export function useChatWorkspace() {
@@ -47,11 +43,6 @@ export default function ChatWorkspace({ userId, name, children }: ChatWorkspaceP
   }
   const chat = useChat(userId)
   const sessions = useSessions()
-  const graphUI = useGraphWorkspace()
-  const { hasGraph, discoveryError, retrying, handleRetry } = useSessionGraphPresence(
-    chat.sessionId
-  )
-  const wikiUI = useWikiNavigation()
   useWikiJobMonitor(userId)
   const graphRefreshKey = chat.state.messages
     .filter((message) => message.role === 'assistant')
@@ -188,6 +179,15 @@ export default function ChatWorkspace({ userId, name, children }: ChatWorkspaceP
             {!isWorkspacePage && (
               <div className="border-gg-border flex min-h-18 shrink-0 items-center gap-3 border-b px-4 md:px-8">
                 <h1 className="min-w-0 flex-1 truncate text-base font-semibold">{pageTitle}</h1>
+                {chat.sessionId && (
+                  <SessionGraphDialog
+                    title={pageTitle}
+                    key={chat.sessionId}
+                    sessionId={chat.sessionId}
+                    refreshKey={graphRefreshKey}
+                    canExtract={Boolean(graphRefreshKey)}
+                  />
+                )}
               </div>
             )}
             {isWorkspacePage ? (
@@ -202,75 +202,7 @@ export default function ChatWorkspace({ userId, name, children }: ChatWorkspaceP
                 )}
               </>
             ) : (
-              <>
-                <ErrorToast
-                  error={
-                    !hasGraph && discoveryError
-                      ? '개념을 정리하지 못했어요. 대화는 계속할 수 있어요.'
-                      : null
-                  }
-                />
-                {!hasGraph && discoveryError && (
-                  <div className="px-5 py-2">
-                    <Button variant="quiet" disabled={retrying} onClick={handleRetry}>
-                      {retrying ? '다시 확인 중…' : '개념 정리 다시 시도'}
-                    </Button>
-                  </div>
-                )}
-                {hasGraph && (
-                  <div
-                    role="group"
-                    aria-label="학습 화면 선택"
-                    className="border-gg-border flex shrink-0 gap-2 border-b px-4 py-2 xl:hidden"
-                  >
-                    <Button
-                      variant={graphUI.mobilePanel === 'chat' ? 'primary' : 'quiet'}
-                      aria-pressed={graphUI.mobilePanel === 'chat'}
-                      onClick={() => graphUI.handlePanel('chat')}
-                    >
-                      대화
-                    </Button>
-                    <Button
-                      variant={graphUI.mobilePanel === 'graph' ? 'primary' : 'quiet'}
-                      aria-pressed={graphUI.mobilePanel === 'graph'}
-                      onClick={() => graphUI.handlePanel('graph')}
-                    >
-                      그래프
-                    </Button>
-                  </div>
-                )}
-                <div className="flex min-h-0 flex-1">
-                  <div
-                    className={`${!hasGraph || graphUI.mobilePanel === 'chat' ? 'flex' : 'hidden'} relative min-w-0 flex-1 flex-col xl:flex`}
-                  >
-                    {children}
-                  </div>
-                  <div
-                    className={
-                      hasGraph
-                        ? `${graphUI.mobilePanel === 'graph' ? 'flex' : 'hidden'} border-gg-border min-h-0 w-full flex-col border-l xl:flex xl:w-[44%] xl:min-w-80`
-                        : 'hidden'
-                    }
-                  >
-                    {chat.sessionId && (
-                      <SessionGraph
-                        key={chat.sessionId}
-                        sessionId={chat.sessionId}
-                        enabled={!isWorkspacePage && (graphUI.graphVisible || !hasGraph)}
-                        onOpenWiki={(selection) => {
-                          wikiUI.handleOpen(selection)
-                          graphUI.handlePanel('chat')
-                        }}
-                        refreshKey={graphRefreshKey}
-                        initialView={graphUI.views.get(chat.sessionId)}
-                        onViewChange={(view) => {
-                          if (chat.sessionId) graphUI.views.set(chat.sessionId, view)
-                        }}
-                      />
-                    )}
-                  </div>
-                </div>
-              </>
+              <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">{children}</div>
             )}
           </div>
         </div>

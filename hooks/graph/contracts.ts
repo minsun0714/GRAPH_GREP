@@ -24,6 +24,8 @@ export const wikiTargetSchema: z.ZodType<WikiTarget> = z.object({
   reason: z.enum(['explicit-section', 'session-source', 'first-section', 'empty-document']),
 })
 export const graphNodeSchema: z.ZodType<GraphNode> = z.object({
+  knowledgeStatus: z.enum(['pending', 'running', 'failed', 'ready']).optional(),
+  saved: z.boolean().optional(),
   id: z.string(),
   name: z.string(),
   description: z.string(),
@@ -31,6 +33,7 @@ export const graphNodeSchema: z.ZodType<GraphNode> = z.object({
   wikiTarget: wikiTargetSchema.nullable(),
 })
 export const graphEdgeSchema: z.ZodType<GraphEdge> = z.object({
+  saved: z.boolean().optional(),
   id: z.string(),
   source: z.string(),
   target: z.string(),
@@ -39,6 +42,7 @@ export const graphEdgeSchema: z.ZodType<GraphEdge> = z.object({
   sourceType: z.enum(['extracted', 'inferred']),
 })
 export const graphSchema: z.ZodType<Graph> = z.object({
+  unprocessedCount: z.number().int().nonnegative().optional(),
   revision: z.string(),
   nodes: z.array(graphNodeSchema),
   edges: z.array(graphEdgeSchema),

@@ -12,7 +12,6 @@ import {
   hashBody,
   getIdempotencyKey,
 } from '@/lib/idempotency'
-import { registerExtraction } from '@/lib/extraction/adapter'
 import { cookies } from 'next/headers'
 import { hashDraftToken, DRAFT_COOKIE } from '@/lib/draft-token'
 import type { Generation } from '@/types/api'
@@ -636,13 +635,8 @@ async function streamGenerationResponse(params: {
         return
       }
 
-      // 추출 경계 (현재 no-op, extractionId=null)
-      const extractionId = await registerExtraction({
-        userMessageId: userMsg.id,
-        assistantMessageId: saveResult.id,
-        sessionId: ls.id,
-        userId,
-      }).catch(() => null)
+      // Extraction starts only when the user requests conversation preparation.
+      const extractionId = null
 
       tryEnqueue(
         sse('completed', { generationId: gen.id, assistantMessageId: saveResult.id, extractionId })

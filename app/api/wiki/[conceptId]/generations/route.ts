@@ -106,7 +106,7 @@ export async function POST(req: Request, { params }: Params) {
 
   // 세션에 완료된 메시지 존재 여부 확인
   const hasMessages = await prisma.message.findFirst({
-    where: { sessionId, role: 'assistant', extractionStatus: { not: null } },
+    where: { sessionId, role: 'assistant' },
     select: { id: true },
   })
   if (!hasMessages) {
@@ -141,9 +141,26 @@ export async function POST(req: Request, { params }: Params) {
   }
 
   try {
-    newJob = await prisma.wikiJob.create({
-      data: { userId, conceptId, sessionId, idempotencyKey: idemKey },
-      select: jobSelect,
+    newJob = await prisma.$transaction(async (tx) => {
+      // Any creation entry point adopts the same knowledge lifecycle.
+      await tx.concept.updateMany({
+        where: { id: conceptId, userId, savedAt: null },
+        data: { savedAt: new Date() },
+      })
+      await tx.conceptRelation.updateMany({
+        where: {
+          userId,
+          sessionId,
+          savedAt: null,
+          sourceConcept: { savedAt: { not: null } },
+          targetConcept: { savedAt: { not: null } },
+        },
+        data: { savedAt: new Date() },
+      })
+      return tx.wikiJob.create({
+        data: { userId, conceptId, sessionId, idempotencyKey: idemKey },
+        select: jobSelect,
+      })
     })
   } catch (err) {
     // P2002: partial unique index 위반 → 활성 작업 존재

@@ -289,7 +289,7 @@ async function loadMessagePairs(sessionId: string) {
   const messages = await prisma.message.findMany({
     where: {
       sessionId,
-      OR: [{ role: 'user' }, { role: 'assistant', extractionStatus: { not: null } }],
+      role: { in: ['user', 'assistant'] },
     },
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     select: { id: true, role: true, content: true },

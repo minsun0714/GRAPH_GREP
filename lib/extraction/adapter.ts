@@ -1,5 +1,4 @@
 import { prisma } from '@/lib/db'
-import { runExtraction } from '@/lib/graph/extract'
 
 export async function registerExtraction(params: {
   userMessageId: string
@@ -32,13 +31,6 @@ export async function registerExtraction(params: {
   await prisma.message
     .update({ where: { id: assistantMessageId }, data: { extractionStatus: 'pending' } })
     .catch(() => {})
-
-  // 비동기 추출 시작 (fire-and-forget + 영속 상태로 복구 가능)
-  // Vercel 서버리스에서 프로세스 종료 시 Extraction 레코드가 pending으로 남으며
-  // GET /api/sessions/:id/graph의 stale 복구로 failed 전환 후 수동 retry 가능.
-  runExtraction(extractionId).catch((err) =>
-    console.error('[registerExtraction] runExtraction error:', err)
-  )
 
   return extractionId
 }

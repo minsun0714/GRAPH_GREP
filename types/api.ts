@@ -52,7 +52,7 @@ export type SseDelta = {
   text: string
 }
 
-// extractionId: ③ 단계에서는 항상 null. ④ 그래프 추출 구현 후 채워짐.
+// Chat completion does not extract concepts. Kept nullable for wire compatibility; currently null.
 export type SseCompleted = {
   generationId: string
   assistantMessageId: string
@@ -95,6 +95,8 @@ export type WikiTarget = {
 }
 
 export type GraphNode = {
+  knowledgeStatus?: 'pending' | 'running' | 'failed' | 'ready'
+  saved?: boolean
   id: string
   name: string
   description: string
@@ -106,6 +108,7 @@ export type RelationLabel =
   'extends' | 'uses' | 'implements' | 'is-a' | 'part-of' | 'requires' | 'enables'
 
 export type GraphEdge = {
+  saved?: boolean
   id: string
   source: string
   target: string
@@ -115,6 +118,7 @@ export type GraphEdge = {
 }
 
 export type Graph = {
+  unprocessedCount?: number
   revision: string
   nodes: GraphNode[]
   edges: GraphEdge[]

@@ -148,6 +148,7 @@ model Concept {
   id            String   @id @default(cuid())
   userId        String
   canonicalName String   @db.VarChar(100)
+  savedAt       DateTime?
   description   String   @default("") @db.VarChar(2000)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
@@ -203,6 +204,7 @@ model ConceptRelation {
   label           String // extends|uses|implements|is-a|part-of|requires|enables
   direction       String // directed|undirected
   sourceType      String   @default("extracted") // extracted|inferred
+  savedAt         DateTime?
   sessionId       String?
   messageId       String?
   createdAt       DateTime @default(now())
@@ -220,7 +222,7 @@ model ConceptRelation {
   @@index([targetConceptId])
 }
 
-// 비동기 추출 작업. 채팅 완료 직후 pending으로 생성되어 작업 상태를 추적.
+// 비동기 추출 작업. 사용자가 대화 정리를 요청할 때 완료 답변별로 등록.
 // 세션 삭제 시 cascade 삭제.
 model Extraction {
   id                 String   @id @default(cuid())

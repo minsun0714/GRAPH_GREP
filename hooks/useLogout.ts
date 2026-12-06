@@ -29,6 +29,7 @@ export function useLogout({ userId, onSignedOut }: UseLogoutOptions) {
           if (
             key?.startsWith(prefix) ||
             key?.startsWith('wiki-job:') ||
+            key?.startsWith('graphgrep:graph-return:') ||
             key === `graphgrep:wiki-jobs:${userId}` ||
             key === 'graphgrep:guest-draft:v1'
           )

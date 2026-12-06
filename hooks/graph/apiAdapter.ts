@@ -31,9 +31,13 @@ export const graphApiAdapter: GraphAdapter = {
   graph: (id, signal) =>
     request(`/api/sessions/${encodeURIComponent(id)}/graph`, graphSchema, { signal }),
   concept: (id, sessionId, signal) =>
-    request(`${conceptPath(id)}?sessionId=${encodeURIComponent(sessionId)}`, conceptSchema, {
-      signal,
-    }),
+    request(
+      `${conceptPath(id)}${sessionId ? `?sessionId=${encodeURIComponent(sessionId)}` : ''}`,
+      conceptSchema,
+      {
+        signal,
+      }
+    ),
   update: (id, input) =>
     request(conceptPath(id), conceptSchema, {
       method: 'PATCH',

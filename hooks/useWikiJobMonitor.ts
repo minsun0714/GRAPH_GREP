@@ -45,6 +45,7 @@ export function useWikiJobMonitor(userId: string) {
     )
     for (const job of finished) {
       client.setQueryData(['wiki-active-job', job.conceptId, job.sessionId], job)
+      void client.invalidateQueries({ queryKey: queryKeys.graphs })
       if (job.status === 'completed') {
         void client.invalidateQueries({ queryKey: ['wiki', job.conceptId] })
         void client.invalidateQueries({ queryKey: ['wiki-list'] })

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { waitUntil } from '@vercel/functions'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/db'
 import { getIdempotencyKey } from '@/lib/idempotency'
@@ -36,24 +37,17 @@ export async function POST(req: Request, { params }: Params) {
     )
   }
 
-  // failed → pending 원자적 전환
-  const reset = await prisma.$transaction([
-    prisma.extraction.update({
-      where: { id: extractionId },
-      data: { status: 'pending', errorCode: null },
-    }),
-    prisma.message.update({
-      where: { id: extraction.assistantMessageId },
-      data: { extractionStatus: 'pending' },
-    }),
-  ])
-
-  const updated = reset[0]
-
-  // 비동기 재실행
-  runExtraction(extractionId).catch((err) =>
-    console.error('[POST /api/extractions/:id/retry] runExtraction error:', err)
-  )
+  const claimed = await prisma.extraction.updateMany({
+    where: { id: extractionId, userId, status: 'failed' },
+    data: { status: 'pending', errorCode: null },
+  })
+  if (!claimed.count) return NextResponse.json({ error: '이미 재시도 중이에요.' }, { status: 409 })
+  await prisma.message.updateMany({
+    where: { id: extraction.assistantMessageId, sessionId: extraction.sessionId },
+    data: { extractionStatus: 'pending' },
+  })
+  const updated = { ...extraction, status: 'pending', errorCode: null }
+  waitUntil(runExtraction(extractionId))
 
   const dto: Extraction = {
     id: updated.id,

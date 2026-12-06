@@ -3,22 +3,23 @@ import { useEffect, useRef, useState } from 'react'
 import type { NodeChangeset, ReactFlowInstance } from '@xyflow/react'
 import type { Graph } from './graph/contracts'
 import type { ConceptFlowNode, RelationFlowEdge } from './graph/flowTypes'
+import { clusterLayout, type LayoutBounds } from './graph/clusterLayout'
 import { placeNodes, type GraphView } from './graph/layout'
 
 function reconcile(
   source: Graph,
   previous: ConceptFlowNode[],
-  view?: GraphView
+  view?: GraphView,
+  bounds?: LayoutBounds
 ): ConceptFlowNode[] {
   const previousById = new Map(previous.map((node) => [node.id, node]))
-  const positions = placeNodes(
-    source.nodes,
-    {
-      ...view?.positions,
-      ...Object.fromEntries(previous.map((node) => [node.id, node.position])),
-    },
-    source.edges
-  )
+  const known = {
+    ...view?.positions,
+    ...Object.fromEntries(previous.map((node) => [node.id, node.position])),
+  }
+  const positions = bounds
+    ? clusterLayout(source.nodes, source.edges, known, bounds)
+    : placeNodes(source.nodes, known, source.edges)
   return source.nodes.map((concept) => ({
     ...previousById.get(concept.id),
     id: concept.id,
@@ -28,8 +29,15 @@ function reconcile(
     ariaLabel: `${concept.name}, 개념 선택`,
   }))
 }
-export function useGraphPresentation(source: Graph, initialView?: GraphView) {
-  const [state, setState] = useState(() => ({ source, nodes: reconcile(source, [], initialView) }))
+export function useGraphPresentation(
+  source: Graph,
+  initialView?: GraphView,
+  bounds?: LayoutBounds
+) {
+  const [state, setState] = useState(() => ({
+    source,
+    nodes: reconcile(source, [], initialView, bounds),
+  }))
   const [instance, setInstance] = useState<ReactFlowInstance<
     ConceptFlowNode,
     RelationFlowEdge
@@ -50,7 +58,7 @@ export function useGraphPresentation(source: Graph, initialView?: GraphView) {
   }, [instance])
   let nodes = state.nodes
   if (state.source !== source) {
-    nodes = reconcile(source, state.nodes, initialView)
+    nodes = reconcile(source, state.nodes, initialView, bounds)
     setState({ source, nodes })
   }
   const handleChanges = (changes: NodeChangeset<ConceptFlowNode>) =>

@@ -12,6 +12,8 @@ type WikiActionsProps = {
   selection: WikiSelection
   sources: Source[]
   busy: boolean
+  onEditConcept?: () => void
+  onDeleteConcept?: () => void
   title: string
 }
 export default function WikiActions({
@@ -20,6 +22,8 @@ export default function WikiActions({
   sources,
   busy,
   title,
+  onEditConcept,
+  onDeleteConcept,
 }: WikiActionsProps) {
   const { triggerRef, menuRef, setDialogElement, ...actions } = useWikiActions(adapter, selection)
   const titleId = useId()
@@ -80,15 +84,41 @@ export default function WikiActions({
           >
             대화로 내용 보완하기
           </button>
+          {onEditConcept && (
+            <button
+              role="menuitem"
+              className="hover:bg-gg-ground focus:bg-gg-ground min-h-11 w-full rounded-lg px-3 text-left"
+              onClick={() => {
+                actions.handleDismissMenu()
+                onEditConcept()
+              }}
+            >
+              개념 수정
+            </button>
+          )}
+          {onDeleteConcept && (
+            <button
+              role="menuitem"
+              className="hover:bg-gg-ground focus:bg-gg-ground min-h-11 w-full rounded-lg px-3 text-left"
+              onClick={() => {
+                actions.handleDismissMenu()
+                onDeleteConcept()
+              }}
+            >
+              지식 삭제
+            </button>
+          )}
           <div role="separator" className="border-gg-border my-1 border-t" />
-          <button
-            role="menuitem"
-            disabled={busy}
-            className="text-gg-error hover:bg-gg-ground focus:bg-gg-ground min-h-11 w-full rounded-lg px-3 text-left disabled:opacity-50"
-            onClick={() => actions.handleAction('delete')}
-          >
-            위키 삭제
-          </button>
+          {!onDeleteConcept && (
+            <button
+              role="menuitem"
+              disabled={busy}
+              className="text-gg-error hover:bg-gg-ground focus:bg-gg-ground min-h-11 w-full rounded-lg px-3 text-left disabled:opacity-50"
+              onClick={() => actions.handleAction('delete')}
+            >
+              위키 삭제
+            </button>
+          )}
         </div>
       )}
       <dialog

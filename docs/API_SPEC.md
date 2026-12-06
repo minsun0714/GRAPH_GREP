@@ -373,3 +373,19 @@ AI 작업은 요청 연결과 수명을 분리한다. POST는 작업을 영속 �
 - `/graph`: 채팅 사이드바 없는 독립 전체 그래프. 위키와 canvas를 분할하지 않는다.
 - 모든 페이지는 기존 인증을 적용한다. API와 문단 target resolver 계약은 그대로다. 페이지 이동·새로고침만으로 생성/보완을 실행하지 않는다.
 - 진행 중 작업은 authenticated layout에서 관찰하고 완료 후 기존 query invalidation을 수행한다. 자세한 UX·검증: `docs/task/05-wiki-pages-ux.md`.
+
+## 14. 수동 대화 정리·선별 저장 (2026-12-06 변경)
+
+이 절은 앞선 자동 추출·전체 개념 집계 설명보다 우선한다.
+
+- 채팅 완료는 답변만 저장하며 SSE completed.extractionId는 null이다. 자동 추출하지 않는다.
+- `POST /api/sessions/:id/graph/extract`: 인증·동일 Origin 필요. 완료된 Generation의 정확한 질문/답변 쌍 중 추출 이력이 없는 것만 영속 등록한다. 202 `{data:{registeredCount}}`. 답변별 유일 제약으로 반복 요청에 안전하다. 실패한 기존 작업은 별도 retry API로 재시도한다.
+- `GET /api/sessions/:id/graph`: 노드·관계에 `saved: boolean`, 노드에 선택적 `knowledgeStatus: pending|running|failed|ready`, snapshot에 `unprocessedCount: number`를 추가한다. 등록된 작업은 기존 polling으로 관찰한다.
+- `PUT /api/sessions/:id/graph/selection`: `{conceptIds:string[]}`. 인증·동일 Origin 필요. 해당 세션에 속한 본인 개념만 허용하고 원자적으로 추가한다. 200 `{data:{conceptIds,jobs:WikiJob[]}}`. 개념·관계 저장과 위키 작업 등록을 한 트랜잭션으로 처리한다. 개념별 안정적인 작업 키와 활성 작업 유일 제약으로 반복·동시 호출에 안전하다. 위키가 있으면 재생성하지 않는다.
+- 선택한 개념을 저장한 뒤, 양 끝 개념이 저장된 해당 세션 관계에 savedAt을 기록한다. 기존 저장 개념과 새로 선택한 개념의 관계도 함께 반영한다. 빈 conceptIds 배열은 이미 저장된 개념 사이의 새 연결만 반영한다. 다른 세션 관계나 미래 추출 관계를 자동 저장하지 않는다.
+- `/api/graph`는 savedAt이 있는 노드·관계만 반환한다. 세션 삭제 후에도 선택 저장은 유지된다. 새 위키 생성 요청도 개념·관계 저장과 작업 등록을 원자적으로 처리하여 같은 생애주기를 따른다.
+- 내 지식에 추가는 selection API 한 번으로 처리한다. 승인된 위키 작업은 공용 작업 모니터가 관찰한다. AI 생성 실패 시 저장한 개념·관계는 유지하며 기존 생성 API로 해당 개념만 재시도한다. 생성 실패를 이유로 selection을 재호출해도 중복 작업을 만들지 않는다. UI의 삭제는 개념 DELETE를 사용하여 지식 전체를 제거한다. 기존 위키 단독 DELETE는 호환 API로 유지하되 일반 UI에 노출하지 않는다.
+- 기존 추출 데이터는 삭제하지 않는다. 새 savedAt 필드의 초기값은 null이므로 기존 개념도 세션 그래프에서 선택해야 전체 그래프에 표시된다.
+- 실행은 waitUntil로 요청 이후 수명을 연장하지만 외부 내구성 큐는 아니다. 서버 종료·시간 초과는 기존 stale→failed 복구와 사용자 재시도로 처리한다.
+
+화면: 채팅 헤더의 `대화 정리하기` → 확장형 모달. 기존 결과가 있으면 `그래프 보기`로 재호출 없이 열고, `새 대화 반영`으로 추가 답변만 처리한다. `선택해서 추가` 모드와 위키 읽기 모드를 구분한다. 닫기/Escape는 채팅 위치와 입력을 보존한다.

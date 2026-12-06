@@ -12,7 +12,7 @@ export function safeWorkspacePath(value: string | null | undefined): string | nu
     if (url.origin !== 'https://workspace.invalid' || url.hash) return null
     if (!/^\/(?:chat(?:\/[A-Za-z0-9_-]+)?|graph|wiki(?:\/[A-Za-z0-9_-]+)?)$/.test(url.pathname))
       return null
-    const allowed = new Set(['q', 'sessionId', 'from', 'sourceSessionId', 'messageId'])
+    const allowed = new Set(['q', 'sessionId', 'from', 'sourceSessionId', 'messageId', 'graph'])
     if ([...url.searchParams.keys()].some((key) => !allowed.has(key))) return null
     return `${url.pathname}${url.search}`
   } catch {

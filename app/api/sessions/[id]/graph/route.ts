@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { createHash } from 'crypto'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/db'
+import { recoverStaleWikiJobs } from '@/lib/wiki/generate'
 import { recoverStaleExtractions } from '@/lib/graph/extract'
 import { computeWikiTargetForNodes } from '@/lib/wiki/target'
 import type { Graph, GraphNode, GraphEdge, Extraction } from '@/types/api'
@@ -38,12 +39,13 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   try {
     // stale 추출 복구: pending/running 오래된 것 → failed (retry 가능하게)
     await recoverStaleExtractions(sessionId, userId)
+    await recoverStaleWikiJobs(userId)
 
     // 세션에 연결된 개념 조회
     const sessionConcepts = await prisma.sessionConcept.findMany({
       where: { sessionId },
       include: {
-        concept: { select: { id: true, canonicalName: true, description: true } },
+        concept: { select: { id: true, canonicalName: true, description: true, savedAt: true } },
       },
     })
 
@@ -68,9 +70,22 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     // wikiTarget 배치 조회 (한 번의 쿼리로 모든 노드)
     const wikiTargetMap = await computeWikiTargetForNodes(userId, conceptIds, sessionId)
 
+    const jobs = await prisma.wikiJob.findMany({
+      where: { userId, conceptId: { in: conceptIds } },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      distinct: ['conceptId'],
+      select: { conceptId: true, status: true },
+    })
+    const jobStatus = new Map(jobs.map((job) => [job.conceptId, job.status]))
     // 노드 구성
     const nodes: GraphNode[] = sessionConcepts.map((sc) => ({
       id: sc.conceptId,
+      saved: sc.concept.savedAt !== null,
+      knowledgeStatus: wikiTargetMap.has(sc.conceptId)
+        ? 'ready'
+        : ['pending', 'running', 'failed'].includes(jobStatus.get(sc.conceptId) ?? '')
+          ? (jobStatus.get(sc.conceptId) as 'pending' | 'running' | 'failed')
+          : undefined,
       name: sc.concept.canonicalName,
       description: sc.concept.description,
       position: sc.x != null && sc.y != null ? { x: sc.x, y: sc.y } : null,
@@ -84,6 +99,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       if (!edgeMap.has(key)) {
         edgeMap.set(key, {
           id: r.id,
+          saved: r.savedAt !== null,
           source: r.sourceConceptId,
           target: r.targetConceptId,
           label: r.label as GraphEdge['label'],
@@ -105,13 +121,22 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     const revision = computeRevision(
       nodes.map(
         (n) =>
-          `${n.id}:${n.name}:${n.description}:${n.position?.x ?? ''}:${n.position?.y ?? ''}:${n.wikiTarget?.wikiId ?? ''}:${n.wikiTarget?.sectionKey ?? ''}`
+          `${n.id}:${n.saved}:${n.knowledgeStatus}:${n.name}:${n.description}:${n.position?.x ?? ''}:${n.position?.y ?? ''}:${n.wikiTarget?.wikiId ?? ''}:${n.wikiTarget?.sectionKey ?? ''}`
       ),
-      Array.from(edgeMap.keys()),
+      Array.from(edgeMap.values()).map((edge) => `${edge.id}:${edge.saved}`),
       extractionDtos.map((e) => `${e.id}:${e.status}:${e.errorCode ?? ''}`)
     )
 
+    const completed = await prisma.generation.findMany({
+      where: { sessionId, userId, status: 'completed', assistantMessageId: { not: null } },
+      select: { assistantMessageId: true },
+    })
+    const processed = new Set(extractions.map((e) => e.assistantMessageId))
+    const unprocessedCount = completed.filter(
+      (g) => g.assistantMessageId && !processed.has(g.assistantMessageId)
+    ).length
     const graph: Graph = {
+      unprocessedCount,
       revision,
       nodes,
       edges: Array.from(edgeMap.values()),

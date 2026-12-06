@@ -17,7 +17,7 @@ export default function GlobalGraphSearch({ query, validQuery, onQuery }: Global
         aria-expanded={open}
         aria-controls="global-graph-search"
         onClick={handleToggle}
-        className="relative flex size-11 items-center justify-center rounded-xl bg-black text-white"
+        className="bg-gg-canvas relative flex size-11 items-center justify-center rounded-full border border-white/10 text-white/80 hover:bg-white/10"
       >
         <svg
           aria-hidden="true"
@@ -37,7 +37,7 @@ export default function GlobalGraphSearch({ query, validQuery, onQuery }: Global
         <section
           id="global-graph-search"
           aria-label="그래프 검색"
-          className="mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl bg-black p-3 text-white"
+          className="bg-gg-canvas mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-white/10 p-3 text-white"
           onKeyDown={(event) => {
             if (event.key === 'Escape') {
               event.preventDefault()
@@ -56,7 +56,7 @@ export default function GlobalGraphSearch({ query, validQuery, onQuery }: Global
                 placeholder="이름 또는 별칭 검색"
                 aria-invalid={!validQuery}
                 aria-describedby="graph-search-help"
-                className="min-h-11 w-full rounded-lg border border-white/30 bg-black px-3 text-base text-white placeholder:text-white/60"
+                className="min-h-11 w-full rounded-lg border border-white/30 bg-transparent px-3 text-base text-white placeholder:text-white/60"
               />
             </label>
             <button

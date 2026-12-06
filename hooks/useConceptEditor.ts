@@ -66,13 +66,20 @@ export function useConceptEditor(
         const updated = await update.mutateAsync(parsed.data)
         client.setQueryData(queryKeys.concept(node.id, sessionId), updated)
       }
+      // Leave the deleted reader before refetching can unmount its action owner.
+      if (mode === 'delete' && alive.current) {
+        setMode(null)
+        onDeleted()
+      }
       await Promise.all([
         client.invalidateQueries({ queryKey: queryKeys.graphs }),
         client.invalidateQueries({ queryKey: queryKeys.concepts }),
+        client.invalidateQueries({ queryKey: ['wiki-concept', node.id] }),
+        client.invalidateQueries({ queryKey: ['wiki', node.id] }),
+        client.invalidateQueries({ queryKey: ['wiki-list'] }),
       ])
       if (alive.current) {
         setMode(null)
-        if (mode === 'delete') onDeleted()
       }
     } catch (error) {
       if (alive.current) setError(graphErrorMessage(error))

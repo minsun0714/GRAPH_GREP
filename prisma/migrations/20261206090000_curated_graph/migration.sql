@@ -1,0 +1,2 @@
+ALTER TABLE "Concept" ADD COLUMN "savedAt" TIMESTAMP(3);
+ALTER TABLE "ConceptRelation" ADD COLUMN "savedAt" TIMESTAMP(3);

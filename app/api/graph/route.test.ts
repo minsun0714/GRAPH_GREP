@@ -32,7 +32,7 @@ beforeEach(async () => {
   ids = []
   for (const name of ['React', 'Browser', 'Preserved']) {
     const concept = await prisma.concept.create({
-      data: { userId, canonicalName: name, description: `${name} 설명` },
+      data: { userId, savedAt: new Date(), canonicalName: name, description: `${name} 설명` },
     })
     ids.push(concept.id)
   }
@@ -43,7 +43,9 @@ beforeEach(async () => {
     ],
   })
   await prisma.conceptAlias.create({ data: { conceptId: ids[0], alias: '리액트' } })
-  await prisma.concept.create({ data: { userId: otherId, canonicalName: 'Private' } })
+  await prisma.concept.create({
+    data: { userId: otherId, savedAt: new Date(), canonicalName: 'Private' },
+  })
   mockAuth.mockResolvedValue({ user: { id: userId } } as never)
 })
 afterEach(async () => {
@@ -66,6 +68,7 @@ async function relation(overrides: Partial<Prisma.ConceptRelationUncheckedCreate
       label: 'uses',
       direction: 'directed',
       sourceType: 'extracted',
+      savedAt: new Date(),
       sessionId: sessions[0],
       ...overrides,
     },
@@ -159,7 +162,7 @@ describe('GET /api/graph — real PostgreSQL, mocked Auth.js only', () => {
     expect((await graph()).edges).toEqual([])
   })
   it('does not merge distinct IDs by normalized name', async () => {
-    await prisma.concept.create({ data: { userId, canonicalName: 'react' } })
+    await prisma.concept.create({ data: { userId, savedAt: new Date(), canonicalName: 'react' } })
     expect((await graph('?q=react')).nodes).toHaveLength(2)
   })
   it('does not leak malformed cross-owner relations', async () => {
@@ -193,6 +196,7 @@ describe('GET /api/graph — real PostgreSQL, mocked Auth.js only', () => {
     await prisma.concept.createMany({
       data: Array.from({ length: 125 }, (_, index) => ({
         userId,
+        savedAt: new Date(),
         canonicalName: `Scale ${index}`,
       })),
     })

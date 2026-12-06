@@ -8,7 +8,7 @@ export default function WikiIndex() {
       <p className="text-gg-muted mt-3 max-w-xs text-sm leading-7">
         왼쪽 목록에서 개념을 고르면 여기에 펼쳐져요.
         <br />
-        대화에서 답변이 쌓이면 위키가 채워져요.
+        대화의 그래프에서 개념을 선택해 위키를 만들 수 있어요.
       </p>
     </section>
   )

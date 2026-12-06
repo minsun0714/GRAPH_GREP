@@ -1,8 +1,10 @@
 'use client'
+import { useEffect, useRef } from 'react'
 import { ReactFlow, Handle, Position, type NodeProps } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import './graph.css'
 import type { Graph } from '@/hooks/graph/contracts'
+import type { LayoutBounds } from '@/hooks/graph/clusterLayout'
 import { type GraphView } from '@/hooks/graph/layout'
 import { useGraphPresentation } from '@/hooks/useGraphPresentation'
 import ConceptNode from './ConceptNode'
@@ -21,7 +23,14 @@ function ConceptRenderer({ data, selected }: NodeProps<ConceptFlowNode>) {
           position={position}
         />
       ))}
-      <ConceptNode concept={data.concept} selected={Boolean(selected)} />
+      <ConceptNode
+        concept={data.concept}
+        selected={Boolean(selected)}
+        checked={data.checked}
+        onToggle={data.onToggle}
+        selectionDisabled={data.selectionDisabled}
+        disabledReason={data.disabledReason}
+      />
       {[Position.Top, Position.Bottom, Position.Left, Position.Right].map((position) => (
         <Handle
           key={`source-${position}`}
@@ -36,6 +45,11 @@ function ConceptRenderer({ data, selected }: NodeProps<ConceptFlowNode>) {
 const NODE_TYPES = { concept: ConceptRenderer }
 type KnowledgeGraphProps = {
   graph: Graph
+  layoutBounds?: LayoutBounds
+  selectedIds?: string[]
+  onToggle?: (id: string) => void
+  disabledReasons?: Record<string, string>
+  selectionDisabled?: boolean
   selectedId: string | null
   onSelect: (id: string) => void
   initialView?: GraphView
@@ -44,7 +58,12 @@ type KnowledgeGraphProps = {
 /** Canvas, node mapping and exploration are reusable by the future global graph. */
 export default function KnowledgeGraph({
   graph,
+  layoutBounds,
   selectedId,
+  selectedIds,
+  onToggle,
+  selectionDisabled,
+  disabledReasons,
   onSelect,
   initialView,
   onViewChange,
@@ -55,13 +74,61 @@ export default function KnowledgeGraph({
     handleChanges,
     instance,
     handleInit,
-  } = useGraphPresentation(graph, initialView)
-  const nodes = layoutNodes.map((node) => ({ ...node, selected: node.id === selectedId }))
+  } = useGraphPresentation(graph, initialView, layoutBounds)
+  const canvasRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas || !instance) return
+    let previous: { width: number; height: number } | undefined
+    let frame = 0
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect
+      if (!width || !height) return
+      if (
+        previous &&
+        (Math.abs(width - previous.width) / previous.width > 0.25 ||
+          Math.abs(height - previous.height) / previous.height > 0.4)
+      ) {
+        cancelAnimationFrame(frame)
+        frame = requestAnimationFrame(() => {
+          void instance.fitView({ padding: 40, maxZoom: 1 })
+        })
+      }
+      previous = { width, height }
+    })
+    observer.observe(canvas)
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(frame)
+    }
+  }, [instance])
+  const nodes = layoutNodes.map((node) => ({
+    ...node,
+    selected: node.id === selectedId,
+    data: {
+      ...node.data,
+      checked: selectedIds?.includes(node.id),
+      disabledReason: disabledReasons?.[node.id],
+      onToggle,
+      selectionDisabled,
+    },
+  }))
   const edges = createFlowEdges(graph, positions)
   return (
     <div
+      ref={canvasRef}
       className="gg-graph gg-session-canvas relative flex min-h-36 flex-1 flex-col"
       data-testid="knowledge-graph"
+      onKeyDown={(event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return
+        const target = event.target as HTMLElement
+        if (!target.classList.contains('react-flow__node')) return
+        const id = target.getAttribute('data-id')
+        if (id) {
+          event.preventDefault()
+          onSelect(id)
+        }
+      }}
     >
       <ReactFlow<ConceptFlowNode, RelationFlowEdge>
         nodes={nodes}
@@ -81,8 +148,6 @@ export default function KnowledgeGraph({
           const nextPositions = { ...positions }
           let moved = false
           for (const change of changes) {
-            if (change.type === 'select' && change.selected && change.id !== selectedId)
-              onSelect(change.id)
             if (change.type === 'position' && change.position) {
               nextPositions[change.id] = change.position
               moved = true

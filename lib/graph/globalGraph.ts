@@ -12,9 +12,14 @@ export async function getGlobalGraph(userId: string, query: string): Promise<Gra
     async (db) => {
       const [concepts, relations] = await Promise.all([
         db.concept.findMany({
-          where: { userId },
+          where: { userId, savedAt: { not: null } },
           orderBy: { id: 'asc' },
           include: {
+            wikiJobs: {
+              orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+              take: 1,
+              select: { status: true },
+            },
             aliases: { orderBy: { id: 'asc' }, select: { alias: true } },
             sessionConcepts: {
               where: { session: { userId } },
@@ -24,7 +29,12 @@ export async function getGlobalGraph(userId: string, query: string): Promise<Gra
           },
         }),
         db.conceptRelation.findMany({
-          where: { userId, sourceConcept: { userId }, targetConcept: { userId } },
+          where: {
+            userId,
+            savedAt: { not: null },
+            sourceConcept: { userId, savedAt: { not: null } },
+            targetConcept: { userId, savedAt: { not: null } },
+          },
           orderBy: { id: 'asc' },
         }),
       ])
@@ -43,6 +53,12 @@ export async function getGlobalGraph(userId: string, query: string): Promise<Gra
       )
       const nodes = matches.map((concept) => ({
         id: concept.id,
+        saved: true,
+        knowledgeStatus: targets.has(concept.id)
+          ? ('ready' as const)
+          : ['pending', 'running', 'failed'].includes(concept.wikiJobs[0]?.status ?? '')
+            ? (concept.wikiJobs[0].status as 'pending' | 'running' | 'failed')
+            : undefined,
         name: concept.canonicalName,
         description: concept.description,
         position: null,
@@ -78,6 +94,12 @@ export async function getGlobalGraph(userId: string, query: string): Promise<Gra
         ...snapshot,
         metadata: matches.map((concept) => ({
           id: concept.id,
+          saved: true,
+          knowledgeStatus: targets.has(concept.id)
+            ? ('ready' as const)
+            : ['pending', 'running', 'failed'].includes(concept.wikiJobs[0]?.status ?? '')
+              ? (concept.wikiJobs[0].status as 'pending' | 'running' | 'failed')
+              : undefined,
           aliases: concept.aliases,
           sources: concept.sessionConcepts,
         })),

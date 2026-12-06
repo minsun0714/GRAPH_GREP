@@ -1,5 +1,4 @@
 'use client'
-import Button from '@/components/ui/Button'
 type GraphNavigationProps = {
   onZoomIn: () => void
   onZoomOut: () => void
@@ -12,13 +11,19 @@ export default function GraphNavigation({
   onFit,
   disabled,
 }: GraphNavigationProps) {
+  const controlClass =
+    'flex min-h-11 min-w-11 items-center justify-center rounded-md px-3 text-sm text-white/70 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-white/80 disabled:cursor-not-allowed disabled:opacity-35'
   return (
-    <div role="group" aria-label="그래프 화면 조절" className="flex flex-wrap gap-1">
-      <Button
-        variant="quiet"
+    <div
+      role="group"
+      aria-label="그래프 화면 조절"
+      className="bg-gg-canvas/95 flex items-center rounded-lg border border-white/10 p-1"
+    >
+      <button
+        type="button"
         aria-label="축소"
         title="축소"
-        className="px-3"
+        className={controlClass}
         disabled={disabled}
         onClick={onZoomOut}
       >
@@ -33,12 +38,12 @@ export default function GraphNavigation({
         >
           <path d="M5 12h14" />
         </svg>
-      </Button>
-      <Button
-        variant="quiet"
+      </button>
+      <button
+        type="button"
         aria-label="확대"
         title="확대"
-        className="px-3"
+        className={controlClass}
         disabled={disabled}
         onClick={onZoomIn}
       >
@@ -53,10 +58,16 @@ export default function GraphNavigation({
         >
           <path d="M5 12h14M12 5v14" />
         </svg>
-      </Button>
-      <Button variant="secondary" disabled={disabled} onClick={onFit}>
+      </button>
+      <button
+        type="button"
+        className={controlClass}
+        title="화면 맞춤"
+        disabled={disabled}
+        onClick={onFit}
+      >
         화면 맞춤
-      </Button>
+      </button>
     </div>
   )
 }
