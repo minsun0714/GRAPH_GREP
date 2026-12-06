@@ -169,9 +169,6 @@ export default function WikiList({
                     >
                       {item.title}
                     </span>
-                    <span className="mt-2 block text-xs text-[var(--gg-muted)]">
-                      {new Date(item.updatedAt).toLocaleDateString('ko-KR')} 정리
-                    </span>
                   </button>
                 </li>
               ))}

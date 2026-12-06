@@ -4,7 +4,9 @@ import { usePathname } from 'next/navigation'
 import { useChat, type ChatWorkspaceModel } from '@/hooks/useChat'
 import { useSessions } from '@/hooks/useSessions'
 import { useLogout } from '@/hooks/useLogout'
+import SidebarResizeHandle from '@/components/ui/SidebarResizeHandle'
 import { useSidebarResize } from '@/hooks/useSidebarResize'
+import { useWikiSidebar } from '@/hooks/useWikiSidebar'
 import { useWorkspaceUI } from '@/hooks/useWorkspaceUI'
 import SessionSidebar from '@/components/sessions/SessionSidebar'
 import Button from '@/components/ui/Button'
@@ -68,7 +70,33 @@ export default function ChatWorkspace({ userId, name, children }: ChatWorkspaceP
     handleClose,
     handleNavigate,
   } = useWorkspaceUI()
-  const resize = useSidebarResize()
+  const resize = useSidebarResize(userId)
+  const wikiSidebar = useWikiSidebar()
+  let sidebarControl:
+    | {
+        label: string
+        controls: string
+        expanded: boolean
+        onToggle: () => void
+        desktopOnly?: boolean
+      }
+    | undefined
+  if (isWiki) {
+    sidebarControl = {
+      label: '위키 목록',
+      controls: 'wiki-sidebar',
+      expanded: wikiSidebar.expanded,
+      onToggle: wikiSidebar.handleToggle,
+      desktopOnly: true,
+    }
+  } else if (!isGlobalGraph) {
+    sidebarControl = {
+      label: '대화 목록',
+      controls: 'session-sidebar',
+      expanded: isExpanded,
+      onToggle: handleToggle,
+    }
+  }
   const selected = sessions.sessions.find((session) => session.id === chat.sessionId)
   if (!isWorkspacePage) pageTitle = selected?.title ?? chat.state.session?.title ?? '새 대화'
   function handleDeleted(id: string) {
@@ -81,7 +109,10 @@ export default function ChatWorkspace({ userId, name, children }: ChatWorkspaceP
   }
   return (
     <ChatContext.Provider value={chat}>
-      <div className="gg-system flex h-dvh min-h-0 flex-col bg-white text-[var(--gg-text)]">
+      <div
+        style={{ '--sidebar-width': `${resize.width}px` } as CSSProperties}
+        className="gg-system flex h-dvh min-h-0 flex-col bg-white text-[var(--gg-text)]"
+      >
         <a
           href={skipTarget}
           className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-4"
@@ -95,6 +126,8 @@ export default function ChatWorkspace({ userId, name, children }: ChatWorkspaceP
             logoutError={logoutError}
             onLogout={handleLogout}
             onNavigate={handleNavigate}
+            sidebarToggleRef={isWiki ? undefined : toggleRef}
+            sidebar={sidebarControl}
           />
         </div>
         <div className="flex min-h-0 flex-1">
@@ -112,31 +145,32 @@ export default function ChatWorkspace({ userId, name, children }: ChatWorkspaceP
               ref={sidebarRef}
               aria-label="대화 목록"
               style={{ '--sidebar-width': `${resize.width}px` } as CSSProperties}
-              className={`relative flex shrink-0 flex-col border-r border-[var(--gg-border)] bg-[var(--gg-ground)] ${mobileOpen ? 'fixed! inset-y-0 left-0 z-30 w-72 max-w-[85vw]' : 'w-14'} ${isExpanded ? 'md:w-[var(--sidebar-width)]' : 'md:w-14'}`}
+              className={`relative flex shrink-0 flex-col border-r border-[var(--gg-border)] bg-[var(--gg-ground)] ${mobileOpen ? 'fixed! inset-y-0 left-0 z-30 w-72 max-w-[85vw]' : 'hidden'} ${isExpanded ? 'md:flex md:w-[var(--sidebar-width)]' : 'md:flex md:w-14'}`}
             >
-              <div
-                className={`flex min-h-18 items-center justify-end gap-2 ${isExpanded ? 'pr-1.5 pl-4' : 'px-1.5'}`}
-              >
-                {isExpanded && (
-                  <Button
-                    variant="secondary"
-                    className="min-w-0 flex-1 justify-start"
-                    onClick={handleNew}
-                  >
-                    <ChatIcon name="plus" />새 대화 시작
-                  </Button>
-                )}
+              <div className="flex min-h-16 shrink-0 items-center justify-between px-3 md:hidden">
+                <span className="text-xl font-bold tracking-tight">GraphGrep.</span>
                 <button
-                  ref={toggleRef}
-                  className="flex size-11 shrink-0 items-center justify-center rounded-lg text-[var(--gg-muted)] hover:bg-white"
-                  aria-label="대화 목록 펼치기 또는 접기"
-                  aria-controls="session-list-content"
-                  aria-expanded={isExpanded}
-                  onClick={handleToggle}
+                  type="button"
+                  className="flex size-11 items-center justify-center rounded-lg text-[var(--gg-muted)] hover:bg-white"
+                  aria-label="대화 목록 접기"
+                  onClick={handleClose}
                 >
-                  <ChatIcon name="sidebar" />
+                  <ChatIcon name="close" />
                 </button>
               </div>
+              {isExpanded && (
+                <div className="shrink-0 px-3 pt-3">
+                  <Button
+                    variant="secondary"
+                    className="w-full justify-center"
+                    aria-label="새 대화 시작"
+                    title="새 대화 시작"
+                    onClick={handleNew}
+                  >
+                    <ChatIcon name="plus" />
+                  </Button>
+                </div>
+              )}
               {isExpanded && (
                 <div id="session-list-content" className="flex min-h-0 flex-1 flex-col">
                   <SessionSidebar
@@ -147,25 +181,7 @@ export default function ChatWorkspace({ userId, name, children }: ChatWorkspaceP
                   />
                 </div>
               )}
-              {isExpanded && (
-                <div
-                  role="separator"
-                  aria-label="대화 목록 너비 조절"
-                  title="드래그하거나 좌우 방향키로 너비 조절"
-                  aria-valuetext={`${resize.width}px`}
-                  aria-orientation="vertical"
-                  aria-valuemin={resize.minWidth}
-                  aria-valuemax={resize.maxWidth}
-                  aria-valuenow={resize.width}
-                  tabIndex={0}
-                  className="absolute inset-y-0 -right-1 z-10 hidden w-2 cursor-col-resize touch-none hover:bg-[var(--gg-accent)]/20 focus-visible:bg-[var(--gg-selection)] md:block"
-                  onPointerDown={resize.handlePointerDown}
-                  onPointerMove={resize.handlePointerMove}
-                  onPointerUp={resize.handlePointerUp}
-                  onPointerCancel={resize.handlePointerUp}
-                  onKeyDown={resize.handleKeyDown}
-                />
-              )}
+              {isExpanded && <SidebarResizeHandle label="대화 목록 너비 조절" resize={resize} />}
             </aside>
           )}
           <div className="flex min-w-0 flex-1 flex-col" inert={mobileOpen || undefined}>
@@ -177,7 +193,13 @@ export default function ChatWorkspace({ userId, name, children }: ChatWorkspaceP
             {isWorkspacePage ? (
               <>
                 {isWiki && <h1 className="sr-only">내 위키</h1>}
-                {isWiki ? <WikiWorkspace userId={userId}>{children}</WikiWorkspace> : children}
+                {isWiki ? (
+                  <WikiWorkspace userId={userId} expanded={wikiSidebar.expanded} resize={resize}>
+                    {children}
+                  </WikiWorkspace>
+                ) : (
+                  children
+                )}
               </>
             ) : (
               <>

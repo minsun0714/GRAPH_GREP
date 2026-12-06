@@ -296,9 +296,11 @@ MVP는 그래프 **polling**을 사용한다. pending/running 추출이 있을 �
 
 | Method / 경로               | query                   | 응답                                   |
 | --------------------------- | ----------------------- | -------------------------------------- |
-| GET /api/wiki               | cursor, limit, q        | WikiSummary[]; updatedAt DESC, id DESC |
+| GET /api/wiki               | cursor, limit, q        | WikiSummary[]; createdAt DESC, id DESC |
 | GET /api/wiki/:conceptId    | sessionId?, sectionKey? | Wiki                                   |
 | DELETE /api/wiki/:conceptId | 없음                    | 204; 노드·관계 보존                    |
+
+목록 기본 정렬은 최근 생성순(`createdAt DESC, id DESC`)이다. `limit`은 1~100 정수(기본 20), `q`는 최대 100자의 개념명 부분 일치 검색이다. `nextCursor`는 생성일·ID·사용자·검색어를 포함한 opaque 문자열이며 클라이언트는 해석하지 않고 그대로 전달한다. 정렬과 동일한 복합 keyset 조건으로 조회하므로 보완으로 updatedAt이 바뀌거나 직전 경계 위키가 삭제되어도 순서가 유지된다. 잘못된 커서·다른 검색/사용자 커서·잘못된 limit은 400이다. 이전 ID-only 커서는 호환되지 않으므로 목록 첫 페이지부터 다시 조회한다.
 
 노드 선택 시 graph.wikiTarget으로 직접 위키를 연다. 별도 상세 화면에서 링크를 다시 누르게 하지 않는다. 조회 시 서버가 target을 다시 계산하여 오래된 그래프 snapshot도 복구한다.
 

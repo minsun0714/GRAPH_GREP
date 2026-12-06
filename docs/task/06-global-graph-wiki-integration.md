@@ -90,3 +90,8 @@ Playwright에는 설치된 Chrome이 필요하다. 현재 검증은 이미 실�
 5. Impeccable가 보고한 기존 setup drift는 요청 범위 밖이므로 자동 수정하지 않았다.
 
 변경은 위키 브랜치 작업 트리에 있으며 새 commit/push는 수행하지 않았다. 기존 `test-results/`는 삭제하지 않고 시작 시 `/tmp/wiki-integration-existing-test-results`에 보존했다.
+
+### PR 마감: 갱신 실패 안내 복원
+- 전체 그래프 갱신 실패 시 마지막 성공 그래프를 보존하지만, Toast 전환 과정에서 기존 데이터임을 알리는 문구가 빠져 있었다.
+- 오류+기존 그래프+비인증오류가 아닌 경우 재시도 영역에 ‘마지막으로 불러온 결과를 표시하고 있어요.’ 상태 안내 복원. 정상 화면은 변경하지 않음.
+- GlobalGraph 오류/재시도/데이터 보존/401 테스트 1개 통과(8.2s), lint·TypeScript 통과. assertion 삭제나 timeout 확장 없이 수정.

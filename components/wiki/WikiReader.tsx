@@ -12,7 +12,7 @@ import Button from '@/components/ui/Button'
 import { ErrorToast } from '@/components/ui/Toast'
 import Spinner from '@/components/ui/Spinner'
 import MarkdownMessage from '@/components/chat/MarkdownMessage'
-import WikiSources from './WikiSources'
+import WikiSourceButton from './WikiSourceButton'
 import WikiActions from './WikiActions'
 import WikiSource from './WikiSource'
 type WikiReaderProps = {
@@ -52,19 +52,12 @@ export default function WikiReader({
   if (failed) action = '위키 다시 시도'
   return (
     <section aria-label="위키 읽기" className="relative flex h-full min-h-0 flex-col">
-      <div
-        className={
-          navigation.source
-            ? 'invisible absolute inset-0 flex flex-col'
-            : 'flex min-h-0 flex-1 flex-col'
-        }
-        inert={Boolean(navigation.source)}
-      >
+      <div className="flex min-h-0 flex-1 flex-col">
         <nav
           aria-label="위키 탐색"
           className="shrink-0 border-b border-[var(--gg-border)] px-6 py-3 md:px-8"
         >
-          <div className="mx-auto flex max-w-3xl items-start justify-between gap-4">
+          <div className="mx-auto flex max-w-3xl items-center justify-between gap-2">
             {onShowList && (
               <button
                 type="button"
@@ -76,9 +69,30 @@ export default function WikiReader({
                 <ChatIcon name="sidebar" />
               </button>
             )}
-            <h2 className="min-w-0 flex-1 text-2xl leading-9 font-semibold break-words">
-              {wiki?.title ?? model.concept?.name ?? '개념 위키'}
-            </h2>
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1">
+              <h2 className="min-w-0 flex-1 basis-48 text-2xl leading-9 font-semibold break-words">
+                {wiki?.title ?? model.concept?.name ?? '개념 위키'}
+              </h2>
+              {wiki && (
+                <time
+                  dateTime={wiki.updatedAt}
+                  aria-label={`마지막 정리 ${new Date(wiki.updatedAt).toLocaleDateString('ko-KR')}`}
+                  className="shrink-0 text-xs leading-6 whitespace-nowrap text-[var(--gg-muted)]"
+                >
+                  {new Date(wiki.updatedAt).toLocaleDateString('ko-KR')} 정리
+                </time>
+              )}
+            </div>
+            {wiki && (
+              <WikiSourceButton
+                sources={
+                  wiki.sourceState === 'none'
+                    ? []
+                    : [...wiki.sources, ...wiki.sections.flatMap((section) => section.sources)]
+                }
+                onSource={navigation.handleSource}
+              />
+            )}
             {wiki && (
               <WikiActions
                 adapter={adapter}
@@ -101,11 +115,6 @@ export default function WikiReader({
               <div className="flex justify-center py-6">
                 <Spinner label="위키를 불러오고 있어요…" />
               </div>
-            )}
-            {wiki && (
-              <p className="mt-2 text-xs text-[var(--gg-muted)]">
-                마지막 정리 {new Date(wiki.updatedAt).toLocaleDateString('ko-KR')}
-              </p>
             )}
             {model.missing && (
               <div className="mt-6">
@@ -220,19 +229,10 @@ export default function WikiReader({
                 <div className="text-base leading-8 break-words">
                   <MarkdownMessage content={section.content} />
                 </div>
-                <WikiSources
-                  sources={wiki.sourceState === 'none' ? [] : section.sources}
-                  onSource={navigation.handleSource}
-                />
               </section>
             ))}
             {wiki && (
               <footer className="mt-12 border-t border-[var(--gg-border)] pt-6">
-                <h3 className="font-semibold">문서 출처</h3>
-                <WikiSources
-                  sources={wiki.sourceState === 'none' ? [] : wiki.sources}
-                  onSource={navigation.handleSource}
-                />
                 <p className="mt-6 text-xs leading-6 text-[var(--gg-muted)]">
                   AI가 정리한 내용이에요. 중요한 내용은 원본 대화와 함께 확인해 주세요.
                 </p>

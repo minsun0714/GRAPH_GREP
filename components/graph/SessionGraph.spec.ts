@@ -406,12 +406,15 @@ test('initial graph loading stays separate from chat and first-use graph is empt
     await route.fallback()
   })
   await page.goto(`${BASE}/chat/s1`)
-  await expect(page.getByText('저장된 그래프를 불러오고 있어요…')).toBeVisible()
+  await expect(page.getByRole('region', { name: '세션 그래프' })).not.toBeVisible()
   await expect(page.getByRole('textbox', { name: '질문', exact: true })).toBeEnabled()
   release()
   await expect(node(page, 'c0')).toBeVisible()
-  await page.getByRole('button', { name: '새 대화', exact: true }).click()
-  await expect(page.getByText('질문에서 연결이 시작돼요')).toBeVisible()
+  await page
+    .getByRole('complementary', { name: '대화 목록' })
+    .getByRole('button', { name: '새 대화 시작', exact: true })
+    .click()
+  await expect(page.getByRole('region', { name: '세션 그래프' })).toHaveCount(0)
   await expect(node(page, 'c0')).toHaveCount(0)
 })
 
@@ -459,4 +462,96 @@ test('adaptive hub and cycle layouts remain readable on desktop and mobile', asy
   await page.getByRole('button', { name: '그래프', exact: true }).click()
   await expect(node(page, 't2')).toBeVisible()
   await page.screenshot({ path: '.impeccable/review/cycle-mobile.png', animations: 'disabled' })
+})
+
+test('empty graph hides panel until extraction creates nodes; sidebar toggle and send align right', async ({
+  page,
+}) => {
+  await fixture(page)
+  let ready = false
+  await page.route('**/api/sessions/s1/graph', async (route) => {
+    if (ready) return route.fallback()
+    return route.fulfill({
+      json: {
+        data: {
+          sessionId: 's1',
+          revision: 'empty',
+          nodes: [],
+          edges: [],
+          extractions: [
+            {
+              id: 'ext',
+              sessionId: 's1',
+              assistantMessageId: 'answer',
+              status: 'running',
+              errorCode: null,
+            },
+          ],
+        },
+      },
+    })
+  })
+  await page.goto(`${BASE}/chat/s1`)
+  await expect(page.getByRole('textbox', { name: '질문', exact: true })).toBeEnabled()
+  await expect(page.getByRole('region', { name: '세션 그래프' })).not.toBeVisible()
+  const sidebar = page.getByRole('complementary', { name: '대화 목록' })
+  await expect(sidebar.getByRole('heading', { name: '대화 목록' })).toHaveCount(0)
+  const side = await sidebar.boundingBox()
+  const toggle = await page
+    .getByRole('button', { name: '대화 목록 펼치기 또는 접기' })
+    .boundingBox()
+  if (!side || !toggle) throw new Error('Sidebar bounds missing')
+  expect(toggle.x + toggle.width).toBeGreaterThan(side.x + side.width - 24)
+  const newChat = await sidebar
+    .getByRole('button', { name: '새 대화 시작', exact: true })
+    .boundingBox()
+  if (!newChat) throw new Error('New chat action missing')
+  expect(newChat.y).toBeGreaterThan(toggle.y + toggle.height)
+  expect(newChat.width).toBeGreaterThan(side.width - 30)
+
+  const send = page.getByRole('button', { name: '전송', exact: true })
+  const button = await send.boundingBox()
+  const form = await page.locator('#conversation form').boundingBox()
+  if (!button || !form) throw new Error('Composer bounds missing')
+  expect(button.x + button.width).toBeGreaterThan(form.x + form.width - 25)
+  await page.screenshot({ path: '/tmp/chat-empty-graph.png' })
+  ready = true
+  await expect(node(page, 'c0')).toBeVisible({ timeout: 7000 })
+  await page.screenshot({ path: '/tmp/chat-generated-graph.png' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(page.getByRole('button', { name: '그래프', exact: true })).toBeVisible()
+  await page.screenshot({ path: '/tmp/chat-right-controls-mobile.png' })
+})
+
+test('empty graph extraction failure keeps retry in chat without opening the graph panel', async ({
+  page,
+}) => {
+  const mock = await fixture(page)
+  await page.route('**/api/sessions/s1/graph', async (route) => {
+    if (mock.retries()) return route.fallback()
+    return route.fulfill({
+      json: {
+        data: {
+          sessionId: 's1',
+          revision: 'empty-failed',
+          nodes: [],
+          edges: [],
+          extractions: [
+            {
+              id: 'ext',
+              sessionId: 's1',
+              assistantMessageId: 'answer',
+              status: 'failed',
+              errorCode: 'EXTRACTION_FAILED',
+            },
+          ],
+        },
+      },
+    })
+  })
+  await page.goto(`${BASE}/chat/s1`)
+  await expect(page.getByRole('region', { name: '세션 그래프' })).not.toBeVisible()
+  await page.getByRole('button', { name: '개념 정리 다시 시도', exact: true }).click()
+  await expect(node(page, 'c0')).toBeVisible()
+  expect(mock.retries()).toBe(1)
 })

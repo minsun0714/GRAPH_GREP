@@ -38,6 +38,11 @@ export default function GlobalGraph({ adapter, onOpenWiki, compact = false }: Gl
         <ErrorToast error={model.error} />
         {model.error && (
           <div className="rounded-xl border border-[var(--gg-border)] bg-white p-4 text-sm">
+            {model.graph && !model.unauthorized && (
+              <p role="status" className="mb-2 text-[var(--gg-muted)]">
+                마지막으로 불러온 결과를 표시하고 있어요.
+              </p>
+            )}
             <div className="flex flex-wrap gap-2">
               <Button variant="quiet" onClick={model.handleRefresh}>
                 다시 시도

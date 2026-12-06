@@ -1,6 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useId } from 'react'
+import { useComposeFocus } from '@/hooks/useComposeFocus'
 import { useChatWorkspace } from './ChatWorkspace'
 import { chatBusy } from '@/hooks/chat/controller'
 import Button from '@/components/ui/Button'
@@ -25,6 +26,7 @@ export default function ChatInterface() {
     state.phase === 'unconfirmed' ||
     state.authExpired ||
     chat.handoffLoading
+  const inputRef = useComposeFocus(!busy && !unavailable)
   const overLimit = [...state.question].length > 10000
   const status = getStatus(state.phase)
   return (
@@ -162,6 +164,7 @@ export default function ChatInterface() {
               질문
             </label>
             <textarea
+              ref={inputRef}
               id={inputId}
               value={state.question}
               onChange={(event) => chat.handleQuestion(event.target.value)}

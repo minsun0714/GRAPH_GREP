@@ -24,6 +24,22 @@ export function useWikiReader(selection: WikiSelection, adapter: WikiAdapter) {
   })
   const jobKey = ['wiki-active-job', selection.conceptId, selection.sessionId ?? null]
   const [job, setJob] = useState<WikiJob | null>(() => client.getQueryData(jobKey) ?? null)
+  useEffect(
+    () =>
+      client.getQueryCache().subscribe((event) => {
+        const key = event.query.queryKey
+        if (
+          event.type === 'updated' &&
+          key[0] === 'wiki-active-job' &&
+          key[1] === selection.conceptId &&
+          key[2] === (selection.sessionId ?? null)
+        ) {
+          const next = event.query.state.data as WikiJob | undefined
+          if (next) setJob(next)
+        }
+      }),
+    [client, selection.conceptId, selection.sessionId]
+  )
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<unknown>(null)
   const lock = useRef(false)

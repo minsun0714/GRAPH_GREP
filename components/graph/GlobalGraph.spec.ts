@@ -68,9 +68,9 @@ test('real API: multi-session graph, alias search, keyboard selection, view pres
   const bounds = await canvas.boundingBox()
   if (!bounds) throw new Error('Graph canvas has no bounds')
   const beforePan = await viewport.getAttribute('style')
-  await page.mouse.move(bounds.x + 24, bounds.y + 24)
+  await page.mouse.move(bounds.x + 24, bounds.y + 124)
   await page.mouse.down()
-  await page.mouse.move(bounds.x + 64, bounds.y + 54, { steps: 5 })
+  await page.mouse.move(bounds.x + 64, bounds.y + 154, { steps: 5 })
   await page.mouse.up()
   await expect(viewport).not.toHaveAttribute('style', beforePan ?? '')
   const transform = await viewport.getAttribute('style')
@@ -84,16 +84,24 @@ test('real API: multi-session graph, alias search, keyboard selection, view pres
     page.getByRole('region', { name: '선택한 개념' }).getByRole('link', { name: 'React 시작하기' })
   ).toBeVisible()
   expect(await viewport.getAttribute('style')).toBe(transform)
+  if (!(await page.getByRole('searchbox', { name: '개념 검색' }).isVisible()))
+    await page.getByRole('button', { name: /^개념 검색 열기/ }).click()
   await page.getByRole('searchbox', { name: '개념 검색' }).fill('리액트')
   await expect(page.getByText('1개 개념 · 0개 관계', { exact: true })).toBeVisible()
   expect(await viewport.getAttribute('style')).toBe(transform)
+  if (!(await page.getByRole('searchbox', { name: '개념 검색' }).isVisible()))
+    await page.getByRole('button', { name: /^개념 검색 열기/ }).click()
   await page.getByRole('searchbox', { name: '개념 검색' }).fill('없음')
   await expect(page.getByRole('heading', { name: '일치하는 개념이 없어요' })).toBeVisible()
   await page.getByRole('button', { name: '전체 개념 보기' }).click()
   await expect(canvas.locator('.react-flow__node')).toHaveCount(3)
   expect(await viewport.getAttribute('style')).toBe(transform)
-  await page.getByRole('button', { name: '새로고침', exact: true }).click()
-  await expect(page.getByRole('button', { name: '새로고침', exact: true })).toBeEnabled()
+  await Promise.all([
+    page.waitForResponse(
+      (response) => response.url().includes('/api/graph') && response.request().method() === 'GET'
+    ),
+    page.evaluate(() => window.dispatchEvent(new Event('focus'))),
+  ])
   expect(await viewport.getAttribute('style')).toBe(transform)
   await page.screenshot({ path: 'test-results/global-desktop.png' })
   await page
@@ -125,16 +133,34 @@ test('real API: mobile selection, orphan sources, deletion refresh, empty state'
   )
   await page.getByRole('button', { name: '선택 닫기' }).click()
   await prisma.learningSession.deleteMany({ where: { userId } })
-  await page.getByRole('button', { name: '새로고침', exact: true }).click()
+  await Promise.all([
+    page.waitForResponse(
+      (response) => response.url().includes('/api/graph') && response.request().method() === 'GET'
+    ),
+    page.evaluate(() => window.dispatchEvent(new Event('focus'))),
+  ])
   await expect(page.getByText('3개 개념 · 1개 관계', { exact: true })).toBeVisible()
   await prisma.concept.delete({ where: { id: conceptIds[0], userId } })
-  await page.getByRole('button', { name: '새로고침', exact: true }).click()
+  await Promise.all([
+    page.waitForResponse(
+      (response) => response.url().includes('/api/graph') && response.request().method() === 'GET'
+    ),
+    page.evaluate(() => window.dispatchEvent(new Event('focus'))),
+  ])
   await expect(page.getByText('2개 개념 · 0개 관계', { exact: true })).toBeVisible()
   await prisma.concept.deleteMany({ where: { userId } })
-  await page.getByRole('button', { name: '새로고침', exact: true }).click()
+  await Promise.all([
+    page.waitForResponse(
+      (response) => response.url().includes('/api/graph') && response.request().method() === 'GET'
+    ),
+    page.evaluate(() => window.dispatchEvent(new Event('focus'))),
+  ])
   await expect(page.getByRole('heading', { name: '아직 쌓인 개념이 없어요' })).toBeVisible()
   await expect(page.getByRole('complementary', { name: '대화 목록' })).toHaveCount(0)
-  await page.getByRole('link', { name: '대화로', exact: true }).focus()
+  await page
+    .getByRole('navigation', { name: '주요 메뉴' })
+    .getByRole('link', { name: '대화', exact: true })
+    .focus()
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(`${BASE}/chat`)
 })
@@ -149,15 +175,20 @@ test('mock fault injection only: initial loading, errors, retry, stale data and 
     return route.continue()
   })
   await page.goto(`${BASE}/graph`)
-  await expect(page.getByRole('main').getByRole('alert')).toContainText(
-    '그래프를 불러오지 못했어요.'
-  )
+  await expect(
+    page.getByRole('alert').filter({ hasText: '그래프를 불러오지 못했어요.' })
+  ).toContainText('그래프를 불러오지 못했어요.')
   await expect(page.getByRole('heading', { name: '아직 쌓인 개념이 없어요' })).toHaveCount(0)
   fail = false
   await page.getByRole('button', { name: '다시 시도', exact: true }).click()
   await expect(page.getByText('3개 개념 · 1개 관계', { exact: true })).toBeVisible()
   fail = true
-  await page.getByRole('button', { name: '새로고침', exact: true }).click()
+  await Promise.all([
+    page.waitForResponse(
+      (response) => response.url().includes('/api/graph') && response.request().method() === 'GET'
+    ),
+    page.evaluate(() => window.dispatchEvent(new Event('focus'))),
+  ])
   await expect(page.getByText('마지막으로 불러온 결과를 표시하고 있어요.')).toBeVisible()
   await expect(page.getByTestId('knowledge-graph').locator('.react-flow__node')).toHaveCount(3)
   status = 401
@@ -194,6 +225,8 @@ test('real API: 300-node snapshot render/search/select measurement (no truncatio
   await expect(page.getByTestId('knowledge-graph').locator('.react-flow__node')).toHaveCount(300)
   const renderMs = Date.now() - start
   const searchStart = Date.now()
+  if (!(await page.getByRole('searchbox', { name: '개념 검색' }).isVisible()))
+    await page.getByRole('button', { name: /^개념 검색 열기/ }).click()
   await page.getByRole('searchbox', { name: '개념 검색' }).fill('Concept 296')
   await expect(page.getByText('1개 개념 · 0개 관계', { exact: true })).toBeVisible()
   const searchMs = Date.now() - searchStart
@@ -233,8 +266,12 @@ test('mock timing/fault injection: loading, stale search cancellation and detail
   await expect(page.getByText('그래프를 불러오고 있어요…', { exact: true })).toBeVisible()
   release()
   await expect(page.getByText('3개 개념 · 1개 관계', { exact: true })).toBeVisible()
+  if (!(await page.getByRole('searchbox', { name: '개념 검색' }).isVisible()))
+    await page.getByRole('button', { name: /^개념 검색 열기/ }).click()
   await page.getByRole('searchbox', { name: '개념 검색' }).fill('React')
   await page.waitForRequest((request) => new URL(request.url()).searchParams.get('q') === 'React')
+  if (!(await page.getByRole('searchbox', { name: '개념 검색' }).isVisible()))
+    await page.getByRole('button', { name: /^개념 검색 열기/ }).click()
   await page.getByRole('searchbox', { name: '개념 검색' }).fill('Browser')
   await expect(page.getByTestId('knowledge-graph').locator('.react-flow__node')).toHaveText([
     'Browser',

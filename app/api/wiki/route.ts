@@ -4,14 +4,16 @@ import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/db'
 import type { WikiSummary } from '@/types/api'
 
-const QuerySchema = z.object({
-  cursor: z.string().optional(),
-  limit: z
-    .string()
-    .optional()
-    .transform((v) => Math.min(100, Math.max(1, Number(v ?? 20))))
-    .pipe(z.number()),
-  q: z.string().max(100).optional(),
+const querySchema = z.object({
+  cursor: z.string().max(2048).optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  q: z.string().trim().max(100).default(''),
+})
+const cursorSchema = z.object({
+  createdAt: z.string().datetime(),
+  id: z.string().min(1),
+  userId: z.string().min(1),
+  q: z.string(),
 })
 
 export async function GET(req: Request) {
@@ -21,30 +23,54 @@ export async function GET(req: Request) {
   }
   const userId = session.user.id
 
-  const url = new URL(req.url)
-  const parsed = QuerySchema.safeParse(Object.fromEntries(url.searchParams))
-  if (!parsed.success) {
-    return NextResponse.json({ error: '잘못된 요청', code: 'VALIDATION_ERROR' }, { status: 400 })
-  }
-  const { cursor, limit, q } = parsed.data
-
   try {
+    const parsed = querySchema.safeParse(Object.fromEntries(new URL(req.url).searchParams))
+    if (!parsed.success)
+      return NextResponse.json({ error: '잘못된 요청', code: 'VALIDATION_ERROR' }, { status: 400 })
+    const { cursor, limit, q } = parsed.data
+    let boundary: z.infer<typeof cursorSchema> | undefined
+    if (cursor) {
+      try {
+        const decoded = cursorSchema.safeParse(
+          JSON.parse(Buffer.from(cursor, 'base64url').toString('utf8'))
+        )
+        if (!decoded.success || decoded.data.userId !== userId || decoded.data.q !== q)
+          throw new Error('Invalid cursor')
+        boundary = decoded.data
+      } catch {
+        return NextResponse.json(
+          { error: '잘못된 페이지 요청', code: 'VALIDATION_ERROR' },
+          { status: 400 }
+        )
+      }
+    }
     const wikis = await prisma.wiki.findMany({
       where: {
         userId,
         ...(q && {
           concept: { canonicalName: { contains: q, mode: 'insensitive' } },
         }),
-        ...(cursor && { id: { lt: cursor } }),
+        ...(boundary && {
+          OR: [
+            { createdAt: { lt: new Date(boundary.createdAt) } },
+            { createdAt: new Date(boundary.createdAt), id: { lt: boundary.id } },
+          ],
+        }),
       },
       include: { concept: { select: { canonicalName: true } } },
-      orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: limit + 1,
     })
 
     const hasMore = wikis.length > limit
     const page = hasMore ? wikis.slice(0, limit) : wikis
-    const nextCursor = hasMore ? page[page.length - 1].id : null
+    const last = page.at(-1)
+    const nextCursor =
+      hasMore && last
+        ? Buffer.from(
+            JSON.stringify({ createdAt: last.createdAt.toISOString(), id: last.id, userId, q })
+          ).toString('base64url')
+        : null
 
     const data: WikiSummary[] = page.map((w) => ({
       id: w.id,

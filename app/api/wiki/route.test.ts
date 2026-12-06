@@ -102,3 +102,46 @@ describe('GET /api/wiki', () => {
     await prisma.user.delete({ where: { id: other.id } }).catch(() => {})
   })
 })
+
+it('creation keyset survives equal timestamps, reversed ids, edits and deletion of boundary', async () => {
+  const sameTime = new Date('2025-01-01T00:00:00Z')
+  for (const [id, name, createdAt] of [
+    ['z-old', 'Old', new Date('2024-01-01T00:00:00Z')],
+    ['a-new', 'New', new Date('2026-01-01T00:00:00Z')],
+    ['m-tie', 'Middle M', sameTime],
+    ['n-tie', 'Middle N', sameTime],
+  ] as const) {
+    const concept = await prisma.concept.create({
+      data: { userId: testUser.id, canonicalName: name },
+    })
+    await prisma.wiki.create({
+      data: { id: `${testUser.id}-${id}`, userId: testUser.id, conceptId: concept.id, createdAt },
+    })
+  }
+  const first = await (await GET(makeReq('?limit=2'))).json()
+  expect(first.data.map((item: { title: string }) => item.title)).toEqual(['New', 'Middle N'])
+  await prisma.wiki.updateMany({
+    where: { userId: testUser.id, id: `${testUser.id}-z-old` },
+    data: { updatedAt: new Date('2030-01-01') },
+  })
+  await prisma.wiki.deleteMany({ where: { userId: testUser.id, id: first.data[1].id } })
+  const second = await (await GET(makeReq(`?limit=2&cursor=${first.page.nextCursor}`))).json()
+  expect(second.data.map((item: { title: string }) => item.title)).toEqual(['Middle M', 'Old'])
+  expect(second.page.nextCursor).toBeNull()
+})
+
+it('rejects invalid limits/cursors and a cursor reused for another search or user', async () => {
+  for (const query of ['?limit=NaN', '?limit=0', '?limit=101', '?cursor=broken'])
+    expect((await GET(makeReq(query))).status).toBe(400)
+  const cursor = Buffer.from(
+    JSON.stringify({
+      createdAt: new Date().toISOString(),
+      id: 'id',
+      userId: testUser.id,
+      q: 'React',
+    })
+  ).toString('base64url')
+  expect((await GET(makeReq(`?cursor=${cursor}`))).status).toBe(400)
+  mockAuth.mockResolvedValue({ user: { id: 'another-user' } })
+  expect((await GET(makeReq(`?q=React&cursor=${cursor}`))).status).toBe(400)
+})

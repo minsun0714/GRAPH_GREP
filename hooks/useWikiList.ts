@@ -1,22 +1,22 @@
 'use client'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
-import type { WikiAdapter, WikiSummary } from './wiki/contracts'
-import { wikiError } from './wiki/apiAdapter'
-import { queryKeys } from '@/lib/query/client'
+import type { WikiAdapter } from './wiki/contracts'
+import { useWikiLibraryContext } from './useWikiLibrary'
 export function useWikiList(adapter: WikiAdapter, enabled: boolean) {
   const router = useRouter()
-  const q = useSearchParams().get('q') ?? ''
-  const [input, setInput] = useState(q)
-  const [target, setTarget] = useState<WikiSummary | null>(null)
-  const [deleting, setDeleting] = useState(false)
-  const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
-  const dialogRef = useRef<HTMLDialogElement>(null)
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+  const { selectedId } = useWikiLibraryContext()
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const q = searchParams.get('q') ?? ''
+  const [draft, setDraft] = useState({ q, value: q })
+  const input = draft.q === q ? draft.value : q
+  function setInput(value: string) {
+    setDraft({ q, value })
+  }
   const headingRef = useRef<HTMLHeadingElement>(null)
-  const trigger = useRef<HTMLElement | null>(null)
-  const lock = useRef(false)
   const client = useQueryClient()
   const query = useInfiniteQuery({
     queryKey: ['wiki-list', q],
@@ -27,67 +27,34 @@ export function useWikiList(adapter: WikiAdapter, enabled: boolean) {
     retry: false,
   })
   useEffect(() => {
-    if (target) dialogRef.current?.showModal()
-  }, [target])
+    if (enabled && !selectedId) headingRef.current?.focus({ preventScroll: true })
+  }, [enabled, selectedId])
   useEffect(() => {
-    if (enabled) headingRef.current?.focus({ preventScroll: true })
-  }, [enabled])
-  function handleDelete(item: WikiSummary) {
-    trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    setTarget(item)
-    setError('')
-  }
-  function handleCancel() {
-    if (lock.current) return
-    dialogRef.current?.close()
-    setTarget(null)
-    if (trigger.current?.isConnected) trigger.current.focus()
-    else headingRef.current?.focus()
-  }
-  async function handleConfirm() {
-    if (!target || lock.current) return
-    lock.current = true
-    setDeleting(true)
-    setError('')
-    try {
-      await adapter.remove(target.conceptId)
-      void client.invalidateQueries({ queryKey: ['wiki', target.conceptId] })
-      await client.invalidateQueries({ queryKey: ['wiki-list'] })
-      void client.invalidateQueries({ queryKey: queryKeys.graphs })
-      void client.invalidateQueries({ queryKey: queryKeys.concepts })
-      setNotice(`${target.title} 위키를 삭제했어요. 개념과 대화는 남아 있어요.`)
-      lock.current = false
-      handleCancel()
-    } catch (cause) {
-      setError(wikiError(cause))
-    } finally {
-      lock.current = false
-      setDeleting(false)
-    }
-  }
+    const element = scrollRef.current
+    if (!element) return
+    const key = ['wiki-list-scroll', q]
+    element.scrollTop = client.getQueryData<number>(key) ?? 0
+    const remember = () => client.setQueryData(key, element.scrollTop)
+    element.addEventListener('scroll', remember, { passive: true })
+    return () => element.removeEventListener('scroll', remember)
+  }, [client, q, query.isPending])
   function handleSearch() {
     if ([...input.trim()].length > 100) return
-    const search = new URLSearchParams()
+    const search = new URLSearchParams(searchParams)
     if (input.trim()) search.set('q', input.trim())
-    router.replace(`/wiki${search.size ? `?${search}` : ''}`, { scroll: false })
-    setNotice('')
+    else search.delete('q')
+    router.replace(`${pathname}${search.size ? `?${search}` : ''}`, { scroll: false })
     if (q === input.trim()) void query.refetch()
   }
   return {
     query,
+    scrollRef,
+    selectedId,
     input,
     setInput,
     q,
     items: query.data?.pages.flatMap((page) => page.data) ?? [],
-    target,
-    deleting,
-    error,
-    notice,
-    dialogRef,
     headingRef,
-    handleDelete,
-    handleCancel,
-    handleConfirm,
     handleSearch,
   }
 }
