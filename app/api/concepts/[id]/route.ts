@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { unstable_rethrow } from 'next/navigation'
 import { z } from 'zod'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/db'
@@ -23,6 +24,7 @@ async function buildConceptDetail(
     where: { id: conceptId, userId },
     include: {
       sessionConcepts: {
+        where: { session: { userId } },
         include: { session: { select: { id: true, title: true } } },
       },
     },
@@ -42,30 +44,56 @@ async function buildConceptDetail(
   }
 }
 
+const conceptRequestSchema = z.object({
+  id: z.string().min(1).max(200),
+  sessionId: z.string().min(1).max(200).optional(),
+})
+const READ_HEADERS = { 'Cache-Control': 'no-store' }
+
 export async function GET(req: Request, { params }: Params) {
-  const session = await auth()
-  if (!session?.user?.id) {
-    return NextResponse.json({ error: '인증 필요', code: 'UNAUTHENTICATED' }, { status: 401 })
-  }
-  const userId = session.user.id
-  const { id: conceptId } = await params
-
-  // sessionId query param: 소유권 검증용 (04단계 wikiTarget 미구현)
-  const url = new URL(req.url)
-  const sessionId = url.searchParams.get('sessionId')
-  if (sessionId) {
-    const ls = await prisma.learningSession.findFirst({ where: { id: sessionId, userId } })
-    if (!ls) {
-      return NextResponse.json({ error: '없음', code: 'NOT_FOUND' }, { status: 404 })
+  try {
+    const session = await auth()
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { error: '인증 필요', code: 'UNAUTHENTICATED' },
+        { status: 401, headers: READ_HEADERS }
+      )
     }
+    const parsed = conceptRequestSchema.safeParse({
+      id: (await params).id,
+      sessionId: new URL(req.url).searchParams.get('sessionId') ?? undefined,
+    })
+    if (!parsed.success)
+      return NextResponse.json(
+        { error: '잘못된 요청', code: 'VALIDATION_ERROR' },
+        { status: 400, headers: READ_HEADERS }
+      )
+    const userId = session.user.id
+    if (parsed.data.sessionId) {
+      const source = await prisma.learningSession.findFirst({
+        where: { id: parsed.data.sessionId, userId },
+      })
+      if (!source)
+        return NextResponse.json(
+          { error: '없음', code: 'NOT_FOUND' },
+          { status: 404, headers: READ_HEADERS }
+        )
+    }
+    const detail = await buildConceptDetail(parsed.data.id, userId)
+    if (!detail)
+      return NextResponse.json(
+        { error: '없음', code: 'NOT_FOUND' },
+        { status: 404, headers: READ_HEADERS }
+      )
+    return NextResponse.json({ data: detail }, { headers: READ_HEADERS })
+  } catch (error) {
+    unstable_rethrow(error)
+    console.error('[GET /api/concepts/:id]', error)
+    return NextResponse.json(
+      { error: '개념을 불러오지 못했어요.', code: 'INTERNAL_ERROR' },
+      { status: 500, headers: READ_HEADERS }
+    )
   }
-
-  const detail = await buildConceptDetail(conceptId, userId)
-  if (!detail) {
-    return NextResponse.json({ error: '없음', code: 'NOT_FOUND' }, { status: 404 })
-  }
-
-  return NextResponse.json({ data: detail }, { headers: { 'Cache-Control': 'no-store' } })
 }
 
 const PatchSchema = z.object({

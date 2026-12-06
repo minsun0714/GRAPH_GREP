@@ -1,6 +1,7 @@
 'use client'
 import { createContext, useContext, type ReactNode } from 'react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { useChat, type ChatWorkspaceModel } from '@/hooks/useChat'
 import { useSessions } from '@/hooks/useSessions'
 import { useLogout } from '@/hooks/useLogout'
@@ -19,6 +20,7 @@ export function useChatWorkspace() {
 }
 type ChatWorkspaceProps = { userId: string; name: string; children: ReactNode }
 export default function ChatWorkspace({ userId, name, children }: ChatWorkspaceProps) {
+  const isGlobalGraph = usePathname() === '/graph'
   const chat = useChat(userId)
   const sessions = useSessions()
   const graphUI = useGraphWorkspace()
@@ -45,10 +47,10 @@ export default function ChatWorkspace({ userId, name, children }: ChatWorkspaceP
     <ChatContext.Provider value={chat}>
       <div className="gg-system flex h-dvh min-h-0 bg-white text-[var(--gg-text)]">
         <a
-          href="#conversation"
+          href={isGlobalGraph ? '#global-graph' : '#conversation'}
           className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-4"
         >
-          대화로 바로 가기
+          {isGlobalGraph ? '전체 그래프로 바로 가기' : '대화로 바로 가기'}
         </a>
         {mobileOpen && (
           <button
@@ -77,6 +79,15 @@ export default function ChatWorkspace({ userId, name, children }: ChatWorkspaceP
               <ChatIcon name="close" />
             </Button>
           </div>
+          <Link
+            href="/graph"
+            prefetch={false}
+            onClick={handleClose}
+            aria-current={isGlobalGraph ? 'page' : undefined}
+            className={`mx-4 mb-3 rounded-lg px-3 py-3 text-sm font-medium ${isGlobalGraph ? 'bg-[var(--gg-selection)] text-[var(--gg-accent)]' : 'hover:bg-white'}`}
+          >
+            전체 그래프
+          </Link>
           <SessionSidebar
             {...sessions}
             currentId={chat.sessionId}
@@ -116,68 +127,76 @@ export default function ChatWorkspace({ userId, name, children }: ChatWorkspaceP
               <ChatIcon name="sidebar" />
             </button>
             <h1 className="min-w-0 flex-1 truncate text-base font-semibold">
-              {selected?.title ?? chat.state.session?.title ?? '새 대화'}
+              {isGlobalGraph
+                ? '전체 지식 그래프'
+                : (selected?.title ?? chat.state.session?.title ?? '새 대화')}
             </h1>
             <Button variant="quiet" className="shrink-0" onClick={handleNew}>
               <ChatIcon name="plus" />새 대화
             </Button>
           </header>
-          <div
-            role="group"
-            aria-label="학습 화면 선택"
-            className="flex shrink-0 gap-2 border-b border-[var(--gg-border)] px-4 py-2 xl:hidden"
-          >
-            <Button
-              variant={graphUI.mobilePanel === 'chat' ? 'primary' : 'quiet'}
-              aria-pressed={graphUI.mobilePanel === 'chat'}
-              onClick={() => graphUI.handlePanel('chat')}
-            >
-              대화
-            </Button>
-            <Button
-              variant={graphUI.mobilePanel === 'graph' ? 'primary' : 'quiet'}
-              aria-pressed={graphUI.mobilePanel === 'graph'}
-              onClick={() => graphUI.handlePanel('graph')}
-            >
-              그래프
-            </Button>
-          </div>
-          <div className="flex min-h-0 flex-1">
+          {!isGlobalGraph && (
             <div
-              className={`${graphUI.mobilePanel === 'chat' ? 'flex' : 'hidden'} min-w-0 flex-1 flex-col xl:flex`}
+              role="group"
+              aria-label="학습 화면 선택"
+              className="flex shrink-0 gap-2 border-b border-[var(--gg-border)] px-4 py-2 xl:hidden"
             >
-              {children}
+              <Button
+                variant={graphUI.mobilePanel === 'chat' ? 'primary' : 'quiet'}
+                aria-pressed={graphUI.mobilePanel === 'chat'}
+                onClick={() => graphUI.handlePanel('chat')}
+              >
+                대화
+              </Button>
+              <Button
+                variant={graphUI.mobilePanel === 'graph' ? 'primary' : 'quiet'}
+                aria-pressed={graphUI.mobilePanel === 'graph'}
+                onClick={() => graphUI.handlePanel('graph')}
+              >
+                그래프
+              </Button>
             </div>
-            <div
-              className={`${graphUI.mobilePanel === 'graph' ? 'flex' : 'hidden'} min-h-0 w-full flex-col border-l border-[var(--gg-border)] xl:flex xl:w-[44%] xl:min-w-80`}
-            >
-              {chat.sessionId ? (
-                <SessionGraph
-                  key={chat.sessionId}
-                  sessionId={chat.sessionId}
-                  enabled={graphUI.graphVisible}
-                  refreshKey={graphRefreshKey}
-                  initialView={graphUI.views.get(chat.sessionId)}
-                  onViewChange={(view) => {
-                    if (chat.sessionId) graphUI.views.set(chat.sessionId, view)
-                  }}
-                />
-              ) : (
-                <section
-                  aria-label="세션 그래프"
-                  className="flex h-full flex-col bg-[var(--gg-ground)] p-6"
-                >
-                  <h2 className="font-semibold">이 대화의 개념</h2>
-                  <div className="flex flex-1 flex-col items-center justify-center text-center">
-                    <h3 className="text-lg font-medium">질문에서 연결이 시작돼요</h3>
-                    <p className="mt-3 max-w-xs text-sm leading-7 text-[var(--gg-muted)]">
-                      답변이 완성되면 개념과 관계를 이곳에서 살펴볼 수 있어요.
-                    </p>
-                  </div>
-                </section>
-              )}
+          )}
+          {isGlobalGraph ? (
+            children
+          ) : (
+            <div className="flex min-h-0 flex-1">
+              <div
+                className={`${graphUI.mobilePanel === 'chat' ? 'flex' : 'hidden'} min-w-0 flex-1 flex-col xl:flex`}
+              >
+                {children}
+              </div>
+              <div
+                className={`${graphUI.mobilePanel === 'graph' ? 'flex' : 'hidden'} min-h-0 w-full flex-col border-l border-[var(--gg-border)] xl:flex xl:w-[44%] xl:min-w-80`}
+              >
+                {chat.sessionId ? (
+                  <SessionGraph
+                    key={chat.sessionId}
+                    sessionId={chat.sessionId}
+                    enabled={graphUI.graphVisible}
+                    refreshKey={graphRefreshKey}
+                    initialView={graphUI.views.get(chat.sessionId)}
+                    onViewChange={(view) => {
+                      if (chat.sessionId) graphUI.views.set(chat.sessionId, view)
+                    }}
+                  />
+                ) : (
+                  <section
+                    aria-label="세션 그래프"
+                    className="flex h-full flex-col bg-[var(--gg-ground)] p-6"
+                  >
+                    <h2 className="font-semibold">이 대화의 개념</h2>
+                    <div className="flex flex-1 flex-col items-center justify-center text-center">
+                      <h3 className="text-lg font-medium">질문에서 연결이 시작돼요</h3>
+                      <p className="mt-3 max-w-xs text-sm leading-7 text-[var(--gg-muted)]">
+                        답변이 완성되면 개념과 관계를 이곳에서 살펴볼 수 있어요.
+                      </p>
+                    </div>
+                  </section>
+                )}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </ChatContext.Provider>

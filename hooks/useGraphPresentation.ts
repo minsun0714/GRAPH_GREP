@@ -36,7 +36,7 @@ export function useGraphPresentation(source: Graph, initialView?: GraphView) {
   > | null>(null)
   let nodes = state.nodes
   if (state.source !== source) {
-    nodes = reconcile(source, state.nodes)
+    nodes = reconcile(source, state.nodes, initialView)
     setState({ source, nodes })
   }
   const handleChanges = (changes: NodeChangeset<ConceptFlowNode>) =>
