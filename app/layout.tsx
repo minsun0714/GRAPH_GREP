@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import './globals.css'
 import QueryProvider from '@/components/ui/QueryProvider'
+import { ToastProvider } from '@/components/ui/Toast'
 
 export const metadata: Metadata = {
   title: 'GraphGrep | 대화에서 지식으로',
@@ -17,7 +18,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
-        <QueryProvider>{children}</QueryProvider>
+        <QueryProvider>
+          <ToastProvider>{children}</ToastProvider>
+        </QueryProvider>
       </body>
     </html>
   )

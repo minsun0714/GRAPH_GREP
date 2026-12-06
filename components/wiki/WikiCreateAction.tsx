@@ -1,5 +1,6 @@
 'use client'
 import Button from '@/components/ui/Button'
+import { ErrorToast } from '@/components/ui/Toast'
 import { useWikiCreateAction } from '@/hooks/useWikiCreateAction'
 import type { WikiSelection } from '@/hooks/wiki/contracts'
 type WikiCreateActionProps = { selection: WikiSelection }
@@ -13,11 +14,7 @@ export default function WikiCreateAction({ selection }: WikiCreateActionProps) {
       <Button disabled={model.busy && !model.ongoing} onClick={() => void model.handleCreate()}>
         {label}
       </Button>
-      {model.error && (
-        <p role="alert" className="mt-2 text-sm text-[var(--gg-muted)]">
-          {model.error}
-        </p>
-      )}
+      <ErrorToast error={model.error} />
     </div>
   )
 }

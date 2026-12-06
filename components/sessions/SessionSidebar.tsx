@@ -3,6 +3,7 @@ import Link from 'next/link'
 import type { Session } from '@/types/api'
 import Button from '@/components/ui/Button'
 import ChatIcon from '@/components/chat/ChatIcon'
+import { ErrorToast } from '@/components/ui/Toast'
 import { useSessionActions } from '@/hooks/useSessionActions'
 
 type SessionSidebarProps = {
@@ -11,7 +12,6 @@ type SessionSidebarProps = {
   cursor: string | null
   loading: boolean
   error: string
-  onNew: () => void
   onSelect: () => void
   onDeleted: (id: string) => void
   refresh: () => Promise<void>
@@ -33,12 +33,7 @@ export default function SessionSidebar(props: SessionSidebarProps) {
   } = useSessionActions(props)
   return (
     <>
-      <div className="px-4">
-        <Button variant="secondary" className="w-full justify-start" onClick={props.onNew}>
-          <ChatIcon name="plus" />새 대화 시작
-        </Button>
-      </div>
-      <nav aria-label="최근 대화" className="mt-8 min-h-0 flex-1 overflow-y-auto px-3 pb-6">
+      <nav aria-label="최근 대화" className="mt-3 min-h-0 flex-1 overflow-y-auto px-3 pb-6">
         <h2 className="mb-3 px-2 text-xs font-semibold text-[var(--gg-muted)]">최근 대화</h2>
         {props.loading && !props.sessions.length && (
           <p role="status" className="px-2 text-sm text-[var(--gg-muted)]">
@@ -93,11 +88,9 @@ export default function SessionSidebar(props: SessionSidebarProps) {
             </li>
           ))}
         </ul>
+        <ErrorToast error={props.error} />
         {props.error && (
           <div className="mt-3 px-2">
-            <p role="alert" className="text-sm leading-6 text-[#a33c36]">
-              {props.error}
-            </p>
             <Button variant="quiet" onClick={() => void props.refresh()}>
               목록 다시 불러오기
             </Button>
@@ -153,11 +146,7 @@ export default function SessionSidebar(props: SessionSidebarProps) {
               />
             </label>
           )}
-          {error && (
-            <p role="alert" className="mt-3 text-sm text-[#a33c36]">
-              {error}
-            </p>
-          )}
+          <ErrorToast error={error} />
           <div className="mt-6 flex justify-end gap-2">
             <Button
               type="button"

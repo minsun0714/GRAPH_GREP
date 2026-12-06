@@ -4,6 +4,7 @@ import type { Source } from '@/types/api'
 import { useWikiSource } from '@/hooks/useWikiSource'
 import { useWikiAnchor } from '@/hooks/useWikiAnchor'
 import Button from '@/components/ui/Button'
+import { ErrorToast } from '@/components/ui/Toast'
 import MessageBubble from '@/components/chat/MessageBubble'
 import { ChatApiError } from '@/hooks/chat/apiAdapter'
 type WikiSourceProps = {
@@ -43,16 +44,20 @@ export default function WikiSource({
       >
         <h2 className="mb-6 text-xl font-semibold">{source.sessionTitle}</h2>
         {model.isFetching && <p role="status">원본 대화를 찾고 있어요…</p>}
-        {model.error && (
-          <div role="alert">
-            <p>
-              {deleted
+        <ErrorToast
+          error={
+            model.error
+              ? deleted
                 ? '출처 없음 · 원본 대화가 삭제되었어요. 위키 내용은 그대로 남아 있어요.'
-                : '원본 대화를 불러오지 못했어요.'}
-            </p>
+                : '원본 대화를 불러오지 못했어요.'
+              : null
+          }
+        />
+        {model.error && (
+          <div className="flex flex-wrap gap-2">
             {authExpired && (
               <Link
-                className="mt-3 block text-[var(--gg-accent)] underline"
+                className="text-sm text-[var(--gg-accent)] underline"
                 href={`/login?intent=restore&returnTo=${encodeURIComponent(`/chat/${source.sessionId}`)}`}
               >
                 다시 로그인

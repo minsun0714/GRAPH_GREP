@@ -1,6 +1,7 @@
 'use client'
 import Link from 'next/link'
 import Button from '@/components/ui/Button'
+import { ErrorToast } from '@/components/ui/Toast'
 import type { Concept, ConceptSelection, GraphNode } from '@/hooks/graph/contracts'
 
 type GlobalConceptPanelProps = {
@@ -44,9 +45,9 @@ export default function GlobalConceptPanel({
           출처를 불러오고 있어요…
         </p>
       )}
+      <ErrorToast error={error} />
       {error && (
-        <div role="alert" className="mt-3 text-sm">
-          <p>{error}</p>
+        <div className="mt-3">
           <Button variant="quiet" onClick={onRetry}>
             출처 다시 불러오기
           </Button>

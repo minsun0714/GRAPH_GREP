@@ -1,14 +1,16 @@
 'use client'
 import Link from 'next/link'
-import { useId } from 'react'
 import { useWikiContext } from '@/hooks/useWikiContext'
 import { useWikiReader } from '@/hooks/useWikiReader'
 import { useWikiAnchor } from '@/hooks/useWikiAnchor'
 import { useWikiSourceNavigation } from '@/hooks/useWikiSourceNavigation'
 import type { WikiAdapter, WikiSelection } from '@/hooks/wiki/contracts'
+import Select from '@/components/ui/Select'
 import Button from '@/components/ui/Button'
+import { ErrorToast } from '@/components/ui/Toast'
 import MarkdownMessage from '@/components/chat/MarkdownMessage'
 import WikiSources from './WikiSources'
+import WikiActions from './WikiActions'
 import WikiSource from './WikiSource'
 type WikiReaderProps = {
   selection: WikiSelection
@@ -18,7 +20,6 @@ type WikiReaderProps = {
   returnLabel?: string
   recoveryPath?: string
   onClose: () => void
-  onList: () => void
 }
 export default function WikiReader({
   selection,
@@ -28,10 +29,8 @@ export default function WikiReader({
   onClose,
   returnLabel = '대화로 돌아가기',
   recoveryPath = '/wiki',
-  onList,
 }: WikiReaderProps) {
   const model = useWikiReader(selection, adapter)
-  const sourceId = useId()
   const { handleChooseSource } = useWikiContext()
   const ref = useWikiAnchor(
     model.wiki?.target.sectionKey,
@@ -66,16 +65,26 @@ export default function WikiReader({
           className="shrink-0 border-b border-[var(--gg-border)] px-6 py-3 md:px-8"
         >
           <div className="mx-auto flex max-w-3xl flex-wrap gap-2">
-            <Button variant="quiet" onClick={onClose}>
-              {returnLabel}
-            </Button>
-            <Button variant="quiet" onClick={onList}>
-              내 위키
-            </Button>
+            {returnLabel !== '위키 목록으로 돌아가기' && (
+              <Button variant="quiet" onClick={onClose}>
+                {returnLabel}
+              </Button>
+            )}
           </div>
-          <h2 className="mx-auto mt-2 max-w-3xl text-2xl leading-9 font-semibold break-words">
-            {wiki?.title ?? model.concept?.name ?? '개념 위키'}
-          </h2>
+          <div className="mx-auto mt-2 flex max-w-3xl items-start justify-between gap-4">
+            <h2 className="min-w-0 text-2xl leading-9 font-semibold break-words">
+              {wiki?.title ?? model.concept?.name ?? '개념 위키'}
+            </h2>
+            {wiki && (
+              <WikiActions
+                adapter={adapter}
+                selection={selection}
+                sources={sources}
+                busy={model.busy || model.authExpired}
+                title={wiki.title}
+              />
+            )}
+          </div>
         </nav>
         <div
           ref={ref}
@@ -116,15 +125,24 @@ export default function WikiReader({
                   : '위키 정리를 마쳤어요.')}
               {failed && '위키를 완성하지 못했어요. 기존 내용은 그대로예요. 다시 시도할 수 있어요.'}
             </div>
+            {wiki && failed && (
+              <Button
+                variant="secondary"
+                disabled={model.busy || model.authExpired}
+                onClick={() => void model.handleGenerate()}
+              >
+                위키 다시 시도
+              </Button>
+            )}
+            <ErrorToast error={model.error} />
             {model.error && (
-              <div role="alert" className="mt-4 text-sm leading-7 text-[#a33c36]">
-                <p>{model.error}</p>
+              <div className="mt-4 flex flex-wrap gap-2">
                 <Button variant="quiet" onClick={model.handleReload}>
                   상태 다시 확인
                 </Button>
                 {model.authExpired && (
                   <Link
-                    className="underline"
+                    className="text-sm underline"
                     href={`/login?intent=restore&returnTo=${encodeURIComponent(recoveryPath)}`}
                   >
                     다시 로그인
@@ -132,7 +150,7 @@ export default function WikiReader({
                 )}
               </div>
             )}
-            {selection.sessionId && (wiki || model.missing) && (
+            {selection.sessionId && model.missing && (
               <div className="mt-4">
                 <p className="text-sm text-[var(--gg-muted)]">
                   선택한 출처: {selectedSource?.sessionTitle ?? '대화 확인 중…'}
@@ -147,33 +165,24 @@ export default function WikiReader({
                 </Button>
               </div>
             )}
-            {(wiki || model.missing) && (
-              <details
-                className="mt-6 rounded-xl border border-[var(--gg-border)] p-4"
-                open={model.missing || undefined}
-              >
-                <summary className="min-h-8 cursor-pointer font-medium">
-                  {wiki ? '다른 출처로 읽기 · 내용 보완' : '출처 대화 선택'}
-                </summary>
+            {model.missing && (
+              <section className="mt-6 rounded-xl border border-[var(--gg-border)] p-4">
+                <h3 className="font-medium">출처 대화 선택</h3>
                 {sources.length > 0 ? (
                   <div className="mt-3">
-                    <label htmlFor={sourceId} className="block text-sm text-[var(--gg-muted)]">
-                      문단을 찾거나 보완할 대화
-                    </label>
-                    <select
-                      id={sourceId}
+                    <Select
+                      label="문단을 찾거나 보완할 대화"
                       value={selection.sessionId ?? ''}
+                      options={sources.map((source) => ({
+                        value: source.sessionId,
+                        label: source.sessionTitle,
+                      }))}
                       disabled={model.busy}
-                      onChange={(event) => handleChooseSource(event.target.value)}
-                      className="mt-2 min-h-11 w-full rounded-lg border border-[var(--gg-border)] bg-white px-3 text-base"
-                    >
-                      <option value="">대화를 선택해 주세요</option>
-                      {sources.map((source) => (
-                        <option key={source.sessionId} value={source.sessionId}>
-                          {source.sessionTitle}
-                        </option>
-                      ))}
-                    </select>
+                      onValueChange={handleChooseSource}
+                      placeholder="대화를 선택해 주세요"
+                      allowClear
+                      clearLabel="기본 문단 보기"
+                    />
                     <p className="mt-3 text-sm leading-6 text-[var(--gg-muted)]">
                       대화를 선택하면 관련 문단으로 이동해요. 내용은 보완 버튼을 눌러야 바뀌어요.
                     </p>
@@ -183,11 +192,11 @@ export default function WikiReader({
                     남아 있는 출처 대화가 없어요. 개념과 작성된 내용은 그대로 보관돼요.
                   </p>
                 )}
-              </details>
+              </section>
             )}
             {wiki?.sections.length === 0 && (
               <p className="mt-8 text-[var(--gg-muted)]">
-                아직 정리된 문단이 없어요. 위에서 출처 대화를 선택하고 내용을 보완해 주세요.
+                아직 정리된 문단이 없어요. 제목 옆 위키 메뉴에서 내용을 보완할 수 있어요.
               </p>
             )}
             {wiki?.sections.map((section) => (

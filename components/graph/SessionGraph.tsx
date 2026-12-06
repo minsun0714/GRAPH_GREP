@@ -7,6 +7,7 @@ import type { ConceptSelection, GraphAdapter } from '@/hooks/graph/contracts'
 import type { GraphView } from '@/hooks/graph/layout'
 import WikiCreateAction from '@/components/wiki/WikiCreateAction'
 import Button from '@/components/ui/Button'
+import { ErrorToast } from '@/components/ui/Toast'
 import KnowledgeGraph from './KnowledgeGraph'
 import NodeDetailPanel from './NodeDetailPanel'
 
@@ -51,6 +52,10 @@ export default function SessionGraph({
           연결을 따라 살펴보고, 개념을 눌러 자세히 읽어보세요.
         </p>
       </div>
+      <ErrorToast error={model.error} />
+      {failed.map((extraction) => (
+        <ErrorToast key={extraction.id} error="개념 추출에 실패했어요. 기존 그래프는 그대로예요." />
+      ))}
       <div aria-live="polite" className="max-h-44 shrink-0 overflow-y-auto px-5 text-sm leading-6">
         {pending.length > 0 && (
           <p className="mb-3 rounded-lg bg-[#fbf0db] px-3 py-2 text-[#805b19]">
@@ -58,33 +63,27 @@ export default function SessionGraph({
           </p>
         )}
         {failed.map((extraction, index) => (
-          <div
-            key={extraction.id}
-            className="mb-3 rounded-lg bg-[#faedec] px-3 py-2 text-[#a33c36]"
-          >
-            <p>
-              개념 추출에 실패했어요. 기존 그래프는 그대로예요.
-              {failed.length > 1 && ` (${index + 1}/${failed.length})`}
-            </p>
+          <div key={extraction.id} className="mb-3">
             <Button
               variant="quiet"
               disabled={model.retrying.includes(extraction.id)}
               onClick={() => void model.handleRetry(extraction.id)}
             >
-              {model.retrying.includes(extraction.id) ? '재시도 요청 중…' : '추출 다시 시도'}
+              {model.retrying.includes(extraction.id)
+                ? '재시도 요청 중…'
+                : `추출 다시 시도${failed.length > 1 ? ` (${index + 1}/${failed.length})` : ''}`}
             </Button>
           </div>
         ))}
         {model.error && (
-          <div role="alert" className="mb-3 text-[#a33c36]">
-            <p>{model.error}</p>
+          <div className="mb-3 flex flex-wrap gap-2">
             <Button variant="quiet" onClick={() => void model.handleRefresh()}>
               그래프 다시 불러오기
             </Button>
             {model.error.includes('로그인') && (
               <Link
                 href={`/login?intent=restore&returnTo=${encodeURIComponent(`/chat/${sessionId}`)}`}
-                className="underline"
+                className="text-sm underline"
               >
                 다시 로그인
               </Link>

@@ -2,6 +2,7 @@
 import type { GraphAdapter, GraphNode } from '@/hooks/graph/contracts'
 import { useConceptEditor } from '@/hooks/useConceptEditor'
 import Button from '@/components/ui/Button'
+import { ErrorToast } from '@/components/ui/Toast'
 type NodeDetailPanelProps = {
   node: GraphNode
   sessionId: string
@@ -42,9 +43,9 @@ export default function NodeDetailPanel({
           연결된 출처 {editor.detail.sources.length}개
         </p>
       )}
+      <ErrorToast error={!editor.mode ? editor.error : null} />
       {!editor.mode && editor.error && (
-        <div role="alert" className="mt-3 text-sm text-[#a33c36]">
-          {editor.error}
+        <div className="mt-3">
           <Button variant="quiet" onClick={editor.handleReload}>
             개념 다시 불러오기
           </Button>
@@ -117,11 +118,7 @@ export default function NodeDetailPanel({
             />
             모든 세션에 적용되는 것을 확인했어요.
           </label>
-          {editor.error && (
-            <p role="alert" className="mt-3 text-sm leading-6 text-[#a33c36]">
-              {editor.error}
-            </p>
-          )}
+          <ErrorToast error={editor.error} />
           <div className="mt-6 flex justify-end gap-2">
             <Button variant="secondary" disabled={editor.busy} onClick={editor.handleClose}>
               취소

@@ -4,6 +4,7 @@ import { useId } from 'react'
 import { useChatWorkspace } from './ChatWorkspace'
 import { chatBusy } from '@/hooks/chat/controller'
 import Button from '@/components/ui/Button'
+import { ErrorToast } from '@/components/ui/Toast'
 import MessageList from './MessageList'
 import ChatIcon from './ChatIcon'
 
@@ -118,15 +119,23 @@ export default function ChatInterface() {
             </Button>
           </div>
         )}
-        {state.error && (
-          <p role="alert" className="mb-3 text-sm leading-6 text-[#a33c36]">
-            {state.error}{' '}
-            {state.phase === 'error' && !state.authExpired && (
-              <Button variant="quiet" onClick={() => void chat.handleReload()}>
-                대화 다시 불러오기
-              </Button>
-            )}
-          </p>
+        <ErrorToast error={state.error} />
+        <ErrorToast
+          error={chat.handoffError ? `초안을 가져오지 못했어요. ${chat.handoffError}` : null}
+        />
+        <ErrorToast
+          error={
+            state.storageWarning
+              ? '브라우저에 복구 정보를 보관할 수 없어요. 새로고침 전에 질문을 복사해 주세요.'
+              : null
+          }
+        />
+        {state.phase === 'error' && !state.authExpired && (
+          <div className="mb-3 flex gap-2">
+            <Button variant="quiet" onClick={() => void chat.handleReload()}>
+              대화 다시 불러오기
+            </Button>
+          </div>
         )}
         {state.authExpired && (
           <Link
@@ -137,17 +146,11 @@ export default function ChatInterface() {
           </Link>
         )}
         {chat.handoffError && (
-          <p role="alert" className="mb-3 text-sm text-[#a33c36]">
-            초안을 가져오지 못했어요. {chat.handoffError}
+          <div className="mb-3">
             <Button variant="quiet" onClick={chat.handleHandoffRetry}>
               초안 다시 불러오기
             </Button>
-          </p>
-        )}
-        {state.storageWarning && (
-          <p role="alert" className="mb-3 text-sm text-[#805b19]">
-            브라우저에 복구 정보를 보관할 수 없어요. 새로고침 전에 질문을 복사해 주세요.
-          </p>
+          </div>
         )}
         <form
           onSubmit={(event) => {
@@ -165,7 +168,7 @@ export default function ChatInterface() {
             onChange={(event) => chat.handleQuestion(event.target.value)}
             disabled={busy || unavailable}
             rows={2}
-            aria-describedby={helpId}
+            aria-describedby={overLimit ? helpId : undefined}
             aria-invalid={overLimit || undefined}
             placeholder="궁금한 개념을 질문해 보세요"
             className="max-h-40 min-h-16 w-full resize-y bg-transparent px-2 py-2 text-base leading-7 outline-none disabled:opacity-55"
@@ -181,15 +184,12 @@ export default function ChatInterface() {
               }
             }}
           />
-          <div className="flex items-center justify-between gap-3 px-1">
-            <p
-              id={helpId}
-              className={`text-xs leading-5 ${overLimit ? 'text-[#a33c36]' : 'text-[var(--gg-muted)]'}`}
-            >
-              {overLimit
-                ? '질문은 10,000자까지 입력할 수 있어요.'
-                : 'Enter 전송 · Shift + Enter 줄바꿈'}
-            </p>
+          <div className="flex items-center justify-end gap-3 px-1">
+            {overLimit && (
+              <p id={helpId} className="mr-auto text-xs leading-5 text-[#a33c36]">
+                질문은 10,000자까지 입력할 수 있어요.
+              </p>
+            )}
             {busy ? (
               <Button
                 type="button"
