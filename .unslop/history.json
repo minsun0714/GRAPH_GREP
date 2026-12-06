@@ -298,5 +298,40 @@
         "points": 1
       }
     ]
+  },
+  {
+    "date": "2026-12-06T16:53:22",
+    "commit": "e65766f",
+    "score": 83,
+    "files": 50,
+    "audit": false,
+    "allowed": [],
+    "penalties": [
+      {
+        "rule": "[#53] Focus outline removed",
+        "count": 1,
+        "points": 8
+      },
+      {
+        "rule": "[#1] Tailwind arbitrary values",
+        "count": 10,
+        "points": 5.0
+      },
+      {
+        "rule": "[#30] Gradient fills",
+        "count": 1,
+        "points": 2
+      },
+      {
+        "rule": "[#22] Semi-transparent white text",
+        "count": 1,
+        "points": 1
+      },
+      {
+        "rule": "[#68] Border and shadow on one card",
+        "count": 1,
+        "points": 1
+      }
+    ]
   }
 ]

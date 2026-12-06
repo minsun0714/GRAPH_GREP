@@ -59,67 +59,69 @@ export default function KnowledgeGraph({
   const nodes = layoutNodes.map((node) => ({ ...node, selected: node.id === selectedId }))
   const edges = createFlowEdges(graph, positions)
   return (
-    <div className="flex min-h-36 flex-1 flex-col">
-      <div className="border-gg-border order-last flex flex-wrap items-center justify-between gap-2 border-t px-5 py-2">
-        <span className="text-gg-muted text-xs">점선은 추론한 관계</span>
-        <GraphNavigation
-          disabled={!instance}
-          onZoomIn={() => {
-            void instance?.zoomIn()
-          }}
-          onZoomOut={() => {
-            void instance?.zoomOut()
-          }}
-          onFit={() => {
-            void instance?.fitView({ padding: 32, maxZoom: 1 })
-          }}
-        />
-      </div>
-      <div
-        className="gg-graph gg-session-canvas relative min-h-28 flex-1"
-        data-testid="knowledge-graph"
-      >
-        <ReactFlow<ConceptFlowNode, RelationFlowEdge>
-          nodes={nodes}
-          edges={edges}
-          nodeTypes={NODE_TYPES}
-          onInit={handleInit}
-          fitView={!initialView?.viewport}
-          fitViewOptions={{ padding: 32, maxZoom: 1 }}
-          defaultViewport={initialView?.viewport}
-          minZoom={0.2}
-          maxZoom={2}
-          nodesConnectable={false}
-          edgesReconnectable={false}
-          deleteKeyCode={null}
-          onNodesChange={(changes) => {
-            handleChanges(changes)
-            const nextPositions = { ...positions }
-            let moved = false
-            for (const change of changes) {
-              if (change.type === 'select' && change.selected && change.id !== selectedId)
-                onSelect(change.id)
-              if (change.type === 'position' && change.position) {
-                nextPositions[change.id] = change.position
-                moved = true
-              }
+    <div
+      className="gg-graph gg-session-canvas relative flex min-h-36 flex-1 flex-col"
+      data-testid="knowledge-graph"
+    >
+      <ReactFlow<ConceptFlowNode, RelationFlowEdge>
+        nodes={nodes}
+        edges={edges}
+        nodeTypes={NODE_TYPES}
+        onInit={handleInit}
+        fitView={!initialView?.viewport}
+        fitViewOptions={{ padding: 40, maxZoom: 1 }}
+        defaultViewport={initialView?.viewport}
+        minZoom={0.2}
+        maxZoom={2}
+        nodesConnectable={false}
+        edgesReconnectable={false}
+        deleteKeyCode={null}
+        onNodesChange={(changes) => {
+          handleChanges(changes)
+          const nextPositions = { ...positions }
+          let moved = false
+          for (const change of changes) {
+            if (change.type === 'select' && change.selected && change.id !== selectedId)
+              onSelect(change.id)
+            if (change.type === 'position' && change.position) {
+              nextPositions[change.id] = change.position
+              moved = true
             }
-            if (moved) onViewChange({ positions: nextPositions, viewport: instance?.getViewport() })
-          }}
-          onNodeClick={(_event, node) => onSelect(node.id)}
-          onNodeDragStop={(_event, node) =>
-            onViewChange({
-              positions: { ...positions, [node.id]: node.position },
-              viewport: instance?.getViewport(),
-            })
           }
-          onMoveEnd={(_event, viewport) => onViewChange({ positions, viewport })}
-          ariaLabelConfig={{
-            'node.a11yDescription.default':
-              'Enter 또는 Space로 개념을 선택하세요. 방향키로 노드를 이동할 수 있어요.',
-            'edge.a11yDescription.default': '개념 사이의 관계예요.',
-          }}
-        />
+          if (moved) onViewChange({ positions: nextPositions, viewport: instance?.getViewport() })
+        }}
+        onNodeClick={(_event, node) => onSelect(node.id)}
+        onNodeDragStop={(_event, node) =>
+          onViewChange({
+            positions: { ...positions, [node.id]: node.position },
+            viewport: instance?.getViewport(),
+          })
+        }
+        onMoveEnd={(_event, viewport) => onViewChange({ positions, viewport })}
+        ariaLabelConfig={{
+          'node.a11yDescription.default':
+            'Enter 또는 Space로 개념을 선택하세요. 방향키로 노드를 이동할 수 있어요.',
+          'edge.a11yDescription.default': '개념 사이의 관계예요.',
+        }}
+      />
+      <div className="pointer-events-none absolute right-3 bottom-3 left-3 flex items-end justify-between gap-2">
+        <span className="text-gg-muted pointer-events-none text-xs select-none">
+          점선은 추론한 관계
+        </span>
+        <div className="pointer-events-auto">
+          <GraphNavigation
+            disabled={!instance}
+            onZoomIn={() => {
+              void instance?.zoomIn()
+            }}
+            onZoomOut={() => {
+              void instance?.zoomOut()
+            }}
+            onFit={() => {
+              void instance?.fitView({ padding: 40, maxZoom: 1 })
+            }}
+          />
+        </div>
       </div>
     </div>
   )
