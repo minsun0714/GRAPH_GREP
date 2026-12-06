@@ -178,5 +178,95 @@
         "points": 1
       }
     ]
+  },
+  {
+    "date": "2026-12-06T16:43:05",
+    "commit": "e807a02",
+    "score": 80,
+    "files": 49,
+    "audit": false,
+    "allowed": [],
+    "penalties": [
+      {
+        "rule": "[#53] Focus outline removed",
+        "count": 1,
+        "points": 8
+      },
+      {
+        "rule": "[#1] Tokens used but never defined",
+        "count": 63,
+        "points": 6
+      },
+      {
+        "rule": "[#1] Tailwind arbitrary values",
+        "count": 10,
+        "points": 5.0
+      },
+      {
+        "rule": "[#22] Semi-transparent white text",
+        "count": 1,
+        "points": 1
+      }
+    ]
+  },
+  {
+    "date": "2026-12-06T16:48:34",
+    "commit": "e807a02",
+    "score": 80,
+    "files": 49,
+    "audit": false,
+    "allowed": [],
+    "penalties": [
+      {
+        "rule": "[#53] Focus outline removed",
+        "count": 1,
+        "points": 8
+      },
+      {
+        "rule": "[#1] Tokens used but never defined",
+        "count": 9,
+        "points": 6
+      },
+      {
+        "rule": "[#1] Tailwind arbitrary values",
+        "count": 10,
+        "points": 5.0
+      },
+      {
+        "rule": "[#22] Semi-transparent white text",
+        "count": 1,
+        "points": 1
+      }
+    ]
+  },
+  {
+    "date": "2026-12-06T16:49:04",
+    "commit": "e807a02",
+    "score": 84,
+    "files": 50,
+    "audit": false,
+    "allowed": [],
+    "penalties": [
+      {
+        "rule": "[#53] Focus outline removed",
+        "count": 1,
+        "points": 8
+      },
+      {
+        "rule": "[#1] Tailwind arbitrary values",
+        "count": 10,
+        "points": 5.0
+      },
+      {
+        "rule": "[#30] Gradient fills",
+        "count": 1,
+        "points": 2
+      },
+      {
+        "rule": "[#22] Semi-transparent white text",
+        "count": 1,
+        "points": 1
+      }
+    ]
   }
 ]

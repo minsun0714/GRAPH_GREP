@@ -23,7 +23,7 @@
   font-size: 12px;
 }
 .gg-graph .react-flow__attribution {
-  font-size: 12px;
+  display: none;
 }
 
 .gg-session-canvas {

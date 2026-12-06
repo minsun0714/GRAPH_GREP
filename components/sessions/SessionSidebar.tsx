@@ -39,7 +39,7 @@ export default function SessionSidebar(props: SessionSidebarProps) {
             {Array.from({ length: 6 }).map((_, i) => (
               <li key={i} className="rounded-lg px-2 py-3">
                 <div
-                  className="h-3.5 rounded-full bg-[var(--gg-border)] motion-safe:animate-pulse"
+                  className="h-3.5 rounded-full bg-gg-border motion-safe:animate-pulse"
                   style={{ width: `${[72, 55, 85, 60, 78, 50][i]}%` }}
                 />
               </li>
@@ -47,7 +47,7 @@ export default function SessionSidebar(props: SessionSidebarProps) {
           </ul>
         )}
         {!props.loading && !props.error && !props.sessions.length && (
-          <p className="px-2 text-sm leading-6 text-[var(--gg-muted)]">
+          <p className="px-2 text-sm leading-6 text-gg-muted">
             첫 질문을 보내면
             <br />
             이곳에 대화가 쌓여요.
@@ -57,7 +57,7 @@ export default function SessionSidebar(props: SessionSidebarProps) {
           {props.sessions.map((session) => (
             <li
               key={session.id}
-              className={`group rounded-lg ${props.currentId === session.id ? 'bg-[var(--gg-selection)]' : 'hover:bg-white'}`}
+              className={`group rounded-lg ${props.currentId === session.id ? 'bg-gg-selection' : 'hover:bg-white'}`}
             >
               <div className="flex items-center gap-1 pl-2">
                 <Link
@@ -69,7 +69,7 @@ export default function SessionSidebar(props: SessionSidebarProps) {
                 >
                   <span className="block truncate">{session.title}</span>
                   {session.activeGenerationId && (
-                    <span className="mt-1 block text-xs font-normal text-[var(--gg-muted)]">
+                    <span className="mt-1 block text-xs font-normal text-gg-muted">
                       답변 생성 중
                     </span>
                   )}
@@ -112,7 +112,7 @@ export default function SessionSidebar(props: SessionSidebarProps) {
         onClick={(e) => {
           if (e.target === e.currentTarget) handleClose()
         }}
-        className="gg-system gg-dialog m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-white p-6 text-[var(--gg-text)] backdrop:bg-black/30"
+        className="gg-system gg-dialog m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-white p-6 text-gg-text backdrop:bg-black/30"
       >
         <form
           onSubmit={(event) => {
@@ -125,7 +125,7 @@ export default function SessionSidebar(props: SessionSidebarProps) {
           </h2>
           <p
             id="session-action-description"
-            className="mt-3 text-sm leading-6 text-[var(--gg-muted)]"
+            className="mt-3 text-sm leading-6 text-gg-muted"
           >
             {target?.action === 'delete'
               ? '대화의 질문과 답변이 삭제되고, 생성 중인 답변도 중단돼요. 삭제한 대화는 되돌릴 수 없어요.'
@@ -139,7 +139,7 @@ export default function SessionSidebar(props: SessionSidebarProps) {
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
                 disabled={saving}
-                className="mt-2 w-full rounded-lg border border-[var(--gg-border)] px-3 py-3"
+                className="mt-2 w-full rounded-lg border border-gg-border px-3 py-3"
               />
             </label>
           )}

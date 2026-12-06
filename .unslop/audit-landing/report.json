@@ -1,0 +1,242 @@
+{
+  "url": "http://localhost:3000",
+  "widths": {
+    "390": {
+      "screenshot": "/Users/minsun/orca/workspaces/GRAPH_GREP/ui-unslop/.unslop/audit-landing/w390.png",
+      "overflow": {
+        "viewport": 390,
+        "scrollWidth": 390,
+        "culprits": []
+      },
+      "tinyText": []
+    },
+    "1280": {
+      "screenshot": "/Users/minsun/orca/workspaces/GRAPH_GREP/ui-unslop/.unslop/audit-landing/w1280.png",
+      "overflow": {
+        "viewport": 1280,
+        "scrollWidth": 1280,
+        "culprits": []
+      },
+      "tinyText": []
+    }
+  },
+  "generated": "2026-12-06T07:27:40.547Z",
+  "devices": {},
+  "measure": {
+    "title": "GraphGrep | 대화에서 지식으로",
+    "census": {
+      "fontSizes": [
+        {
+          "value": "14px",
+          "n": 5,
+          "sample": "button.inline-flex.min-h-10.items-center \"예시 대화 둘러보기\""
+        },
+        {
+          "value": "16px",
+          "n": 3,
+          "sample": "a.sr-only.focus:not-sr-only.focus:absolute \"질문 입력으로 건너뛰기\""
+        },
+        {
+          "value": "20px",
+          "n": 2,
+          "sample": "a.text-xl.font-bold.tracking-tight \"GraphGrep.\""
+        },
+        {
+          "value": "12px",
+          "n": 2,
+          "sample": "p.text-gg-muted.pl-2.text-xs \"로그인 후 질문을 보낼 수 있어요\""
+        },
+        {
+          "value": "36px",
+          "n": 1,
+          "sample": "h1.text-3xl.leading-snug.font-semibold \"어떤 개념이 궁금한가요?\""
+        }
+      ],
+      "fontWeights": [
+        {
+          "value": "400",
+          "n": 8,
+          "sample": "a.sr-only.focus:not-sr-only.focus:absolute \"질문 입력으로 건너뛰기\""
+        },
+        {
+          "value": "600",
+          "n": 3,
+          "sample": "button.inline-flex.min-h-10.items-center \"예시 대화 둘러보기\""
+        },
+        {
+          "value": "700",
+          "n": 2,
+          "sample": "a.text-xl.font-bold.tracking-tight \"GraphGrep.\""
+        }
+      ],
+      "fontFamilies": [
+        {
+          "value": "Pretendard",
+          "n": 13,
+          "sample": "a.sr-only.focus:not-sr-only.focus:absolute \"질문 입력으로 건너뛰기\""
+        }
+      ],
+      "textColors": [
+        {
+          "value": "rgb(98, 110, 104)",
+          "n": 7,
+          "sample": "button.inline-flex.min-h-10.items-center \"예시 대화 둘러보기\""
+        },
+        {
+          "value": "rgb(32, 39, 36)",
+          "n": 5,
+          "sample": "a.sr-only.focus:not-sr-only.focus:absolute \"질문 입력으로 건너뛰기\""
+        },
+        {
+          "value": "rgb(20, 125, 112)",
+          "n": 1,
+          "sample": "span.text-gg-accent \".\""
+        }
+      ],
+      "backgrounds": [
+        {
+          "value": "rgb(247, 248, 246)",
+          "n": 2,
+          "sample": "div.gg-system.bg-gg-ground.text-gg-text \"질문 입력으로 건너뛰기 GraphGrep. 예시 대화 둘러보기 로그인 어\""
+        },
+        {
+          "value": "rgb(255, 255, 255)",
+          "n": 2,
+          "sample": "button.inline-flex.min-h-10.items-center \"로그인\""
+        }
+      ],
+      "radii": [
+        {
+          "value": "3.35544e+07px",
+          "n": 4,
+          "sample": "button.bg-gg-accent.hover:bg-gg-accent-hover.disabled:bg-gg-ground \"로그인하고 질문하기\""
+        },
+        {
+          "value": "8px",
+          "n": 2,
+          "sample": "button.inline-flex.min-h-10.items-center \"예시 대화 둘러보기\""
+        },
+        {
+          "value": "16px",
+          "n": 1,
+          "sample": "form.border-gg-border.focus-within:border-gg-accent.rounded-2xl \"질문 입력 로그인 후 질문을 보낼 수 있어요\""
+        }
+      ],
+      "shadows": [],
+      "letterSpacing": [
+        {
+          "value": "-0.5px",
+          "n": 2,
+          "sample": "a.text-xl.font-bold.tracking-tight \"GraphGrep.\""
+        },
+        {
+          "value": "-0.9px",
+          "n": 1,
+          "sample": "h1.text-3xl.leading-snug.font-semibold \"어떤 개념이 궁금한가요?\""
+        }
+      ],
+      "spacing": [
+        {
+          "value": 16,
+          "n": 19,
+          "sample": "div.mx-auto.flex.max-w-[1440px] \"GraphGrep. 예시 대화 둘러보기 로그인\""
+        },
+        {
+          "value": 8,
+          "n": 18,
+          "sample": "button.inline-flex.min-h-10.items-center \"예시 대화 둘러보기\""
+        },
+        {
+          "value": 12,
+          "n": 11,
+          "sample": "div.mx-auto.flex.max-w-[1440px] \"GraphGrep. 예시 대화 둘러보기 로그인\""
+        },
+        {
+          "value": 32,
+          "n": 5,
+          "sample": "div.mx-auto.flex.max-w-[1440px] \"GraphGrep. 예시 대화 둘러보기 로그인\""
+        },
+        {
+          "value": 144,
+          "n": 1,
+          "sample": "div.mx-auto.w-full.max-w-3xl \"어떤 개념이 궁금한가요? 질문 하나에서 시작하는, 연결되는 지식. 질문 \""
+        },
+        {
+          "value": 40,
+          "n": 1,
+          "sample": "section.mb-8.text-center.sm:mb-10 \"어떤 개념이 궁금한가요? 질문 하나에서 시작하는, 연결되는 지식.\""
+        },
+        {
+          "value": 24,
+          "n": 1,
+          "sample": "div.mt-6.flex.flex-col \"HTTP와 HTTPS React 상태 관리 데이터베이스 인덱스\""
+        }
+      ],
+      "offScaleSpacing": [
+        {
+          "value": 144,
+          "n": 1,
+          "sample": "div.mx-auto.w-full.max-w-3xl \"어떤 개념이 궁금한가요? 질문 하나에서 시작하는, 연결되는 지식. 질문 \""
+        }
+      ]
+    },
+    "contrastFails": [],
+    "contrastUnknown": 0,
+    "graphicsFails": [],
+    "emoji": [],
+    "smallTargets": [
+      {
+        "el": "a.sr-only.focus:not-sr-only.focus:absolute \"질문 입력으로 건너뛰기\"",
+        "w": 1,
+        "h": 1
+      }
+    ],
+    "gradientText": [],
+    "glow": [],
+    "longLines": [],
+    "alignedText": [],
+    "emptyBlocks": [],
+    "defaultMargins": [],
+    "focusableCount": 9,
+    "leftEdges": [
+      {
+        "value": 0,
+        "n": 1,
+        "sample": "a.sr-only.focus:not-sr-only.focus:absolute \"질문 입력으로 건너뛰기\""
+      },
+      {
+        "value": 32,
+        "n": 1,
+        "sample": "a.text-xl.font-bold.tracking-tight \"GraphGrep.\""
+      },
+      {
+        "value": 272,
+        "n": 1,
+        "sample": "label.sr-only \"질문 입력\""
+      },
+      {
+        "value": 280,
+        "n": 1,
+        "sample": "p.text-gg-muted.pl-2.text-xs \"로그인 후 질문을 보낼 수 있어요\""
+      }
+    ],
+    "craft": {
+      "colorScheme": "normal",
+      "selectionThemed": false,
+      "transitionAll": [],
+      "dots": []
+    }
+  },
+  "focus": {
+    "checked": 9,
+    "missing": [
+      "textarea \"궁금한 내용을 입력하세요\""
+    ]
+  },
+  "textScale": {
+    "checked": 12,
+    "grew": 12,
+    "fixed": []
+  },
+  "grayscale": "/Users/minsun/orca/workspaces/GRAPH_GREP/ui-unslop/.unslop/audit-landing/w1280-grayscale.png"
+}
