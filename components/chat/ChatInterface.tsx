@@ -87,7 +87,7 @@ export default function ChatInterface() {
           onOlder={chat.handleOlder}
         />
       )}
-      <div className="mx-auto w-full max-w-3xl shrink-0 px-5 pb-5 md:pb-7">
+      <div className="mx-auto w-full max-w-3xl shrink-0 px-5 pb-5 md:px-10 md:pb-7">
         <div
           role="status"
           aria-live="polite"
