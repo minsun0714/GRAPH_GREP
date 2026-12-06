@@ -3,6 +3,7 @@ import { createHash } from 'crypto'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/db'
 import { recoverStaleExtractions } from '@/lib/graph/extract'
+import { computeWikiTargetForNodes } from '@/lib/wiki/target'
 import type { Graph, GraphNode, GraphEdge, Extraction } from '@/types/api'
 
 function computeRevision(
@@ -64,13 +65,16 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       orderBy: { createdAt: 'asc' },
     })
 
+    // wikiTarget 배치 조회 (한 번의 쿼리로 모든 노드)
+    const wikiTargetMap = await computeWikiTargetForNodes(userId, conceptIds, sessionId)
+
     // 노드 구성
     const nodes: GraphNode[] = sessionConcepts.map((sc) => ({
       id: sc.conceptId,
       name: sc.concept.canonicalName,
       description: sc.concept.description,
       position: sc.x != null && sc.y != null ? { x: sc.x, y: sc.y } : null,
-      wikiTarget: null, // 05단계
+      wikiTarget: wikiTargetMap.get(sc.conceptId) ?? null,
     }))
 
     // 엣지 구성: (source, target, label, direction, sourceType) 기준 중복 제거
@@ -97,11 +101,11 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       errorCode: e.errorCode,
     }))
 
-    // revision: content hash — 노드 필드·엣지·추출 삭제/수정 모두 감지
+    // revision: content hash — 노드 필드·엣지·추출·위키 연결 모두 감지
     const revision = computeRevision(
       nodes.map(
         (n) =>
-          `${n.id}:${n.name}:${n.description}:${n.position?.x ?? ''}:${n.position?.y ?? ''}:${n.wikiTarget?.conceptId ?? ''}`
+          `${n.id}:${n.name}:${n.description}:${n.position?.x ?? ''}:${n.position?.y ?? ''}:${n.wikiTarget?.wikiId ?? ''}:${n.wikiTarget?.sectionKey ?? ''}`
       ),
       Array.from(edgeMap.keys()),
       extractionDtos.map((e) => `${e.id}:${e.status}:${e.errorCode ?? ''}`)

@@ -24,6 +24,8 @@ model User {
   concepts         Concept[]
   conceptRelations ConceptRelation[]
   extractions      Extraction[]
+  wikis            Wiki[]
+  wikiJobs         WikiJob[]
 }
 
 model Account {
@@ -93,12 +95,15 @@ model LearningSession {
   activeGenerationId String?  @unique
 
   user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  messages         Message[]
-  generations      Generation[]
-  sessionConcepts  SessionConcept[]
-  conceptAliases   ConceptAlias[]
-  conceptRelations ConceptRelation[]
-  extractions      Extraction[]
+  messages           Message[]
+  generations        Generation[]
+  sessionConcepts    SessionConcept[]
+  conceptAliases     ConceptAlias[]
+  conceptRelations   ConceptRelation[]
+  extractions        Extraction[]
+  wikiSources        WikiSource[]
+  wikiSectionSources WikiSectionSource[]
+  wikiJobs           WikiJob[]
 
   @@index([userId, updatedAt(sort: Desc), id(sort: Desc)])
 }
@@ -112,8 +117,10 @@ model Message {
   extractionModelVersion String?
   createdAt              DateTime @default(now())
 
-  session          LearningSession   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
-  conceptRelations ConceptRelation[]
+  session            LearningSession     @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  conceptRelations   ConceptRelation[]
+  wikiSectionSources WikiSectionSource[]
+  wikiSources        WikiSource[]
 
   @@index([sessionId, createdAt(sort: Asc), id(sort: Asc)])
 }
@@ -150,6 +157,8 @@ model Concept {
   sessionConcepts  SessionConcept[]
   sourceRelations  ConceptRelation[] @relation("SourceConcept")
   targetRelations  ConceptRelation[] @relation("TargetConcept")
+  wiki             Wiki?
+  wikiJobs         WikiJob[]
 
   @@unique([userId, canonicalName])
   @@index([userId])
@@ -229,6 +238,101 @@ model Extraction {
 
   @@index([sessionId])
   @@index([userId, status])
+}
+
+// 개념별 위키 문서. 개념당 최대 1개.
+model Wiki {
+  id              String   @id @default(cuid())
+  userId          String
+  conceptId       String   @unique
+  aiModelVersion  String   @default("")
+  promptVersion   String   @default("")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user     User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  concept  Concept      @relation(fields: [conceptId], references: [id], onDelete: Cascade)
+  sections WikiSection[]
+  sources  WikiSource[]
+  jobs     WikiJob[]
+
+  @@index([userId, updatedAt(sort: Desc), id(sort: Desc)])
+}
+
+// 위키 설명 섹션. stableKey는 재정렬·보완 후에도 유지.
+model WikiSection {
+  id        String   @id @default(cuid())
+  wikiId    String
+  stableKey String   @default(cuid())
+  heading   String   @db.VarChar(200)
+  content   String   @db.Text
+  order     Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  wiki    Wiki                @relation(fields: [wikiId], references: [id], onDelete: Cascade)
+  sources WikiSectionSource[]
+
+  @@unique([wikiId, stableKey])
+  @@index([wikiId, order(sort: Asc)])
+}
+
+// 섹션 ↔ 메시지 출처 연결. 세션/메시지 삭제 시 Cascade (섹션 자체는 보존).
+model WikiSectionSource {
+  id            String   @id @default(cuid())
+  wikiSectionId String
+  sessionId     String?
+  messageId     String?
+  createdAt     DateTime @default(now())
+
+  wikiSection WikiSection      @relation(fields: [wikiSectionId], references: [id], onDelete: Cascade)
+  session     LearningSession? @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  message     Message?         @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@unique([wikiSectionId, sessionId, messageId])
+  @@index([wikiSectionId])
+  @@index([sessionId])
+}
+
+// 위키 수준 기여 세션 추적. 세션 삭제 시 이 행이 삭제되지만 Wiki는 보존.
+model WikiSource {
+  id        String   @id @default(cuid())
+  wikiId    String
+  sessionId String?
+  messageId String?
+  createdAt DateTime @default(now())
+
+  wiki    Wiki             @relation(fields: [wikiId], references: [id], onDelete: Cascade)
+  session LearningSession? @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  message Message?         @relation(fields: [messageId], references: [id], onDelete: SetNull)
+
+  @@unique([wikiId, sessionId])
+  @@index([wikiId])
+}
+
+// 비동기 위키 생성·보완 작업. 개념당 활성 작업 1개 제한(앱 레벨 트랜잭션).
+// 세션 삭제 시 sessionId → SetNull(작업 무효화). 개념 삭제 시 Cascade.
+model WikiJob {
+  id             String   @id @default(cuid())
+  userId         String
+  conceptId      String
+  sessionId      String?
+  wikiId         String?
+  status         String   @default("pending") // pending|running|completed|failed
+  result         String?  // created|updated|unchanged (completed 시), null 외
+  errorCode      String?
+  idempotencyKey String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user    User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  concept Concept          @relation(fields: [conceptId], references: [id], onDelete: Cascade)
+  session LearningSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  wiki    Wiki?            @relation(fields: [wikiId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, idempotencyKey])
+  @@index([userId, conceptId, status])
+  @@index([userId])
 }
 
 // 멱등성 키. (userId, method, path, key) 복합 unique.

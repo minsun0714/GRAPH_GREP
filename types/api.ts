@@ -128,3 +128,42 @@ export type ConceptDetail = {
   sources: Source[]
   wikiTarget: WikiTarget | null
 }
+
+// ⑤ 위키
+
+export type WikiJobStatus = 'pending' | 'running' | 'completed' | 'failed'
+export type WikiJobResult = 'created' | 'updated' | 'unchanged'
+
+export type WikiJob = {
+  id: string
+  conceptId: string
+  sessionId: string
+  status: WikiJobStatus
+  result: WikiJobResult | null
+  wikiId: string | null
+  errorCode: string | null
+}
+
+export type WikiSummary = {
+  id: string
+  conceptId: string
+  title: string
+  updatedAt: string
+}
+
+export type WikiSectionDto = {
+  id: string
+  stableKey: string
+  heading: string
+  content: string
+  order: number
+  sources: Source[]
+}
+
+export type Wiki = WikiSummary & {
+  revision: string
+  sections: WikiSectionDto[]
+  sources: Source[]
+  target: WikiTarget
+  sourceState: 'available' | 'none'
+}
