@@ -1,0 +1,48 @@
+.gg-graph .react-flow {
+  --xy-node-color: var(--gg-text);
+  --xy-edge-stroke: #76887f;
+  --xy-edge-stroke-width: 1.5;
+  --xy-edge-label-color: var(--gg-text);
+  --xy-edge-label-background-color: #f7f8f6;
+  --xy-attribution-background-color: #f7f8f6;
+  font-family: inherit;
+}
+.gg-graph .react-flow__node-concept {
+  border-radius: 12px;
+}
+.gg-graph .react-flow__handle {
+  width: 5px;
+  height: 5px;
+  background: #76887f;
+  border: 0;
+}
+.gg-graph .gg-relation-inferred .react-flow__edge-path {
+  stroke-dasharray: 5 4;
+}
+.gg-graph .react-flow__edge-text {
+  font-size: 12px;
+}
+.gg-graph .react-flow__attribution {
+  font-size: 10px;
+}
+
+.gg-session-canvas {
+  background-image: none;
+}
+.gg-session-canvas .react-flow__handle {
+  opacity: 0;
+}
+.gg-session-canvas .react-flow__edge-path {
+  stroke: #8c9f94;
+}
+.gg-session-canvas .react-flow__node-concept:focus-visible {
+  outline: 2px solid var(--gg-accent);
+  outline-offset: 4px;
+}
+.gg-session-canvas .react-flow__node-concept:hover {
+  cursor: pointer;
+}
+.gg-session-canvas .react-flow__edge-text {
+  font-size: 13px;
+  fill: #485b51;
+}

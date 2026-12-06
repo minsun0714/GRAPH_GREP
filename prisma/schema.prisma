@@ -21,6 +21,9 @@ model User {
   drafts           Draft[]
   learningSessions LearningSession[]
   generations      Generation[]
+  concepts         Concept[]
+  conceptRelations ConceptRelation[]
+  extractions      Extraction[]
 }
 
 model Account {
@@ -89,21 +92,28 @@ model LearningSession {
   updatedAt          DateTime @updatedAt
   activeGenerationId String?  @unique
 
-  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  messages    Message[]
-  generations Generation[]
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages         Message[]
+  generations      Generation[]
+  sessionConcepts  SessionConcept[]
+  conceptAliases   ConceptAlias[]
+  conceptRelations ConceptRelation[]
+  extractions      Extraction[]
 
   @@index([userId, updatedAt(sort: Desc), id(sort: Desc)])
 }
 
 model Message {
-  id        String   @id @default(cuid())
-  sessionId String
-  role      String   // 'user' | 'assistant'
-  content   String   @db.Text
-  createdAt DateTime @default(now())
+  id                     String   @id @default(cuid())
+  sessionId              String
+  role                   String // 'user' | 'assistant'
+  content                String   @db.Text
+  extractionStatus       String? // null|pending|done|failed|skipped
+  extractionModelVersion String?
+  createdAt              DateTime @default(now())
 
-  session LearningSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  session          LearningSession   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  conceptRelations ConceptRelation[]
 
   @@index([sessionId, createdAt(sort: Asc), id(sort: Asc)])
 }
@@ -124,6 +134,101 @@ model Generation {
 
   @@index([sessionId, createdAt(sort: Desc)])
   @@index([userId])
+}
+
+// 사용자 전역 개념. canonicalName은 영어 공식 명칭 (대소문자 무시 unique).
+model Concept {
+  id            String   @id @default(cuid())
+  userId        String
+  canonicalName String   @db.VarChar(100)
+  description   String   @default("") @db.VarChar(2000)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  aliases          ConceptAlias[]
+  sessionConcepts  SessionConcept[]
+  sourceRelations  ConceptRelation[] @relation("SourceConcept")
+  targetRelations  ConceptRelation[] @relation("TargetConcept")
+
+  @@unique([userId, canonicalName])
+  @@index([userId])
+}
+
+// 추출된 원본 명칭 보존 (예: "리액트" → React).
+model ConceptAlias {
+  id        String   @id @default(cuid())
+  conceptId String
+  alias     String   @db.VarChar(100)
+  sessionId String?
+  createdAt DateTime @default(now())
+
+  concept Concept          @relation(fields: [conceptId], references: [id], onDelete: Cascade)
+  session LearningSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+
+  @@unique([conceptId, alias])
+}
+
+// 세션 ↔ 개념 연결. 세션 삭제 시 연결 제거 (개념 보존).
+model SessionConcept {
+  id        String   @id @default(cuid())
+  sessionId String
+  conceptId String
+  x         Float?
+  y         Float?
+  createdAt DateTime @default(now())
+
+  session LearningSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  concept Concept         @relation(fields: [conceptId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, conceptId])
+}
+
+// 개념 간 관계. sessionId/messageId는 세션 삭제 시 SET NULL (관계 보존).
+// undirected 방향은 소스 ID가 항상 min(src, tgt) 순서로 정규화됨.
+model ConceptRelation {
+  id              String   @id @default(cuid())
+  userId          String
+  sourceConceptId String
+  targetConceptId String
+  label           String // extends|uses|implements|is-a|part-of|requires|enables
+  direction       String // directed|undirected
+  sourceType      String   @default("extracted") // extracted|inferred
+  sessionId       String?
+  messageId       String?
+  createdAt       DateTime @default(now())
+
+  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sourceConcept Concept          @relation("SourceConcept", fields: [sourceConceptId], references: [id], onDelete: Cascade)
+  targetConcept Concept          @relation("TargetConcept", fields: [targetConceptId], references: [id], onDelete: Cascade)
+  session       LearningSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  message       Message?         @relation(fields: [messageId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, sourceConceptId, targetConceptId, label, direction, sessionId])
+  @@index([userId])
+  @@index([sessionId])
+  @@index([sourceConceptId])
+  @@index([targetConceptId])
+}
+
+// 비동기 추출 작업. 채팅 완료 직후 pending으로 생성되어 작업 상태를 추적.
+// 세션 삭제 시 cascade 삭제.
+model Extraction {
+  id                 String   @id @default(cuid())
+  sessionId          String
+  userId             String
+  userMessageId      String
+  assistantMessageId String   @unique // 답변 하나당 추출 하나
+  status             String   @default("pending") // pending|running|done|failed
+  errorCode          String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  session LearningSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user    User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@index([userId, status])
 }
 
 // 멱등성 키. (userId, method, path, key) 복합 unique.

@@ -1,3 +1,4 @@
+import { notifyGraphChanged } from '../graph/controller'
 import type { Generation, Message, Session } from '@/types/api'
 import type { ChatAdapter, ChatRequest, PendingRequest, StreamEvent } from './contracts'
 import { ChatApiError, errorMessage } from './apiAdapter'
@@ -270,7 +271,10 @@ export class ChatController {
             if (event.data.seq !== lastSeq + 1) throw new Error('Missing stream delta')
             lastSeq = event.data.seq
             this.patch(scope, { partial: this.state(scope).partial + event.data.text })
-          } else terminal = true
+          } else {
+            terminal = true
+            if (event.event === 'completed') notifyGraphChanged(scope)
+          }
         },
         controller.signal
       )

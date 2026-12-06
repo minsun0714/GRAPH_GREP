@@ -53,7 +53,7 @@ Pretendard v1.3.9 가변 웹폰트를 사용한다. 글꼴과 OFL 라이선스�
 
 - `components/ui/Button.tsx`: primary / secondary / quiet, disabled, hover, focus.
 - 입력창: 명시적 접근성 이름, 빈 질문 전송 방지, focus-within 경계.
-- 그래프: 현재 SVG와 버튼으로 만든 관계 예시. 실제 편집·줌·팬은 구현하지 않았다. 운영 그래프는 ReactFlow로 구현한다.
+- 그래프: 디자인 시스템·비로그인 예시는 SVG와 버튼을 유지한다. 로그인한 학습 공간의 세션 그래프는 `components/graph/KnowledgeGraph.tsx`의 ReactFlow로 구현하며 확대·축소·이동·선택을 제공한다. 새 개념 추가 시 기존 좌표와 사용자의 화면 위치를 유지하고, 화면 맞춤은 최초 표시 또는 명시적인 사용자 요청에만 수행한다.
 - 대표 동작: 노드의 선택 색과 위키 문단 강조를 연결한다. 다른 개념을 선택하면 내용이 바뀌며 대화로 돌아갈 수 있다.
 - 인증 안내: native dialog, Escape 및 닫기로 복귀. 실제 인증은 연결하지 않았음을 알린다.
 - 문서 등장: 180ms, 작은 위치 변화. reduced-motion에서는 생략한다.
