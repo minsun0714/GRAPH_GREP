@@ -1,79 +1,80 @@
 'use client'
-import { useCallback, useEffect, useRef, useState } from 'react'
-import type { Session } from '@/types/api'
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQueryClient,
+  type InfiniteData,
+} from '@tanstack/react-query'
 import { apiAdapter, errorMessage } from './chat/apiAdapter'
-import type { ChatAdapter } from './chat/contracts'
+import type { Session } from '@/types/api'
+import type { ChatAdapter, Page } from './chat/contracts'
+import { queryKeys } from '@/lib/query/client'
 
-const sorted = (items: Session[]) =>
-  [...new Map(items.map((item) => [item.id, item])).values()].sort(
-    (a, b) => b.updatedAt.localeCompare(a.updatedAt) || b.id.localeCompare(a.id)
-  )
 export function useSessions(adapter: ChatAdapter = apiAdapter) {
-  const [sessions, setSessions] = useState<Session[]>([])
-  const [cursor, setCursor] = useState<string | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const flight = useRef(false)
-  const mounted = useRef(true)
-  const version = useRef(0)
-  const refresh = useCallback(async () => {
-    const current = ++version.current
-    try {
-      const page = await adapter.sessions()
-      if (!mounted.current || current !== version.current) return
-      setSessions(page.data)
-      setCursor(page.page.nextCursor)
-      setError('')
-    } catch (error) {
-      if (mounted.current) setError(errorMessage(error))
-    } finally {
-      if (mounted.current && current === version.current) setLoading(false)
-    }
-  }, [adapter])
-  useEffect(() => {
-    mounted.current = true
-    // Initial synchronization with an external API; not derived React state.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void refresh()
-    const handleRefresh = () => {
-      void refresh()
-    }
-    window.addEventListener('graphgrep:sessions-changed', handleRefresh)
-    window.addEventListener('focus', handleRefresh)
-    return () => {
-      mounted.current = false
-      window.removeEventListener('graphgrep:sessions-changed', handleRefresh)
-      window.removeEventListener('focus', handleRefresh)
-    }
-  }, [refresh])
-  async function loadMore() {
-    if (!cursor || flight.current || loading) return
-    flight.current = true
-    setLoading(true)
-    const current = version.current
-    try {
-      const page = await adapter.sessions(cursor)
-      if (mounted.current && current === version.current) {
-        setSessions((items) => sorted([...items, ...page.data]))
-        setCursor(page.page.nextCursor)
-        setError('')
-      }
-    } catch (error) {
-      setError(errorMessage(error))
-    } finally {
-      flight.current = false
-      if (mounted.current) setLoading(false)
-    }
+  const client = useQueryClient()
+  const query = useInfiniteQuery({
+    queryKey: queryKeys.sessions,
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam, signal }) => adapter.sessions(pageParam, signal),
+    getNextPageParam: (last) => last.page.nextCursor ?? undefined,
+  })
+  const rename = useMutation({
+    mutationFn: ({ id, title }: { id: string; title: string }) => adapter.rename(id, title.trim()),
+    onSuccess: async (session) => {
+      await client.cancelQueries({ queryKey: queryKeys.sessions })
+      client.setQueryData<InfiniteData<Page<Session>>>(
+        queryKeys.sessions,
+        (data) =>
+          data && {
+            ...data,
+            pages: data.pages.map((page) => ({
+              ...page,
+              data: page.data.map((item) => (item.id === session.id ? session : item)),
+            })),
+          }
+      )
+      client.setQueryData(queryKeys.session(session.id), session)
+      await client.invalidateQueries({ queryKey: queryKeys.sessions })
+    },
+  })
+  const remove = useMutation({
+    mutationFn: (id: string) => adapter.remove(id),
+    onSuccess: async (_, id) => {
+      await client.cancelQueries({ queryKey: queryKeys.sessions })
+      client.setQueryData<InfiniteData<Page<Session>>>(
+        queryKeys.sessions,
+        (data) =>
+          data && {
+            ...data,
+            pages: data.pages.map((page) => ({
+              ...page,
+              data: page.data.filter((item) => item.id !== id),
+            })),
+          }
+      )
+      await client.cancelQueries({ queryKey: queryKeys.session(id) })
+      client.removeQueries({ queryKey: queryKeys.session(id) })
+      client.removeQueries({ queryKey: queryKeys.graph(id) })
+      await client.invalidateQueries({ queryKey: queryKeys.sessions })
+    },
+  })
+  const sessions = [
+    ...new Map(
+      (query.data?.pages.flatMap((page) => page.data) ?? []).map((session) => [session.id, session])
+    ).values(),
+  ].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || b.id.localeCompare(a.id))
+  return {
+    sessions,
+    loading: query.isPending || query.isFetchingNextPage,
+    error: query.error ? errorMessage(query.error) : '',
+    cursor: query.data?.pages.at(-1)?.page.nextCursor ?? null,
+    refresh: async () => {
+      await query.refetch()
+    },
+    loadMore: async () => {
+      if (query.hasNextPage && !query.isFetching) await query.fetchNextPage()
+    },
+    rename: (id: string, title: string) => rename.mutateAsync({ id, title }),
+    remove: (id: string) => remove.mutateAsync(id),
   }
-  async function rename(id: string, title: string) {
-    const session = await adapter.rename(id, title.trim())
-    setSessions((items) => sorted([...items.filter((item) => item.id !== id), session]))
-    return session
-  }
-  async function remove(id: string) {
-    await adapter.remove(id)
-    setSessions((items) => items.filter((item) => item.id !== id))
-    void refresh()
-  }
-  return { sessions, loading, error, cursor, refresh, loadMore, rename, remove }
 }

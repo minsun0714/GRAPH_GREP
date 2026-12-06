@@ -1,44 +1,69 @@
 'use client'
-import { useEffect, useState, useSyncExternalStore } from 'react'
-import { graphApiAdapter } from './graph/apiAdapter'
+import { useEffect, useRef } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { graphApiAdapter, graphErrorMessage } from './graph/apiAdapter'
 import type { GraphAdapter } from './graph/contracts'
-import { GRAPH_CHANGED, GraphController } from './graph/controller'
+import { queryKeys } from '@/lib/query/client'
 
-/** Mount with key=sessionId. enabled is false when the mobile graph panel is hidden. */
 export function useSessionGraph(
   sessionId: string,
   enabled: boolean,
   refreshKey: string,
   adapter: GraphAdapter = graphApiAdapter
 ) {
-  const [controller] = useState(() => new GraphController(adapter, sessionId))
-  const state = useSyncExternalStore(
-    controller.subscribe,
-    controller.getSnapshot,
-    controller.getServerSnapshot
-  )
+  const client = useQueryClient()
+  const retryLock = useRef(false)
+  const retryKeys = useRef(new Map<string, string>())
+  const query = useQuery({
+    queryKey: queryKeys.graph(sessionId),
+    queryFn: ({ signal }) => adapter.graph(sessionId, signal),
+    enabled,
+    refetchInterval: (query) =>
+      query.state.data?.extractions.some(
+        (item) => item.status === 'pending' || item.status === 'running'
+      )
+        ? 2000
+        : false,
+  })
   useEffect(() => {
-    const handleVisibility = () =>
-      controller.setVisible(enabled && document.visibilityState === 'visible')
-    const handleChanged = (event: Event) => {
-      const scope: unknown = (event as CustomEvent<unknown>).detail
-      if (!scope || scope === sessionId) void controller.refresh()
-    }
-    controller.start(enabled && document.visibilityState === 'visible')
-    document.addEventListener('visibilitychange', handleVisibility)
-    window.addEventListener('focus', handleVisibility)
-    window.addEventListener('online', handleVisibility)
-    window.addEventListener(GRAPH_CHANGED, handleChanged)
-    return () => {
-      controller.stop()
-      document.removeEventListener('visibilitychange', handleVisibility)
-      window.removeEventListener('focus', handleVisibility)
-      window.removeEventListener('online', handleVisibility)
-      window.removeEventListener(GRAPH_CHANGED, handleChanged)
-    }
-  }, [controller, enabled, sessionId])
-  useEffect(() => {
-    void controller.refresh()
-  }, [controller, refreshKey])
-  return { ...state, handleRefresh: controller.refresh, handleRetry: controller.retry }
+    void client.invalidateQueries({ queryKey: queryKeys.graph(sessionId) })
+  }, [client, sessionId, refreshKey])
+  const retry = useMutation({
+    mutationFn: async (id: string) => {
+      const key = retryKeys.current.get(id) ?? crypto.randomUUID()
+      retryKeys.current.set(id, key)
+      return adapter.retry(id, key)
+    },
+    onSuccess: (_, id) => {
+      retryKeys.current.delete(id)
+    },
+    onSettled: async () => {
+      await client.invalidateQueries({ queryKey: queryKeys.graph(sessionId) })
+    },
+  })
+  const error = retry.error ?? query.error
+  return {
+    graph: query.data ?? null,
+    loading: query.isPending,
+    error: error ? graphErrorMessage(error) : '',
+    retrying: retry.isPending ? [retry.variables] : [],
+    handleRefresh: async () => {
+      if (enabled) await query.refetch()
+    },
+    handleRetry: async (id: string) => {
+      if (
+        retryLock.current ||
+        query.data?.extractions.find((item) => item.id === id)?.status !== 'failed'
+      )
+        return
+      retryLock.current = true
+      try {
+        await retry.mutateAsync(id)
+      } catch {
+        /* Exposed through mutation.error. */
+      } finally {
+        retryLock.current = false
+      }
+    },
+  }
 }

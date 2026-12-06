@@ -1,9 +1,11 @@
 'use client'
 import { useRef, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { signOut } from 'next-auth/react'
 
 type UseLogoutOptions = { userId: string; onSignedOut: () => void }
 export function useLogout({ userId, onSignedOut }: UseLogoutOptions) {
+  const client = useQueryClient()
   const [isSigningOut, setIsSigningOut] = useState(false)
   const [logoutError, setLogoutError] = useState('')
   const pending = useRef(false)
@@ -17,6 +19,8 @@ export function useLogout({ userId, onSignedOut }: UseLogoutOptions) {
       const response = await fetch('/api/me', { cache: 'no-store' })
       if (response.status !== 401) throw new Error('Sign-out not confirmed')
       onSignedOut()
+      await client.cancelQueries()
+      client.clear()
       // Remove this account's tab-local questions/recovery records after server sign-out.
       try {
         const prefix = `graphgrep:chat:${userId}:`

@@ -76,14 +76,14 @@ export type Page<T> = { data: T[]; page: { nextCursor: string | null } }
 export const pageSchema = <T>(item: z.ZodType<T>) =>
   z.object({ data: z.array(item), page: z.object({ nextCursor: z.string().nullable() }) })
 export interface ChatAdapter {
-  sessions(cursor?: string): Promise<Page<Session>>
-  session(id: string): Promise<Session>
+  sessions(cursor?: string, signal?: AbortSignal): Promise<Page<Session>>
+  session(id: string, signal?: AbortSignal): Promise<Session>
   rename(id: string, title: string): Promise<Session>
   remove(id: string): Promise<void>
-  messages(id: string, cursor?: string): Promise<Page<Message>>
-  generation(id: string): Promise<Generation>
+  messages(id: string, cursor?: string, signal?: AbortSignal): Promise<Page<Message>>
+  generation(id: string, signal?: AbortSignal): Promise<Generation>
   cancel(id: string): Promise<Generation>
-  draft(): Promise<Draft | null>
+  draft(signal?: AbortSignal): Promise<Draft | null>
   send(
     request: PendingRequest,
     onEvent: (event: StreamEvent) => void,
