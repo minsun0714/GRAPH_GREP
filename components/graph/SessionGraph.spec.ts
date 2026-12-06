@@ -215,7 +215,7 @@ test('question → completed answer → polling graph update; viewport preserved
   mock.complete()
   await expect(node(page, 'c1')).toBeVisible({ timeout: 7000 })
   expect(await page.locator('.react-flow__viewport').getAttribute('style')).toBe(before)
-  await expect(page.locator('.react-flow__edge-text').filter({ hasText: 'uses' })).toBeVisible()
+  await expect(page.locator('.react-flow__edge-text').filter({ hasText: '사용' })).toBeVisible()
   await page.getByRole('link', { name: '네트워크 학습' }).click()
   await expect(node(page, 'dns')).toBeVisible()
   await expect(node(page, 'c0')).toHaveCount(0)
@@ -400,4 +400,50 @@ test('initial graph loading stays separate from chat and first-use graph is empt
   await page.getByRole('button', { name: '새 대화', exact: true }).click()
   await expect(page.getByText('질문에서 연결이 시작돼요')).toBeVisible()
   await expect(node(page, 'c0')).toHaveCount(0)
+})
+
+test('adaptive hub and cycle layouts remain readable on desktop and mobile', async ({ page }) => {
+  await fixture(page)
+  const names = ['React', '컴포넌트', '상태', '렌더링', '이벤트']
+  const graph: Graph = {
+    revision: 'topology',
+    extractions: [],
+    nodes: names.map((name, i) => ({
+      id: `t${i}`,
+      name,
+      description: '',
+      wikiTarget: null,
+      position: null,
+    })),
+    edges: names.slice(1).map((_, i) => ({
+      id: `e${i}`,
+      source: 't0',
+      target: `t${i + 1}`,
+      label: 'uses',
+      direction: 'directed',
+      sourceType: 'extracted',
+    })),
+  }
+  await page.route('**/api/sessions/s1/graph', (route) => route.fulfill({ json: { data: graph } }))
+  await page.goto(`${BASE}/chat/s1`)
+  await expect(node(page, 't4')).toBeVisible()
+  await page.screenshot({ path: '.impeccable/review/hub-desktop.png', animations: 'disabled' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.reload()
+  await page.getByRole('button', { name: '그래프', exact: true }).click()
+  await expect(node(page, 't4')).toBeVisible()
+  await page.screenshot({ path: '.impeccable/review/hub-mobile.png', animations: 'disabled' })
+  graph.nodes = graph.nodes.slice(0, 3)
+  graph.edges = graph.nodes.map((n, i) => ({
+    id: `e${i}`,
+    source: n.id,
+    target: `t${(i + 1) % 3}`,
+    label: 'requires',
+    direction: 'directed',
+    sourceType: 'extracted',
+  }))
+  await page.reload()
+  await page.getByRole('button', { name: '그래프', exact: true }).click()
+  await expect(node(page, 't2')).toBeVisible()
+  await page.screenshot({ path: '.impeccable/review/cycle-mobile.png', animations: 'disabled' })
 })

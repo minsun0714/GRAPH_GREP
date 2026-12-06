@@ -38,3 +38,45 @@ describe('incremental layout', () => {
     ).toEqual([edge])
   })
 })
+
+const relation = (source: string, target: string): GraphEdge => ({
+  id: `${source}-${target}`,
+  source,
+  target,
+  label: 'uses',
+  direction: 'directed',
+  sourceType: 'extracted',
+})
+describe('topology-aware layout', () => {
+  it('places a directed chain in successive levels', () => {
+    const points = placeNodes(nodes, {}, [relation('a', 'b'), relation('b', 'c')])
+    expect(points.a.y).toBeLessThan(points.b.y)
+    expect(points.b.y).toBeLessThan(points.c.y)
+    expect(points.a.x).toBe(points.c.x)
+  })
+  it('centers a hub among its neighbors', () => {
+    const extended = [...nodes, { ...nodes[0], id: 'd' }, { ...nodes[0], id: 'e' }]
+    const points = placeNodes(
+      extended,
+      {},
+      ['b', 'c', 'd', 'e'].map((id) => relation('a', id))
+    )
+    for (const id of ['b', 'c', 'd', 'e']) {
+      expect(Math.hypot(points[id].x - points.a.x, points[id].y - points.a.y)).toBeCloseTo(
+        Math.hypot(110, 155)
+      )
+    }
+  })
+  it('handles cycles, disconnected nodes and preserved coordinates without collisions', () => {
+    const edges = [relation('a', 'b'), relation('b', 'c'), relation('c', 'a')]
+    const first = placeNodes(nodes, {}, edges)
+    const next = placeNodes([...nodes, { ...nodes[0], id: 'd' }], first, edges)
+    for (const node of nodes) expect(next[node.id]).toEqual(first[node.id])
+    const points = Object.values(next)
+    points.forEach((point, i) =>
+      points.slice(i + 1).forEach((other) => {
+        expect(Math.abs(point.x - other.x) >= 195 || Math.abs(point.y - other.y) >= 100).toBe(true)
+      })
+    )
+  })
+})

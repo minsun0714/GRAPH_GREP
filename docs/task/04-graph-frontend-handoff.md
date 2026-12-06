@@ -83,3 +83,13 @@ ReactFlow 13은 `NodeChangeset.applyTo()`로 변경을 반영하고 fitView padd
 ## 후속 범위
 
 실제 위키 생성/조회/관련 문단 이동, 전체 그래프 화면과 API, 서버 좌표 영구 저장, 유료 모델 end-to-end 추출 검증은 완료로 주장하지 않음. ⑤는 위의 `ConceptSelection`과 `notifyGraphChanged`를 연결하면 됨.
+
+## 그래프 시각 재설계 (2026-12-06)
+- 사용자 승인: 관계에 따라 적절한 구조 선택, 노드·연결선·모바일을 포함한 그래프 전체 범위. 채팅/폰트/공통 토큰 유지.
+- 변경: `hooks/graph/layout.ts` 첫 배치에서 연결 컴포넌트 분리, DAG 계층형, 전체 이웃을 가진 허브 중심형, 순환/무방향 링 배치. 알려진 위치는 유지하고 신규 노드만 인접 노드 기준 충돌을 피해 추가.
+- `edges.ts`: 상대 위치에 따른 포트, 곡선 연결, 한글 레이블. `KnowledgeGraph`, `ConceptNode`, `GraphNavigation`, `graph.css`, `SessionGraph`: 점 배경/반복 위키 없음 제거, 간결한 노드와 하단 조절 UI. `useGraphPresentation`: 관계를 포함한 입력을 배치에 전달.
+- API/DB/AI/공통 타입/의존성/설정 변경 없음. 운영은 실제 API adapter 그대로. 위키 전달 경계 `ConceptSelection { conceptId, sessionId, wikiTarget }` 유지; 실제 위키 없음 표시는 상세 패널에서 유지.
+- 검증: TypeScript, ESLint 통과. hooks 단위 18개 통과. Playwright 그래프 8개 통과 (질문→응답→갱신, 카메라 유지, 세션/새로고침 복원, 실패/재시도, 편집/삭제 확인, 모바일/비활성 polling, 초기 상태, 중심형/순환형 캡처).
+- 인증은 실제 테스트 DB 세션, 대화/추출은 mock 응답. 1개 테스트는 실제 API/DB 그래프 복원·개념 수정/삭제. 실제 AI 추출 호출 없음. 개발 서버 localhost:3000에서 검증; 3106은 기존 dev lock 때문에 실행되지 않아 첫 시도는 연결 거절, 3000으로 재검증 완료.
+- 한계: 자동 배치는 휴리스틱이며 복잡한 밀집 그래프의 최적 교차 최소화를 보장하지 않음. 신규 추출마다 전체 재배치하지 않도록 의도적으로 안정성을 우선함.
+- 독립 시각 리뷰의 5노드 허브 축소 지적을 반영: 좁은 패널에서 읽을 수 있도록 4개 이웃을 대각 방향으로 조밀하게 배치. desktop/mobile 허브 재캡처 및 Playwright 8개 재통과. 기존 DESIGN.md의 색/폰트 토큰은 변경 없이 비교 유지.

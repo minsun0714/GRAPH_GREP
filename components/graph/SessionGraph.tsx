@@ -47,7 +47,7 @@ export default function SessionGraph({
           <span className="text-xs text-[var(--gg-muted)]">{model.graph?.nodes.length ?? 0}개</span>
         </div>
         <p className="mt-2 text-xs leading-5 text-[var(--gg-muted)]">
-          개념을 선택해 설명을 살펴보세요. 화살표는 관계의 방향이에요.
+          연결을 따라 살펴보고, 개념을 눌러 자세히 읽어보세요.
         </p>
       </div>
       <div aria-live="polite" className="max-h-44 shrink-0 overflow-y-auto px-5 text-sm leading-6">

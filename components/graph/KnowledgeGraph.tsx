@@ -13,9 +13,23 @@ import type { ConceptFlowNode, RelationFlowEdge } from '@/hooks/graph/flowTypes'
 function ConceptRenderer({ data, selected }: NodeProps<ConceptFlowNode>) {
   return (
     <>
-      <Handle type="target" position={Position.Left} />
+      {[Position.Top, Position.Bottom, Position.Left, Position.Right].map((position) => (
+        <Handle
+          key={`target-${position}`}
+          id={`target-${position}`}
+          type="target"
+          position={position}
+        />
+      ))}
       <ConceptNode concept={data.concept} selected={Boolean(selected)} />
-      <Handle type="source" position={Position.Right} />
+      {[Position.Top, Position.Bottom, Position.Left, Position.Right].map((position) => (
+        <Handle
+          key={`source-${position}`}
+          id={`source-${position}`}
+          type="source"
+          position={position}
+        />
+      ))}
     </>
   )
 }
@@ -41,13 +55,13 @@ export default function KnowledgeGraph({
     handleChanges,
     instance,
     handleInit,
-  } = useGraphPresentation(graph.nodes, initialView)
+  } = useGraphPresentation(graph, initialView)
   const nodes = layoutNodes.map((node) => ({ ...node, selected: node.id === selectedId }))
-  const edges = createFlowEdges(graph)
+  const edges = createFlowEdges(graph, positions)
   return (
     <div className="flex min-h-36 flex-1 flex-col">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-5 pb-3">
-        <span className="text-xs text-[var(--gg-muted)]">드래그로 이동 · 점선은 추론 관계</span>
+      <div className="order-last flex flex-wrap items-center justify-between gap-2 border-t border-[var(--gg-border)] px-5 py-2">
+        <span className="text-xs text-[var(--gg-muted)]">점선은 추론한 관계</span>
         <GraphNavigation
           disabled={!instance}
           onZoomIn={() => {
@@ -61,7 +75,10 @@ export default function KnowledgeGraph({
           }}
         />
       </div>
-      <div className="gg-graph relative min-h-28 flex-1" data-testid="knowledge-graph">
+      <div
+        className="gg-graph gg-session-canvas relative min-h-28 flex-1"
+        data-testid="knowledge-graph"
+      >
         <ReactFlow<ConceptFlowNode, RelationFlowEdge>
           nodes={nodes}
           edges={edges}

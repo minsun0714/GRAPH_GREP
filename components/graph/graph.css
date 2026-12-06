@@ -25,3 +25,24 @@
 .gg-graph .react-flow__attribution {
   font-size: 10px;
 }
+
+.gg-session-canvas {
+  background-image: none;
+}
+.gg-session-canvas .react-flow__handle {
+  opacity: 0;
+}
+.gg-session-canvas .react-flow__edge-path {
+  stroke: #8c9f94;
+}
+.gg-session-canvas .react-flow__node-concept:focus-visible {
+  outline: 2px solid var(--gg-accent);
+  outline-offset: 4px;
+}
+.gg-session-canvas .react-flow__node-concept:hover {
+  cursor: pointer;
+}
+.gg-session-canvas .react-flow__edge-text {
+  font-size: 13px;
+  fill: #485b51;
+}
