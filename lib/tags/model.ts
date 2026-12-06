@@ -1,5 +1,27 @@
 import { z } from 'zod'
 import type { Prisma } from '@prisma/client'
+
+// Known synonym groups for Korean tech tag terms.
+// Each group lists all equivalent forms; the first entry is the preferred canonical form.
+const TAG_SYNONYM_GROUPS: string[][] = [
+  ['프론트엔드', '프런트엔드', '프론트 엔드', '프런트 엔드'],
+  ['백엔드', '백 엔드'],
+  ['데이터베이스', '데이타베이스'],
+]
+
+const tagCanonical = new Map<string, string>()
+for (const group of TAG_SYNONYM_GROUPS) {
+  const canonical = group[0]
+  for (const variant of group) tagCanonical.set(variant, canonical)
+}
+
+// Returns the canonical form and all known synonyms for a given normalizedName.
+export function resolveTagSynonyms(normalizedName: string): string[] {
+  const canonical = tagCanonical.get(normalizedName) ?? normalizedName
+  const group = TAG_SYNONYM_GROUPS.find((g) => g[0] === canonical) ?? [canonical]
+  return [...new Set([canonical, ...group])]
+}
+
 export const topicSchema = z.object({
   id: z.string(),
   name: z.string(),

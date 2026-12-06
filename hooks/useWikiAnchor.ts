@@ -19,7 +19,10 @@ export function useWikiAnchor(
 ) {
   const client = useQueryClient()
   const { storageScope } = useWikiLibraryContext()
-  const from = useSearchParams().get('from') ?? ''
+  const search = useSearchParams()
+  const from = search.get('from') ?? ''
+  const targeted =
+    Boolean(search.get('sessionId')) || from.startsWith('/chat') || from.startsWith('/graph')
   const restoreStored = !from.startsWith('/chat') && !from.startsWith('/graph')
   const containerRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -41,6 +44,15 @@ export function useWikiAnchor(
     const stored = positionKey
       ? (client.getQueryData<ReadingPosition>(cacheKey) ?? persisted)
       : undefined
+    let highlightTimer: ReturnType<typeof setTimeout> | undefined
+    let highlighted: HTMLElement | undefined
+    function highlight(target: HTMLElement) {
+      if (highlightTimer) clearTimeout(highlightTimer)
+      highlighted?.removeAttribute('data-arrival')
+      highlighted = target
+      target.setAttribute('data-arrival', 'true')
+      highlightTimer = setTimeout(() => target.removeAttribute('data-arrival'), 1800)
+    }
     const frame = requestAnimationFrame(() => {
       const target = Array.from(
         container?.querySelectorAll<HTMLElement>('[data-section-key]') ?? []
@@ -48,9 +60,10 @@ export function useWikiAnchor(
       if (container && stored && stored.revision === revision && stored.section === key) {
         container.scrollTop = stored.top
         container.focus({ preventScroll: true })
-      } else if (target && container) {
+      } else if (targeted && target && container) {
         container.scrollTop = target.offsetTop - container.offsetTop - 20
         target.focus({ preventScroll: true })
+        highlight(target)
       } else container?.focus({ preventScroll: true })
     })
     function remember() {
@@ -73,18 +86,21 @@ export function useWikiAnchor(
       if (target) {
         container.scrollTop = target.offsetTop - container.offsetTop - 20
         target.focus({ preventScroll: true })
+        highlight(target)
       }
     }
     window.addEventListener('wiki-jump-target', handleJump)
 
     return () => {
       cancelAnimationFrame(frame)
+      if (highlightTimer) clearTimeout(highlightTimer)
+      highlighted?.removeAttribute('data-arrival')
       window.removeEventListener('pagehide', persist)
       window.removeEventListener('wiki-jump-target', handleJump)
       container?.removeEventListener('scroll', remember)
       const position = client.getQueryData<ReadingPosition>(cacheKey)
       if (storageScope && position) writeStored(storageKey, position)
     }
-  }, [key, revision, visible, visit, client, positionKey, storageScope, restoreStored])
+  }, [key, revision, visible, visit, client, positionKey, storageScope, restoreStored, targeted])
   return containerRef
 }

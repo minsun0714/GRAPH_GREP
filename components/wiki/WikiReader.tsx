@@ -155,7 +155,7 @@ export default function WikiReader({
           ref={ref}
           tabIndex={-1}
           aria-label="위키 본문"
-          className="relative min-h-0 flex-1 overflow-y-auto px-6 py-8 md:px-8"
+          className="relative min-h-0 flex-1 overflow-y-auto px-6 py-5 md:px-8 md:py-6"
         >
           <div className="mx-auto max-w-3xl">
             {!!wiki?.tags?.length && (
@@ -185,8 +185,12 @@ export default function WikiReader({
                 </p>
               </div>
             )}
-            <div role="status" aria-live="polite" className="text-gg-muted mt-5 text-sm leading-7">
-              {model.busy &&
+            <div
+              role="status"
+              aria-live="polite"
+              className="text-gg-muted text-sm leading-7 empty:hidden"
+            >
+              {model.generating &&
                 '대화를 바탕으로 위키를 정리하고 있어요. 다른 페이지로 이동해도 작업은 계속돼요.'}
               {failed && '위키를 완성하지 못했어요. 기존 내용은 그대로예요. 다시 시도할 수 있어요.'}
             </div>
@@ -264,15 +268,15 @@ export default function WikiReader({
                 아직 정리된 문단이 없어요. 제목 옆 위키 메뉴에서 내용을 보완할 수 있어요.
               </p>
             )}
-            {wiki?.sections.map((section) => (
+            {wiki?.sections.map((section, index) => (
               <section
                 key={section.stableKey}
                 data-section-key={section.stableKey}
                 tabIndex={-1}
                 aria-label={section.heading}
-                className={`mt-10 scroll-mt-6 rounded-xl p-4 outline-offset-4 md:p-5 ${section.stableKey === wiki.target.sectionKey ? 'bg-gg-selection' : ''}`}
+                className={`${index === 0 ? 'mt-4' : 'mt-10'} data-[arrival=true]:bg-gg-selection scroll-mt-6 rounded-lg outline-offset-4 transition-colors duration-500 motion-reduce:transition-none`}
               >
-                <h3 className="mb-4 text-xl leading-8 font-semibold">{section.heading}</h3>
+                <h3 className="mb-3 text-xl leading-8 font-semibold">{section.heading}</h3>
                 <div className="text-base leading-8 break-words">
                   <MarkdownMessage content={section.content} />
                 </div>
@@ -280,7 +284,7 @@ export default function WikiReader({
             ))}
             {wiki && (
               <footer className="border-gg-border mt-12 border-t pt-6">
-                <p className="text-gg-muted mt-6 text-xs leading-6">
+                <p className="text-gg-muted text-xs leading-6">
                   AI가 정리한 내용이에요. 중요한 내용은 원본 대화와 함께 확인해 주세요.
                 </p>
               </footer>

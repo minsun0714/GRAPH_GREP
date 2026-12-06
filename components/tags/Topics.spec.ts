@@ -107,6 +107,8 @@ test('automatic topics are direct filters, without editing, selection or another
   await expect(page.getByText('학습한 내용을 정리한 위키입니다.', { exact: true })).toBeVisible()
   await expect(page.getByRole('list', { name: '위키 주제' })).toHaveText('데이터베이스')
   await expect(page.getByRole('list', { name: '위키 주제' }).getByRole('button')).toHaveCount(0)
+  await expect(page.locator('[data-arrival]')).toHaveCount(0)
+  await expect(page.getByLabel('위키 본문', { exact: true })).toBeFocused()
   await page.screenshot({ path: '/tmp/topics-wiki-desktop.png' })
   await expect(page.getByRole('searchbox')).toHaveCount(1)
   await page.setViewportSize({ width: 390, height: 844 })

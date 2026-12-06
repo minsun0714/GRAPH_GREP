@@ -124,6 +124,16 @@ test('real APIs: default and explicitly selected source targets, return and view
   if (await detail(page).isVisible())
     await detail(page).getByRole('button', { name: '위키 읽기', exact: true }).click()
   await expect(page.getByRole('region', { name: '기본 문단', exact: true })).toBeFocused()
+  await expect(page.getByRole('region', { name: '기본 문단', exact: true })).toHaveAttribute(
+    'data-arrival',
+    'true'
+  )
+  await expect(page.getByRole('region', { name: '기본 문단', exact: true })).not.toHaveAttribute(
+    'data-arrival',
+    'true',
+    { timeout: 4000 }
+  )
+
   expect(requests.at(-1)?.searchParams.has('sessionId')).toBe(false)
   await expect(page).toHaveURL(new RegExp(`/wiki/${concepts[0]}`))
   await expect(node(page, 0)).toHaveCount(0)
@@ -356,7 +366,8 @@ test('standalone wiki URLs survive refresh; context selection is explicit; histo
   await page.goto(`${BASE}/wiki/${concepts[0]}`)
   if (await detail(page).isVisible())
     await detail(page).getByRole('button', { name: '위키 읽기', exact: true }).click()
-  await expect(page.getByRole('region', { name: '기본 문단', exact: true })).toBeFocused()
+  await expect(page.getByLabel('위키 본문', { exact: true })).toBeFocused()
+  await expect(page.locator('[data-arrival]')).toHaveCount(0)
   await expect(page.getByRole('link', { name: '내 위키', exact: true })).toHaveAttribute(
     'aria-current',
     'page'

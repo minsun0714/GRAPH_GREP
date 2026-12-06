@@ -47,6 +47,25 @@ export async function findOrCreateConcept(params: {
     return existing.id
   }
 
+  // Previously stored alias (e.g. 'React.js' → React).
+  // Collect all case-insensitive matches, then count distinct conceptIds.
+  // Multiple alias rows for the same concept (different cases) still resolve to one concept.
+  // If two or more distinct concepts share the alias the match is ambiguous — skip to create.
+  const aliasMatches = await tx.conceptAlias.findMany({
+    where: { alias: { equals: canonicalName, mode: 'insensitive' }, concept: { userId } },
+    select: { concept: { select: { id: true, description: true } } },
+  })
+  const byConceptId = new Map<string, { id: string; description: string }>()
+  for (const m of aliasMatches) byConceptId.set(m.concept.id, m.concept)
+  if (byConceptId.size === 1) {
+    const matched = [...byConceptId.values()][0]
+    if (!matched.description && description) {
+      await tx.concept.update({ where: { id: matched.id }, data: { description } })
+    }
+    return matched.id
+  }
+  // 0 matches → create new; 2+ matches → ambiguous, create new
+
   // 신규 Concept 생성
   const created = await tx.concept.create({
     data: { userId, canonicalName, description },

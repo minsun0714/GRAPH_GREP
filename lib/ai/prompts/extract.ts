@@ -22,7 +22,8 @@ export function EXTRACT_SYSTEM_PROMPT(existingConcepts: ExistingConcept[]): stri
    - 기술 개념에 한정한다: 프레임워크, 언어, 프로토콜, 패턴, 도구, 플랫폼 등.
 
 2. **isSameAs**: 아래 기존 개념 목록에서 추출한 개념과 같은 개념이 있으면 해당 id를 반환한다.
-   대소문자만 다르거나 약어인 경우(React === react, k8s === Kubernetes)도 같은 개념이다.
+   대소문자만 다르거나 약어·변형 표기인 경우(React === react, React.js === React, k8s === Kubernetes)도 같은 개념이다.
+   isSameAs를 생략하면 별개 노드가 생성되므로, 같은 개념임이 확실할 때 반드시 반환한다.
 
 3. **relations**: 다음 레이블만 허용한다: ${(Object.values(['extends', 'uses', 'implements', 'is-a', 'part-of', 'requires', 'enables']) as (typeof RELATION_TYPES)[number][]).join(', ')}.
    단순히 같이 언급됐다는 이유만으로 관계를 생성하지 않는다.

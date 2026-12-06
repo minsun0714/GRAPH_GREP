@@ -138,6 +138,20 @@ it('exposes only owned topics and requires same-origin authentication for backgr
     await prisma.user.delete({ where: { id: other.id } })
   }
 })
+it('synonym variant reuses existing tag without creating a duplicate', async () => {
+  // Simulates a user who already has '프런트엔드' stored from a previous classification.
+  const existing = await prisma.tag.create({
+    data: { userId, name: '프런트엔드', normalizedName: '프런트엔드' },
+  })
+  // AI returns the other synonym form '프론트엔드'
+  vi.mocked(generateObject).mockResolvedValue({ object: { tags: ['프론트엔드'] } } as never)
+  const [job] = await enqueueTags(userId, [ids[0]])
+  await runTag(job.id, job.token)
+  // No new tag should be created — synonym lookup must find existing '프런트엔드'
+  expect(await prisma.tag.count({ where: { userId } })).toBe(1)
+  expect(await prisma.conceptTag.count({ where: { tagId: existing.id } })).toBe(1)
+})
+
 it('bounds automatic backfill to eight concepts and excludes already classified/unsaved knowledge', async () => {
   await prisma.concept.createMany({
     data: Array.from({ length: 12 }, (_, i) => ({

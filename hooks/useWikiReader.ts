@@ -145,6 +145,7 @@ export function useWikiReader(selection: WikiSelection, adapter: WikiAdapter) {
     missing,
     job: latest,
     busy: restoring || sending || active,
+    generating: sending || active,
     error: failure ? wikiError(failure) : '',
     authExpired: failure instanceof WikiApiError && failure.status === 401,
     handleGenerate,

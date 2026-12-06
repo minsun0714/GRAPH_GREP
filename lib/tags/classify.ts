@@ -4,7 +4,7 @@ import { generateObject } from 'ai'
 import { z } from 'zod'
 import { prisma } from '@/lib/db'
 import { getModel } from '@/lib/ai/provider'
-import { eligible, normalizeName } from './model'
+import { eligible, normalizeName, resolveTagSynonyms } from './model'
 
 export async function recoverTags(userId: string) {
   await prisma.concept.updateMany({
@@ -108,9 +108,20 @@ export async function runTag(id: string, token: string) {
       })
       if (!applied.count) return
       for (const [normalizedName, name] of names) {
-        const existing = await tx.tag.findUnique({
+        // Try exact match first, then fall back to known synonyms so that
+        // e.g. '프런트엔드' reuses an existing '프론트엔드' tag (and vice versa).
+        let existing = await tx.tag.findUnique({
           where: { userId_normalizedName: { userId: concept.userId, normalizedName } },
         })
+        if (!existing) {
+          for (const synonym of resolveTagSynonyms(normalizedName)) {
+            if (synonym === normalizedName) continue
+            existing = await tx.tag.findUnique({
+              where: { userId_normalizedName: { userId: concept.userId, normalizedName: synonym } },
+            })
+            if (existing) break
+          }
+        }
         if (!existing && (await tx.tag.count({ where: { userId: concept.userId } })) >= 200)
           throw new Error('TAG_LIMIT')
         const tag =
