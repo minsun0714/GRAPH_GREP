@@ -2,7 +2,10 @@ import { z } from 'zod'
 
 const SectionBase = z.object({
   heading: z.string().min(1).max(200),
-  content: z.string().min(1),
+  content: z
+    .string()
+    .min(1)
+    .transform((s) => s.replace(/\\n/g, '\n')),
   // AI가 반환하는 assistant messageId 배열. 서버가 WikiSectionSource 생성에 사용.
   sourceMessageIds: z.array(z.string()),
 })
