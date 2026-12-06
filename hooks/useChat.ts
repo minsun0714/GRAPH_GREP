@@ -1,4 +1,7 @@
 'use client'
+import { useQueryClient } from '@tanstack/react-query'
+import { queryKeys } from '@/lib/query/client'
+import { createQueryChatAdapter } from './chat/queryAdapter'
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { apiAdapter, errorMessage } from './chat/apiAdapter'
@@ -11,7 +14,21 @@ export function useChat(userId: string, adapter: ChatAdapter = apiAdapter) {
   const search = useSearchParams()
   const sessionId = pathname.startsWith('/chat/') ? decodeURIComponent(pathname.slice(6)) : null
   const scope = sessionId ?? 'new'
-  const [controller] = useState(() => new ChatController(adapter, userId))
+  const client = useQueryClient()
+  const [queryAdapter] = useState(() => createQueryChatAdapter(client, adapter))
+  const [controller] = useState(
+    () =>
+      new ChatController(
+        queryAdapter,
+        userId,
+        () => {
+          void client.invalidateQueries({ queryKey: queryKeys.sessions })
+        },
+        (id) => {
+          void client.invalidateQueries({ queryKey: queryKeys.graph(id) })
+        }
+      )
+  )
   const snapshot = useSyncExternalStore(
     controller.subscribe,
     controller.getSnapshot,
@@ -55,7 +72,7 @@ export function useChat(userId: string, adapter: ChatAdapter = apiAdapter) {
       setHandoffLoading(true)
       setHandoffError('')
       try {
-        const draft = await adapter.draft()
+        const draft = await queryAdapter.draft()
         if (!active) return
         await controller.load('new')
         if (!active) return
@@ -85,7 +102,7 @@ export function useChat(userId: string, adapter: ChatAdapter = apiAdapter) {
     return () => {
       active = false
     }
-  }, [adapter, controller, handoff, handoffAttempt, router, sessionId])
+  }, [queryAdapter, controller, handoff, handoffAttempt, router, sessionId])
 
   const handleNew = useCallback(() => {
     router.push('/chat')

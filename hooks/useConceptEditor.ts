@@ -1,9 +1,10 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import type { Concept, GraphAdapter, GraphNode } from './graph/contracts'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryKeys } from '@/lib/query/client'
+import type { GraphAdapter, GraphNode } from './graph/contracts'
 import { conceptUpdateSchema } from './graph/contracts'
 import { graphErrorMessage } from './graph/apiAdapter'
-import { notifyGraphChanged } from './graph/controller'
 
 export function useConceptEditor(
   node: GraphNode,
@@ -11,37 +12,30 @@ export function useConceptEditor(
   adapter: GraphAdapter,
   onDeleted: () => void
 ) {
-  const [detail, setDetail] = useState<Concept | null>(null)
+  const client = useQueryClient()
+  const detailQuery = useQuery({
+    queryKey: queryKeys.concept(node.id, sessionId),
+    queryFn: ({ signal }) => adapter.concept(node.id, sessionId, signal),
+  })
+  const update = useMutation({
+    mutationFn: (input: { name: string; description: string }) => adapter.update(node.id, input),
+  })
+  const remove = useMutation({ mutationFn: () => adapter.remove(node.id) })
   const [mode, setMode] = useState<'edit' | 'delete' | null>(null)
   const [name, setName] = useState(node.name)
   const [description, setDescription] = useState(node.description)
   const [confirmed, setConfirmed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [loadAttempt, setLoadAttempt] = useState(0)
   const alive = useRef(true)
   const lock = useRef(false)
   const dialogRef = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     alive.current = true
-    const request = new AbortController()
-    async function load() {
-      try {
-        const result = await adapter.concept(node.id, sessionId, request.signal)
-        if (!request.signal.aborted) {
-          setDetail(result)
-          setError('')
-        }
-      } catch (error) {
-        if (!request.signal.aborted) setError(graphErrorMessage(error))
-      }
-    }
-    void load()
     return () => {
       alive.current = false
-      request.abort()
     }
-  }, [adapter, node.id, sessionId, loadAttempt])
+  }, [])
   useEffect(() => {
     if (mode) dialogRef.current?.showModal()
     else dialogRef.current?.close()
@@ -67,12 +61,15 @@ export function useConceptEditor(
     setBusy(true)
     setError('')
     try {
-      if (mode === 'delete') await adapter.remove(node.id)
+      if (mode === 'delete') await remove.mutateAsync()
       else if (parsed.success) {
-        const updated = await adapter.update(node.id, parsed.data)
-        if (alive.current) setDetail(updated)
+        const updated = await update.mutateAsync(parsed.data)
+        client.setQueryData(queryKeys.concept(node.id, sessionId), updated)
       }
-      notifyGraphChanged()
+      await Promise.all([
+        client.invalidateQueries({ queryKey: queryKeys.graphs }),
+        client.invalidateQueries({ queryKey: queryKeys.concepts }),
+      ])
       if (alive.current) {
         setMode(null)
         if (mode === 'delete') onDeleted()
@@ -85,13 +82,13 @@ export function useConceptEditor(
     }
   }
   return {
-    detail,
+    detail: detailQuery.data ?? null,
     mode,
     name,
     description,
     confirmed,
     busy,
-    error,
+    error: error || (detailQuery.error ? graphErrorMessage(detailQuery.error) : ''),
     dialogRef,
     handleOpen,
     handleClose,
@@ -99,6 +96,8 @@ export function useConceptEditor(
     handleName: setName,
     handleDescription: setDescription,
     handleConfirmed: setConfirmed,
-    handleReload: () => setLoadAttempt((n) => n + 1),
+    handleReload: () => {
+      void detailQuery.refetch()
+    },
   }
 }

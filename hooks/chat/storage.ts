@@ -24,6 +24,3 @@ export const recoverySchema = z.object({
   generationId: z.string().nullable(),
 })
 export const activeGeneration = (status?: string) => status === 'queued' || status === 'streaming'
-export function sessionsChanged() {
-  window.dispatchEvent(new Event('graphgrep:sessions-changed'))
-}

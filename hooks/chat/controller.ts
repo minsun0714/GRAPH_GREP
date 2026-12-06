@@ -1,14 +1,7 @@
-import { notifyGraphChanged } from '../graph/controller'
 import type { Generation, Message, Session } from '@/types/api'
 import type { ChatAdapter, ChatRequest, PendingRequest, StreamEvent } from './contracts'
 import { ChatApiError, errorMessage } from './apiAdapter'
-import {
-  activeGeneration,
-  readStored,
-  recoverySchema,
-  sessionsChanged,
-  writeStored,
-} from './storage'
+import { activeGeneration, readStored, recoverySchema, writeStored } from './storage'
 
 export type ChatState = {
   session: Session | null
@@ -77,7 +70,9 @@ export class ChatController {
   onAccepted: (sessionId: string, origin: string) => void = () => {}
   constructor(
     readonly adapter: ChatAdapter,
-    private userId: string
+    private userId: string,
+    private onSessionsChanged: () => void = () => {},
+    private onGraphChanged: (sessionId: string) => void = () => {}
   ) {}
   subscribe = (listener: () => void) => {
     this.listeners.add(listener)
@@ -237,7 +232,7 @@ export class ChatController {
     })
     if (scope !== id) this.patch(scope, { ...EMPTY_CHAT, phase: 'ready' })
     this.onAccepted(id, originalScope)
-    sessionsChanged()
+    this.onSessionsChanged()
     return id
   }
   private async transmit(origin: string, pending: PendingRequest) {
@@ -273,7 +268,7 @@ export class ChatController {
             this.patch(scope, { partial: this.state(scope).partial + event.data.text })
           } else {
             terminal = true
-            if (event.event === 'completed') notifyGraphChanged(scope)
+            if (event.event === 'completed') this.onGraphChanged(scope)
           }
         },
         controller.signal
@@ -345,7 +340,7 @@ export class ChatController {
           error: '',
           cancelling: false,
         })
-        sessionsChanged()
+        this.onSessionsChanged()
         if (generation.status === 'completed' && session.title === '새 대화') {
           this.scheduleTitleRefresh(scope, generationId)
         }
@@ -387,7 +382,7 @@ export class ChatController {
       if (!this.alive || this.state(scope).generationId !== generationId) return
       this.patch(scope, { session })
       if (session.title !== '새 대화') {
-        sessionsChanged()
+        this.onSessionsChanged()
         return
       }
     } catch {

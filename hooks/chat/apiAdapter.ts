@@ -49,9 +49,10 @@ const pageQuery = (cursor?: string) =>
 
 /** Production always uses same-origin APIs. No fallback to simulated data. */
 export const apiAdapter: ChatAdapter = {
-  sessions: (cursor) => request(`/api/sessions${pageQuery(cursor)}`, pageSchema(sessionSchema)),
-  async session(id) {
-    return (await request(idPath(id), z.object({ data: sessionSchema }))).data
+  sessions: (cursor, signal) =>
+    request(`/api/sessions${pageQuery(cursor)}`, pageSchema(sessionSchema), { signal }),
+  async session(id, signal) {
+    return (await request(idPath(id), z.object({ data: sessionSchema }), { signal })).data
   },
   async rename(id, title) {
     return (await request(idPath(id), z.object({ data: sessionSchema }), body({ title }, 'PATCH')))
@@ -60,13 +61,14 @@ export const apiAdapter: ChatAdapter = {
   async remove(id) {
     await checked(await fetch(idPath(id), { method: 'DELETE' }))
   },
-  messages: (id, cursor) =>
-    request(`${idPath(id)}/messages${pageQuery(cursor)}`, pageSchema(messageSchema)),
-  async generation(id) {
+  messages: (id, cursor, signal) =>
+    request(`${idPath(id)}/messages${pageQuery(cursor)}`, pageSchema(messageSchema), { signal }),
+  async generation(id, signal) {
     return (
       await request(
         `/api/generations/${encodeURIComponent(id)}`,
-        z.object({ data: generationSchema })
+        z.object({ data: generationSchema }),
+        { signal }
       )
     ).data
   },
@@ -79,8 +81,8 @@ export const apiAdapter: ChatAdapter = {
       )
     ).data
   },
-  async draft() {
-    const response = await fetch('/api/draft', { cache: 'no-store' })
+  async draft(signal) {
+    const response = await fetch('/api/draft', { cache: 'no-store', signal })
     if (response.status === 404) return null
     await checked(response)
     return z.object({ data: draftSchema }).parse(await response.json()).data

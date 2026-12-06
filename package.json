@@ -20,6 +20,7 @@
     "@ai-sdk/openai": "^4.0.130",
     "@auth/prisma-adapter": "^2.11.3",
     "@prisma/client": "^5.22.0",
+    "@tanstack/react-query": "^5.108.5",
     "@types/prismjs": "^1.26.6",
     "@xyflow/react": "^13.0.3",
     "ai": "^7.1.1",

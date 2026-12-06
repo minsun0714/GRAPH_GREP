@@ -1,5 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { queryKeys } from '@/lib/query/client'
 import { useRouter } from 'next/navigation'
 import { example } from '@/lib/guest/example'
 import { browserDraftAdapter } from '@/lib/guest/browserDraft'
@@ -9,6 +11,12 @@ import type { GuestDraft, GuestDraftAdapter } from '@/lib/guest/contracts'
 
 export function useGuestExperience(adapter: GuestDraftAdapter = serverDraftAdapter) {
   const router = useRouter()
+  const client = useQueryClient()
+  const saveDraft = useMutation({
+    mutationFn: async (draft: GuestDraft) => {
+      await adapter.save(draft)
+    },
+  })
   const { user, authReady, authError } = useGuestAuth()
   const [exampleOpen, setExampleOpen] = useState(false)
   const [suggestionNotice, setSuggestionNotice] = useState('')
@@ -38,7 +46,11 @@ export function useGuestExperience(adapter: GuestDraftAdapter = serverDraftAdapt
           setReadingWiki(local.readingWiki)
           setPanel(local.panel)
         }
-        const draft = await adapter.read()
+        const draft = await client.fetchQuery({
+          queryKey: queryKeys.guestDraft,
+          queryFn: () => adapter.read(),
+          staleTime: 0,
+        })
         if (!active || !draft) return
         setExampleOpen(draft.exampleOpen)
         setQuestion(draft.question)
@@ -62,7 +74,7 @@ export function useGuestExperience(adapter: GuestDraftAdapter = serverDraftAdapt
     return () => {
       active = false
     }
-  }, [adapter])
+  }, [adapter, client])
 
   function handleOpenExample() {
     setExampleOpen(true)
@@ -106,7 +118,7 @@ export function useGuestExperience(adapter: GuestDraftAdapter = serverDraftAdapt
     if (intent === 'send' && !question.trim()) return
     setIsSaving(true)
     try {
-      await adapter.save({
+      await saveDraft.mutateAsync({
         exampleOpen,
         question,
         intent,
