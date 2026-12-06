@@ -1,4 +1,5 @@
 'use client'
+import TopicSelect from '@/components/tags/TopicSelect'
 import Link from 'next/link'
 import { useWikiList } from '@/hooks/useWikiList'
 import { WikiApiError, wikiError } from '@/hooks/wiki/apiAdapter'
@@ -26,13 +27,13 @@ export default function WikiList({
   standalone = false,
   compact = false,
 }: WikiListProps) {
-  const { query, scrollRef, selectedId, input, setInput, q, items, headingRef, handleSearch } =
+  const { query, scrollRef, selectedId, input, setInput, q, tag, items, headingRef, handleSearch } =
     useWikiList(adapter, visible)
   const tooLong = [...input.trim()].length > 100
   return (
     <section aria-label="내 위키 목록" className="flex h-full min-h-0 flex-col">
       {!standalone && (
-        <div className="border-b border-gg-border p-3">
+        <div className="border-gg-border border-b p-3">
           <Button variant="quiet" onClick={onClose}>
             {returnLabel}
           </Button>
@@ -65,7 +66,7 @@ export default function WikiList({
                 aria-invalid={tooLong}
                 aria-describedby={tooLong ? 'wiki-search-help' : undefined}
                 placeholder="위키 검색"
-                className="min-h-11 w-full rounded-lg border border-gg-border px-3 text-base"
+                className="border-gg-border min-h-11 w-full rounded-lg border px-3 text-base"
               />
             </label>
             <Button type="submit" variant="secondary" disabled={tooLong}>
@@ -84,13 +85,14 @@ export default function WikiList({
               </Button>
             )}
           </form>
+          <TopicSelect className="mt-3" />
           {tooLong && (
             <p id="wiki-search-help" className="text-gg-error mt-2 text-xs">
               검색어는 100자까지 입력할 수 있어요.
             </p>
           )}
           <div
-            key={q}
+            key={`${q}:${tag}`}
             ref={scrollRef}
             aria-label="위키 목록 스크롤"
             className="min-h-0 flex-1 overflow-y-auto"
@@ -99,15 +101,15 @@ export default function WikiList({
               <ul
                 aria-label="위키를 불러오고 있어요…"
                 aria-busy="true"
-                className="mt-4 divide-y divide-gg-border"
+                className="divide-gg-border mt-4 divide-y"
               >
                 {Array.from({ length: 5 }).map((_, i) => (
                   <li key={i} className="px-2 py-4">
                     <div
-                      className="h-5 rounded-full bg-gg-border motion-safe:animate-pulse"
+                      className="bg-gg-border h-5 rounded-full motion-safe:animate-pulse"
                       style={{ width: `${[65, 80, 50, 72, 58][i]}%` }}
                     />
-                    <div className="mt-2 h-3 w-24 rounded-full bg-gg-border motion-safe:animate-pulse" />
+                    <div className="bg-gg-border mt-2 h-3 w-24 rounded-full motion-safe:animate-pulse" />
                   </li>
                 ))}
               </ul>
@@ -131,31 +133,31 @@ export default function WikiList({
             {!query.isPending && !query.error && items.length === 0 && (
               <div className="py-16">
                 <h3 className="text-xl font-medium">
-                  {q ? '검색 결과가 없어요' : '아직 만든 위키가 없어요'}
+                  {q || tag ? '검색 결과가 없어요' : '아직 만든 위키가 없어요'}
                 </h3>
-                <p className="mt-4 text-sm leading-7 text-gg-muted">
-                  {q
-                    ? '다른 검색어로 찾아보세요.'
+                <p className="text-gg-muted mt-4 text-sm leading-7">
+                  {q || tag
+                    ? '다른 검색어나 주제로 찾아보세요.'
                     : '그래프에서 개념을 선택해 대화 내용을 위키로 정리해 보세요.'}
                 </p>
-                {!q && (
+                {!q && !tag && (
                   <Link
                     href="/graph"
-                    className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-gg-accent px-4 font-medium text-white"
+                    className="bg-gg-accent mt-6 inline-flex min-h-11 items-center rounded-lg px-4 font-medium text-white"
                   >
                     그래프에서 개념 찾기
                   </Link>
                 )}
               </div>
             )}
-            <ul className="mt-4 divide-y divide-gg-border">
+            <ul className="divide-gg-border mt-4 divide-y">
               {items.map((item) => (
                 <li
                   key={item.id}
                   className={`flex items-center gap-1 rounded-lg px-2 py-2 ${selectedId === item.conceptId ? 'bg-gg-selection' : ''}`}
                 >
                   <button
-                    className="min-w-0 flex-1 rounded-lg py-2 text-left hover:text-gg-accent"
+                    className="hover:text-gg-accent min-w-0 flex-1 rounded-lg py-2 text-left"
                     aria-current={selectedId === item.conceptId ? 'page' : undefined}
                     title={item.title}
                     onClick={() => onOpen({ conceptId: item.conceptId })}

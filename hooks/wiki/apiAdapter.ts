@@ -62,9 +62,10 @@ export const wikiApiAdapter: WikiAdapter = {
       )
     ).data
   },
-  list(q, cursor, signal) {
+  list(q, cursor, signal, tag) {
     const query = new URLSearchParams({ q, limit: '20' })
     if (cursor) query.set('cursor', cursor)
+    if (tag) query.set('tag', tag)
     return request(
       `/api/wiki?${query}`,
       z.object({

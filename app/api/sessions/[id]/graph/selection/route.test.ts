@@ -1,3 +1,4 @@
+vi.mock('@/lib/tags/classify', () => ({ scheduleTags: vi.fn(async () => 0) }))
 import { randomUUID } from 'node:crypto'
 import { beforeEach, afterEach, it, expect, vi } from 'vitest'
 import { prisma } from '@/lib/db'

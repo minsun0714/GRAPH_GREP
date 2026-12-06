@@ -1,3 +1,4 @@
+import { scheduleTags } from '@/lib/tags/classify'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { waitUntil } from '@vercel/functions'
@@ -194,6 +195,9 @@ export async function POST(req: Request, { params }: Params) {
 
   // waitUntil: 응답 후 Vercel 함수 수명 내에서 실행 보장
   waitUntil(runWikiJob(newJob.id))
+  await scheduleTags(userId, [conceptId])
 
   return NextResponse.json({ data: toWikiJobDto(newJob) }, { status: 202 })
 }
+
+export const maxDuration = 300

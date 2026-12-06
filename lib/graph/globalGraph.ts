@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { topicWhere } from '@/lib/tags/model'
 import { prisma } from '@/lib/db'
 import { computeWikiTargetForNodes } from '@/lib/wiki/target'
 import { graphEdgeSchema } from '@/hooks/graph/contracts'
@@ -7,12 +8,12 @@ import type { Graph, GraphEdge } from '@/types/api'
 const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex')
 
 /** A read-only, complete snapshot. Never merge Concept identities during reads. */
-export async function getGlobalGraph(userId: string, query: string): Promise<Graph> {
+export async function getGlobalGraph(userId: string, query: string, tag = ''): Promise<Graph> {
   return prisma.$transaction(
     async (db) => {
       const [concepts, relations] = await Promise.all([
         db.concept.findMany({
-          where: { userId, savedAt: { not: null } },
+          where: { userId, savedAt: { not: null }, ...topicWhere(tag) },
           orderBy: { id: 'asc' },
           include: {
             wikiJobs: {

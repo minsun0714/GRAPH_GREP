@@ -9,6 +9,11 @@ let sessionIds: string[]
 let conceptIds: string[]
 
 test.beforeEach(async ({ context }) => {
+  // Graph/wiki regression tests do not call a live model for automatic topic backfill.
+  await context.route('**/api/tags/classify', (route) =>
+    route.fulfill({ status: 202, json: { accepted: 0 } })
+  )
+
   const user = await prisma.user.create({
     data: { email: `global-ui-${randomUUID()}@example.invalid`, name: '그래프 테스트' },
   })

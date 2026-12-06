@@ -67,7 +67,11 @@ export function graphErrorMessage(error: unknown): string {
 }
 
 export const globalGraphApiAdapter: GlobalGraphAdapter = {
-  graph: (query, signal) =>
-    request(`/api/graph?q=${encodeURIComponent(query)}`, graphSchema, { signal }),
+  graph: (query, signal, tag) =>
+    request(
+      `/api/graph?q=${encodeURIComponent(query)}${tag ? `&tag=${encodeURIComponent(tag)}` : ''}`,
+      graphSchema,
+      { signal }
+    ),
   concept: (id, signal) => request(conceptPath(id), conceptSchema, { signal }),
 }

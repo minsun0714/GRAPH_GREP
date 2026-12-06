@@ -1,12 +1,36 @@
 'use client'
+import Image from 'next/image'
 import Link from 'next/link'
 import type { Ref } from 'react'
 import Button from '@/components/ui/Button'
 import ChatIcon from '@/components/chat/ChatIcon'
 import { ErrorToast } from '@/components/ui/Toast'
 import { useWorkspaceNavigation } from '@/hooks/useWorkspaceNavigation'
+const AVATAR_COLORS = [
+  '#F44336',
+  '#E91E63',
+  '#9C27B0',
+  '#3F51B5',
+  '#2196F3',
+  '#009688',
+  '#4CAF50',
+  '#FF9800',
+  '#795548',
+]
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/)
+  if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+  return name[0]?.toUpperCase() ?? '?'
+}
+function getAvatarColor(name: string): string {
+  let hash = 0
+  for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) & 0x7fffffff
+  return AVATAR_COLORS[hash % AVATAR_COLORS.length]
+}
+
 type WorkspaceHeaderProps = {
   name: string
+  image?: string
   isSigningOut: boolean
   logoutError: string
   onLogout: () => Promise<void>
@@ -22,6 +46,7 @@ type WorkspaceHeaderProps = {
 }
 export default function WorkspaceHeader({
   name,
+  image,
   isSigningOut,
   logoutError,
   onLogout,
@@ -105,9 +130,25 @@ export default function WorkspaceHeader({
           ))}
         </nav>
         <div className="ml-auto flex min-w-0 items-center gap-1 pr-4">
-          <span className="text-gg-muted hidden max-w-32 truncate text-sm sm:block" title={name}>
-            {name}
-          </span>
+          {image ? (
+            <Image
+              src={image}
+              alt={name}
+              title={name}
+              width={32}
+              height={32}
+              className="size-8 shrink-0 rounded-full object-cover"
+            />
+          ) : (
+            <div
+              style={{ backgroundColor: getAvatarColor(name) }}
+              className="flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white"
+              title={name}
+              aria-label={name}
+            >
+              {getInitials(name)}
+            </div>
+          )}
           <Button
             variant="quiet"
             disabled={isSigningOut}

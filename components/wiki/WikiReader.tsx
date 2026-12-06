@@ -1,4 +1,5 @@
 'use client'
+import { useEffect, useRef } from 'react'
 import ChatIcon from '@/components/chat/ChatIcon'
 import { useWikiLibraryContext } from '@/hooks/useWikiLibrary'
 import Link from 'next/link'
@@ -9,7 +10,7 @@ import { useWikiSourceNavigation } from '@/hooks/useWikiSourceNavigation'
 import type { WikiAdapter, WikiSelection } from '@/hooks/wiki/contracts'
 import Select from '@/components/ui/Select'
 import Button from '@/components/ui/Button'
-import { ErrorToast } from '@/components/ui/Toast'
+import { ErrorToast, useToast } from '@/components/ui/Toast'
 import Spinner from '@/components/ui/Spinner'
 import MarkdownMessage from '@/components/chat/MarkdownMessage'
 import WikiSourceButton from './WikiSourceButton'
@@ -47,6 +48,20 @@ export default function WikiReader({
     ...(model.wiki?.sources ?? []),
     ...(model.wiki?.sections.flatMap((section) => section.sources) ?? []),
   ])
+  const { show } = useToast()
+  const prevJobStatus = useRef<string | null>(null)
+  useEffect(() => {
+    const status = model.job?.status ?? null
+    if (status === 'completed' && prevJobStatus.current !== 'completed') {
+      const message =
+        model.job?.result === 'unchanged'
+          ? '내용은 그대로 유지하고 출처를 연결했어요.'
+          : '위키 정리를 마쳤어요.'
+      show(message, 'info')
+    }
+    prevJobStatus.current = status
+  }, [model.job?.status, model.job?.result, show])
+
   const wiki = model.wiki
   const sources = model.concept?.sources ?? wiki?.sources ?? []
   const selectedSource = sources.find((source) => source.sessionId === selection.sessionId)
@@ -143,6 +158,19 @@ export default function WikiReader({
           className="relative min-h-0 flex-1 overflow-y-auto px-6 py-8 md:px-8"
         >
           <div className="mx-auto max-w-3xl">
+            {!!wiki?.tags?.length && (
+              <ul
+                aria-label="위키 주제"
+                className="text-gg-muted mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm leading-6"
+              >
+                {wiki.tags.map((tag, index) => (
+                  <li key={tag.id} className="flex min-w-0 items-baseline gap-2">
+                    {index > 0 && <span aria-hidden="true">·</span>}
+                    <span className="wrap-anywhere">{tag.name}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
             {model.loading && (
               <div className="flex justify-center py-6">
                 <Spinner label="위키를 불러오고 있어요…" />
@@ -160,10 +188,6 @@ export default function WikiReader({
             <div role="status" aria-live="polite" className="text-gg-muted mt-5 text-sm leading-7">
               {model.busy &&
                 '대화를 바탕으로 위키를 정리하고 있어요. 다른 페이지로 이동해도 작업은 계속돼요.'}
-              {model.job?.status === 'completed' &&
-                (model.job.result === 'unchanged'
-                  ? '내용은 그대로 유지하고 출처를 연결했어요.'
-                  : '위키 정리를 마쳤어요.')}
               {failed && '위키를 완성하지 못했어요. 기존 내용은 그대로예요. 다시 시도할 수 있어요.'}
             </div>
             {wiki && failed && (
@@ -249,9 +273,6 @@ export default function WikiReader({
                 className={`mt-10 scroll-mt-6 rounded-xl p-4 outline-offset-4 md:p-5 ${section.stableKey === wiki.target.sectionKey ? 'bg-gg-selection' : ''}`}
               >
                 <h3 className="mb-4 text-xl leading-8 font-semibold">{section.heading}</h3>
-                {section.stableKey === wiki.target.sectionKey && (
-                  <p className="text-gg-accent mb-4 text-xs font-medium">현재 선택한 관련 문단</p>
-                )}
                 <div className="text-base leading-8 break-words">
                   <MarkdownMessage content={section.content} />
                 </div>

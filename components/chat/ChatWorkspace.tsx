@@ -22,8 +22,8 @@ export function useChatWorkspace() {
   if (!context) throw new Error('Chat workspace is missing')
   return context
 }
-type ChatWorkspaceProps = { userId: string; name: string; children: ReactNode }
-export default function ChatWorkspace({ userId, name, children }: ChatWorkspaceProps) {
+type ChatWorkspaceProps = { userId: string; name: string; image?: string; children: ReactNode }
+export default function ChatWorkspace({ userId, name, image, children }: ChatWorkspaceProps) {
   const pathname = usePathname()
   const isGlobalGraph = pathname === '/graph'
   const isWiki = pathname === '/wiki' || pathname.startsWith('/wiki/')
@@ -113,6 +113,7 @@ export default function ChatWorkspace({ userId, name, children }: ChatWorkspaceP
         <div inert={mobileOpen || undefined}>
           <WorkspaceHeader
             name={name}
+            image={image}
             isSigningOut={isSigningOut}
             logoutError={logoutError}
             onLogout={handleLogout}

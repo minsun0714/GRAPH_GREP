@@ -1,4 +1,5 @@
 'use client'
+import { useSearchParams, usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/client'
@@ -8,13 +9,19 @@ import type { GraphView } from './graph/layout'
 
 export function useGlobalGraph(adapter: GlobalGraphAdapter = globalGraphApiAdapter) {
   const client = useQueryClient()
+  const params = useSearchParams()
+  const pathname = usePathname()
+  const tag = params.get('tag') ?? ''
+  const urlQuery = params.get('q') ?? ''
   const saved = client.getQueryData<{ query: string; selectedId: string | null; view: GraphView }>([
     'global-graph-view',
   ])
-  const [query, setQuery] = useState(saved?.query ?? '')
-  const [search, setSearch] = useState(saved?.query.trim() ?? '')
+  const [draft, setDraft] = useState({ url: urlQuery, value: urlQuery })
+  if (draft.url !== urlQuery) setDraft({ url: urlQuery, value: urlQuery })
+  const query = draft.url === urlQuery ? draft.value : urlQuery
+  const search = urlQuery.trim()
   const [graph, setGraph] = useState<Graph | null>(
-    () => client.getQueryData(queryKeys.globalGraph(saved?.query.trim() ?? '')) ?? null
+    () => client.getQueryData(queryKeys.globalGraph(search, tag)) ?? null
   )
   const [selectedId, setSelectedId] = useState<string | null>(saved?.selectedId ?? null)
   const [canvasReady, setCanvasReady] = useState(Boolean(graph?.nodes.length))
@@ -23,9 +30,9 @@ export function useGlobalGraph(adapter: GlobalGraphAdapter = globalGraphApiAdapt
   const validQuery = [...query].length <= 100
   const selected = graph?.nodes.find(({ id }) => id === selectedId)
   const result = useQuery({
-    queryKey: queryKeys.globalGraph(search),
+    queryKey: queryKeys.globalGraph(search, tag),
     queryFn: async ({ signal }) => {
-      const next = await adapter.graph(search, signal)
+      const next = await adapter.graph(search, signal, tag)
       if (!signal.aborted) {
         // Retain the last successful canvas during errors and cancelled searches.
         setGraph((previous) => (previous?.revision === next.revision ? previous : next))
@@ -59,9 +66,15 @@ export function useGlobalGraph(adapter: GlobalGraphAdapter = globalGraphApiAdapt
 
   useEffect(() => {
     if (!validQuery) return
-    const timer = setTimeout(() => setSearch(query.trim()), 250)
+    if (query === urlQuery) return
+    const timer = setTimeout(() => {
+      const next = new URLSearchParams(window.location.search)
+      if (query.trim()) next.set('q', query.trim())
+      else next.delete('q')
+      window.history.replaceState(null, '', `${pathname}${next.size ? `?${next}` : ''}`)
+    }, 250)
     return () => clearTimeout(timer)
-  }, [query, validQuery])
+  }, [query, validQuery, urlQuery, pathname])
   useEffect(() => {
     const handleResume = () => {
       if (document.visibilityState === 'visible') handleRefresh()
@@ -83,7 +96,7 @@ export function useGlobalGraph(adapter: GlobalGraphAdapter = globalGraphApiAdapt
     })
   }
   function handleQuery(value: string) {
-    setQuery(value)
+    setDraft({ url: urlQuery, value })
     remember(value)
   }
   function handleSelect(id: string) {
@@ -103,6 +116,7 @@ export function useGlobalGraph(adapter: GlobalGraphAdapter = globalGraphApiAdapt
     query,
     handleQuery,
     search,
+    tag,
     graph,
     loading,
     error,
@@ -119,5 +133,9 @@ export function useGlobalGraph(adapter: GlobalGraphAdapter = globalGraphApiAdapt
       remember(query, null)
     },
     handleRefresh,
+    clearFilters: () => {
+      setDraft({ url: urlQuery, value: '' })
+      window.history.pushState(null, '', pathname)
+    },
   }
 }

@@ -22,7 +22,16 @@ async function buildWiki(
   const wiki = await prisma.wiki.findFirst({
     where: { id: wikiId, userId },
     include: {
-      concept: { select: { canonicalName: true } },
+      concept: {
+        select: {
+          canonicalName: true,
+          tags: {
+            where: { tag: { userId } },
+            select: { tag: { select: { id: true, name: true } } },
+            orderBy: { tag: { name: 'asc' } },
+          },
+        },
+      },
       sections: {
         orderBy: { order: 'asc' },
         include: {
@@ -81,6 +90,7 @@ async function buildWiki(
     id: wiki.id,
     conceptId,
     title: wiki.concept.canonicalName,
+    tags: wiki.concept.tags.map(({ tag }) => tag),
     updatedAt: wiki.updatedAt.toISOString(),
     revision,
     sections,

@@ -26,6 +26,7 @@ model User {
   extractions      Extraction[]
   wikis            Wiki[]
   wikiJobs         WikiJob[]
+  tags             Tag[]
 }
 
 model Account {
@@ -149,6 +150,11 @@ model Concept {
   userId        String
   canonicalName String   @db.VarChar(100)
   savedAt       DateTime?
+  tagStatus     String @default("none") // none|pending|running|completed|failed
+  tagAttempts   Int @default(0)
+  tagRunId      String?
+  tagUpdatedAt  DateTime @default(now())
+  tags          ConceptTag[]
   description   String   @default("") @db.VarChar(2000)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
@@ -351,4 +357,24 @@ model IdempotencyKey {
 
   @@unique([userId, method, path, key])
   @@index([expiresAt])
+}
+
+// User-owned vocabulary; normalizedName is NFKC + collapsed spaces + lowercase.
+model Tag {
+  id String @id @default(cuid())
+  userId String
+  name String @db.VarChar(40)
+  normalizedName String @db.VarChar(40)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  concepts ConceptTag[]
+  @@unique([userId, normalizedName])
+}
+
+model ConceptTag {
+  conceptId String
+  tagId String
+  concept Concept @relation(fields: [conceptId], references: [id], onDelete: Cascade)
+  tag Tag @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  @@id([conceptId, tagId])
+  @@index([tagId])
 }

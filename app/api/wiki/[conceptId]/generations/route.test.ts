@@ -1,3 +1,4 @@
+vi.mock('@/lib/tags/classify', () => ({ scheduleTags: vi.fn(async () => 0) }))
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { POST } from './route'
 import { prisma } from '@/lib/db'

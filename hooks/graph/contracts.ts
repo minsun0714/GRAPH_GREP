@@ -78,6 +78,6 @@ export interface GraphAdapter {
 }
 
 export interface GlobalGraphAdapter {
-  graph(query: string, signal?: AbortSignal): Promise<Graph>
+  graph(query: string, signal?: AbortSignal, tag?: string): Promise<Graph>
   concept(conceptId: string, signal?: AbortSignal): Promise<Concept>
 }

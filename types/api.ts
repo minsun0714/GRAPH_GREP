@@ -165,6 +165,7 @@ export type WikiSectionDto = {
 }
 
 export type Wiki = WikiSummary & {
+  tags?: { id: string; name: string }[]
   revision: string
   sections: WikiSectionDto[]
   sources: Source[]

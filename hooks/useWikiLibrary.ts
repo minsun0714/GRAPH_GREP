@@ -30,18 +30,20 @@ export function useWikiLibrary(userId: string) {
   }
   const selectedId = pathname.startsWith('/wiki/') ? decodeURIComponent(pathname.slice(6)) : ''
   const q = search.get('q') ?? ''
+  const tag = search.get('tag') ?? ''
   const storageScope = `wiki-library:${userId}`
   useEffect(() => {
     if (selectedId) {
       const next = new URLSearchParams()
       if (search.get('sessionId')) next.set('sessionId', search.get('sessionId')!)
       if (q) next.set('q', q)
+      if (tag) next.set('tag', tag)
       try {
         localStorage.setItem(`${storageScope}:last`, `${pathname}${next.size ? `?${next}` : ''}`)
       } catch {
         /* Storage can be unavailable. */
       }
-    } else if (!q) {
+    } else if (!q && !tag) {
       try {
         const saved = safeWorkspacePath(localStorage.getItem(`${storageScope}:last`))
         if (saved?.startsWith('/wiki/')) router.replace(saved, { scroll: false })
@@ -49,14 +51,18 @@ export function useWikiLibrary(userId: string) {
         /* The unselected library remains usable. */
       }
     }
-  }, [pathname, selectedId, q, search, storageScope, router])
+  }, [pathname, selectedId, q, tag, search, storageScope, router])
   function handleOpen(selection: WikiSelection) {
     handleHideList()
+    const filters = new URLSearchParams()
+    if (q) filters.set('q', q)
+    if (tag) filters.set('tag', tag)
     const url = new URL(
-      wikiHref(selection, `/wiki${q ? `?q=${encodeURIComponent(q)}` : ''}`),
+      wikiHref(selection, `/wiki${filters.size ? `?${filters}` : ''}`),
       'https://workspace.invalid'
     )
     if (q) url.searchParams.set('q', q)
+    if (tag) url.searchParams.set('tag', tag)
     router.push(`${url.pathname}${url.search}`, { scroll: false })
   }
   return {

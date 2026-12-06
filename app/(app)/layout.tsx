@@ -16,6 +16,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         key={session.user.id}
         userId={session.user.id}
         name={session.user.name ?? '학습자'}
+        image={session.user.image ?? undefined}
       >
         {children}
       </ChatWorkspace>

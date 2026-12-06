@@ -13,7 +13,7 @@ export function useWikiNavigation() {
   const returnTo = safeWorkspacePath(search.get('from')) ?? '/wiki'
   let returnLabel = '위키 목록으로 돌아가기'
   if (returnTo.startsWith('/chat')) returnLabel = '대화로 돌아가기'
-  if (returnTo === '/graph') returnLabel = '전체 그래프로 돌아가기'
+  if (returnTo.split('?')[0] === '/graph') returnLabel = '전체 그래프로 돌아가기'
   return {
     current,
     returnTo,

@@ -11,6 +11,11 @@ let sessions: string[] = []
 let messages: string[] = []
 let concepts: string[] = []
 test.beforeEach(async ({ context }) => {
+  // Graph/wiki regression tests do not call a live model for automatic topic backfill.
+  await context.route('**/api/tags/classify', (route) =>
+    route.fulfill({ status: 202, json: { accepted: 0 } })
+  )
+
   userId = (
     await prisma.user.create({
       data: { email: `global-wiki-${randomUUID()}@example.invalid`, name: '통합 검증' },
@@ -586,9 +591,12 @@ test('wiki library keeps reader during server search, paginates, restores list/r
   await expect(page.getByRole('heading', { name: '위키를 선택해 주세요' })).toBeVisible()
   const library = page.getByRole('complementary', { name: '위키 탐색 목록' })
   await expect(library.getByRole('button', { name: /^Library / })).toHaveCount(20)
-  await library.getByRole('button', { name: '위키 더 보기' }).click()
+  // The development overlay can cover the bottom-left button; exercise its keyboard action.
+  await library.getByRole('button', { name: '위키 더 보기' }).focus()
+  await page.keyboard.press('Enter')
   await expect(library.getByRole('button', { name: /^Library / })).toHaveCount(25)
-  await library.getByRole('button', { name: /^React$/ }).click()
+  await library.getByRole('button', { name: /^React$/ }).focus()
+  await page.keyboard.press('Enter')
   await expect(page.getByRole('region', { name: '기본 문단', exact: true })).toBeVisible()
   const listScroll = library.getByLabel('위키 목록 스크롤')
   await listScroll.evaluate((element) => {
@@ -644,7 +652,8 @@ test('wiki library keeps reader during server search, paginates, restores list/r
   await library.getByRole('searchbox', { name: '위키 검색' }).fill('React')
   await library.getByRole('searchbox', { name: '위키 검색' }).press('Enter')
   await expect(library.getByRole('searchbox', { name: '위키 검색' })).toBeFocused()
-  await library.getByRole('button', { name: /^React$/ }).click()
+  await library.getByRole('button', { name: /^React$/ }).focus()
+  await page.keyboard.press('Enter')
   await page.getByRole('button', { name: '위키 메뉴', exact: true }).click()
   await page.getByRole('menuitem', { name: '지식 삭제', exact: true }).click()
   await page.getByRole('checkbox', { name: '모든 세션에 적용되는 것을 확인했어요.' }).check()

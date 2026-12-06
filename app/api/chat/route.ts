@@ -342,10 +342,18 @@ async function handleRetryChat(
           { status: 409 }
         )
       }
-      await prisma.$transaction(async (tx) => {
-        await tx.generation.update({ where: { id: activeGen.id }, data: { status: 'failed', errorCode: 'STALE_STREAMING' } })
-        await tx.learningSession.update({ where: { id: ls.id }, data: { activeGenerationId: null } })
-      }).catch(() => {})
+      await prisma
+        .$transaction(async (tx) => {
+          await tx.generation.update({
+            where: { id: activeGen.id },
+            data: { status: 'failed', errorCode: 'STALE_STREAMING' },
+          })
+          await tx.learningSession.update({
+            where: { id: ls.id },
+            data: { activeGenerationId: null },
+          })
+        })
+        .catch(() => {})
     }
   }
 
@@ -397,10 +405,18 @@ async function handleNormalChat(
           { status: 409 }
         )
       }
-      await prisma.$transaction(async (tx) => {
-        await tx.generation.update({ where: { id: activeGen.id }, data: { status: 'failed', errorCode: 'STALE_STREAMING' } })
-        await tx.learningSession.update({ where: { id: ls.id }, data: { activeGenerationId: null } })
-      }).catch(() => {})
+      await prisma
+        .$transaction(async (tx) => {
+          await tx.generation.update({
+            where: { id: activeGen.id },
+            data: { status: 'failed', errorCode: 'STALE_STREAMING' },
+          })
+          await tx.learningSession.update({
+            where: { id: ls.id },
+            data: { activeGenerationId: null },
+          })
+        })
+        .catch(() => {})
     }
   }
 
@@ -477,14 +493,22 @@ async function streamGenerationResponse(params: {
     // 경합 패배: 직전에 만든 generation을 취소하고 기존 generation 반환
     await prisma
       .$transaction(async (tx) => {
-        await tx.generation.update({ where: { id: gen.id }, data: { status: 'cancelled', errorCode: 'DUPLICATE_REQUEST' } })
-        await tx.learningSession.update({ where: { id: ls.id }, data: { activeGenerationId: null } })
+        await tx.generation.update({
+          where: { id: gen.id },
+          data: { status: 'cancelled', errorCode: 'DUPLICATE_REQUEST' },
+        })
+        await tx.learningSession.update({
+          where: { id: ls.id },
+          data: { activeGenerationId: null },
+        })
       })
       .catch(() => {})
 
     const winner = await prisma.idempotencyKey
       .findUnique({
-        where: { userId_method_path_key: { userId, method: 'POST', path: '/api/chat', key: idempKey } },
+        where: {
+          userId_method_path_key: { userId, method: 'POST', path: '/api/chat', key: idempKey },
+        },
       })
       .catch(() => null)
     const ref = winner?.resourceRef as { id: string } | null
@@ -504,7 +528,11 @@ async function streamGenerationResponse(params: {
     async start(controller) {
       // enqueue 실패(연결 단절)는 무시 — DB 작업은 계속 진행
       const tryEnqueue = (s: string) => {
-        try { controller.enqueue(encoder.encode(s)) } catch { /* client disconnected */ }
+        try {
+          controller.enqueue(encoder.encode(s))
+        } catch {
+          /* client disconnected */
+        }
       }
 
       // accepted 이벤트

@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import TopicSelect from '@/components/tags/TopicSelect'
 import Link from 'next/link'
 import Button from '@/components/ui/Button'
 import { ErrorToast } from '@/components/ui/Toast'
@@ -54,12 +55,15 @@ export default function GlobalGraph({ adapter, onOpenWiki }: GlobalGraphProps) {
         validQuery={model.validQuery}
         onQuery={model.handleQuery}
       />
+      <div className="absolute top-4 right-4 left-[4.5rem] z-20">
+        <TopicSelect dark />
+      </div>
       <div aria-live="polite" className="sr-only">
         {model.loading
           ? '그래프 갱신 중…'
           : `${model.graph?.nodes.length ?? 0}개 개념 · ${model.graph?.edges.length ?? 0}개 관계`}
       </div>
-      <div className="absolute top-4 right-4 z-10 max-w-[calc(100%-5rem)]">
+      <div className="absolute top-20 right-4 z-10 max-w-[calc(100%-5rem)]">
         <ErrorToast error={model.error} />
         {model.error && (
           <div className="border-gg-border rounded-xl border bg-white p-4 text-sm">
@@ -114,15 +118,15 @@ export default function GlobalGraph({ adapter, onOpenWiki }: GlobalGraphProps) {
           {empty && (
             <div className="bg-gg-ground absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
               <h2 className="text-lg font-medium">
-                {model.search ? '일치하는 개념이 없어요' : '아직 추가한 개념이 없어요'}
+                {model.search || model.tag ? '일치하는 개념이 없어요' : '아직 추가한 개념이 없어요'}
               </h2>
               <p className="text-gg-muted max-w-sm text-sm leading-7">
-                {model.search
-                  ? '다른 이름이나 별칭으로 검색해 보세요.'
+                {model.search || model.tag
+                  ? '다른 검색어나 주제로 찾아보세요.'
                   : '대화의 그래프에서 남기고 싶은 개념을 선택해 추가해 보세요.'}
               </p>
-              {model.search ? (
-                <Button variant="secondary" onClick={() => model.handleQuery('')}>
+              {model.search || model.tag ? (
+                <Button variant="secondary" onClick={model.clearFilters}>
                   전체 개념 보기
                 </Button>
               ) : (

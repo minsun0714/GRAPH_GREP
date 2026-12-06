@@ -15,6 +15,7 @@ export const wikiSummarySchema = z.object({
   updatedAt: z.string(),
 })
 export const wikiSchema: z.ZodType<Wiki> = wikiSummarySchema.extend({
+  tags: z.array(z.object({ id: z.string(), name: z.string() })).optional(),
   revision: z.string(),
   sections: z.array(
     z.object({
@@ -47,7 +48,8 @@ export interface WikiAdapter {
   list(
     q: string,
     cursor?: string,
-    signal?: AbortSignal
+    signal?: AbortSignal,
+    tag?: string
   ): Promise<{ data: WikiSummary[]; page: { nextCursor: string | null } }>
   generate(selection: WikiSelection, key: string): Promise<WikiJob>
   job(id: string, signal?: AbortSignal): Promise<WikiJob>

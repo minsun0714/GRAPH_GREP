@@ -38,14 +38,6 @@ export const serverDraftAdapter: GuestDraftAdapter = {
     // Tab-local edits take precedence over the cookie shared by all browser tabs.
     if (local) return local
     if (data.status === 'sent') return null
-    return {
-      question: data.question,
-      intent: data.intent,
-      exampleOpen: false,
-      selectedId: null,
-      readingWiki: false,
-      panel: 'conversation',
-      scrollTop: 0,
-    } satisfies GuestDraft
+    return { question: data.question, intent: data.intent } satisfies GuestDraft
   },
 }

@@ -1,3 +1,4 @@
+import { scheduleTags } from '@/lib/tags/classify'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { waitUntil } from '@vercel/functions'
@@ -73,6 +74,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     })
     if (!saved)
       return NextResponse.json({ error: '대화 또는 개념을 찾을 수 없어요.' }, { status: 404 })
+    await scheduleTags(userId, saved.conceptIds)
     // Parallel jobs are independently claimed; a failure never removes committed knowledge.
     waitUntil(
       Promise.all(
@@ -85,3 +87,5 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     return NextResponse.json({ error: '추가하지 못했어요. 다시 시도해 주세요.' }, { status: 500 })
   }
 }
+
+export const maxDuration = 300
