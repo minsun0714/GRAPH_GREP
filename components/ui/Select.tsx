@@ -66,7 +66,7 @@ export default function Select({
   const help = error || description
   return (
     <div className={`min-w-0 ${className}`}>
-      <label htmlFor={triggerId} className="mb-2 block text-sm font-medium text-[var(--gg-muted)]">
+      <label htmlFor={triggerId} className="text-gg-muted mb-2 block text-sm font-medium">
         {label}
         {required && <span aria-hidden="true"> *</span>}
       </label>
@@ -81,12 +81,12 @@ export default function Select({
           id={triggerId}
           aria-invalid={Boolean(error)}
           aria-describedby={help ? helpId : undefined}
-          className={`group flex min-h-12 w-full items-center gap-3 rounded-lg border bg-white px-4 py-3 text-base text-[var(--gg-text)] transition-colors hover:border-[var(--gg-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gg-accent)] disabled:cursor-not-allowed disabled:bg-[var(--gg-ground)] disabled:text-[var(--gg-muted)] data-[placeholder]:text-[var(--gg-muted)] data-[state=open]:border-[var(--gg-accent)] motion-reduce:transition-none ${error ? 'border-[#a33c36]' : 'border-[var(--gg-border)]'}`}
+          className={`group text-gg-text hover:border-gg-accent focus-visible:outline-gg-accent disabled:bg-gg-ground disabled:text-gg-muted data-[placeholder]:text-gg-muted data-[state=open]:border-gg-accent flex min-h-12 w-full items-center gap-3 rounded-lg border bg-white px-4 py-3 text-base transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed motion-reduce:transition-none ${error ? 'border-gg-error' : 'border-gg-border'}`}
         >
           <span className="min-w-0 flex-1 truncate text-left">
             <SelectPrimitive.Value placeholder={empty ? emptyLabel : placeholder} />
           </span>
-          <SelectPrimitive.Icon className="shrink-0 text-[var(--gg-muted)] transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none">
+          <SelectPrimitive.Icon className="text-gg-muted shrink-0 transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none">
             <Chevron />
           </SelectPrimitive.Icon>
         </SelectPrimitive.Trigger>
@@ -97,9 +97,9 @@ export default function Select({
             collisionPadding={12}
             collisionBoundary={portalContainer ?? undefined}
             align="start"
-            className="gg-system z-50 max-h-[min(20rem,var(--radix-select-content-available-height))] w-[var(--radix-select-trigger-width)] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-[var(--gg-border)] bg-white p-1 text-[var(--gg-text)]"
+            className="gg-system border-gg-border text-gg-text z-50 max-h-[min(20rem,var(--radix-select-content-available-height))] w-[var(--radix-select-trigger-width)] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border bg-white p-1"
           >
-            <SelectPrimitive.ScrollUpButton className="flex h-8 items-center justify-center bg-white text-[var(--gg-muted)]">
+            <SelectPrimitive.ScrollUpButton className="text-gg-muted flex h-8 items-center justify-center bg-white">
               <Chevron up />
             </SelectPrimitive.ScrollUpButton>
             <SelectPrimitive.Viewport>
@@ -108,7 +108,7 @@ export default function Select({
                 <SelectItem key={option.value} {...option} />
               ))}
             </SelectPrimitive.Viewport>
-            <SelectPrimitive.ScrollDownButton className="flex h-8 items-center justify-center bg-white text-[var(--gg-muted)]">
+            <SelectPrimitive.ScrollDownButton className="text-gg-muted flex h-8 items-center justify-center bg-white">
               <Chevron />
             </SelectPrimitive.ScrollDownButton>
           </SelectPrimitive.Content>
@@ -118,7 +118,7 @@ export default function Select({
         <p
           id={helpId}
           role={error ? 'alert' : undefined}
-          className={`mt-2 text-sm leading-6 ${error ? 'text-[#a33c36]' : 'text-[var(--gg-muted)]'}`}
+          className={`mt-2 text-sm leading-6 ${error ? 'text-gg-error' : 'text-gg-muted'}`}
         >
           {help}
         </p>
@@ -132,10 +132,10 @@ function SelectItem({ value, label, disabled }: SelectOption) {
       value={value}
       disabled={disabled}
       textValue={label}
-      className="relative flex min-h-11 cursor-pointer items-center rounded-lg py-3 pr-10 pl-3 text-sm leading-6 wrap-anywhere whitespace-normal outline-none! select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-45 data-[highlighted]:bg-[var(--gg-ground)] data-[highlighted]:outline-none data-[state=checked]:bg-[var(--gg-selection)] data-[state=checked]:font-medium data-[state=checked]:text-[var(--gg-accent)]"
+      className="data-[highlighted]:bg-gg-ground data-[state=checked]:bg-gg-selection data-[state=checked]:text-gg-accent relative flex min-h-11 cursor-pointer items-center rounded-lg py-3 pr-10 pl-3 text-sm leading-6 wrap-anywhere whitespace-normal outline-none! select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-45 data-[highlighted]:outline-none data-[state=checked]:font-medium"
     >
       <SelectPrimitive.ItemText>{label}</SelectPrimitive.ItemText>
-      <SelectPrimitive.ItemIndicator className="absolute right-3 flex items-center text-[var(--gg-accent)]">
+      <SelectPrimitive.ItemIndicator className="text-gg-accent absolute right-3 flex items-center">
         <svg
           aria-hidden="true"
           width="16"

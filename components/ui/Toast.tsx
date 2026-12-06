@@ -48,14 +48,20 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           <div
             key={t.id}
             role="alert"
-            className={`pointer-events-auto flex items-center gap-3 rounded-xl px-5 py-3 text-sm font-medium shadow-lg ${
-              t.kind === 'error' ? 'bg-[#1a1a1a] text-white' : 'bg-[#1a1a1a] text-white'
-            }`}
+            className="bg-gg-toast pointer-events-auto flex items-center gap-3 rounded-xl px-5 py-3 text-sm font-medium text-white shadow-lg"
           >
             {t.kind === 'error' && (
-              <span aria-hidden="true" className="text-[#f87171]">
-                ✕
-              </span>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                className="size-4 shrink-0 text-red-400"
+              >
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
             )}
             {t.message}
           </div>

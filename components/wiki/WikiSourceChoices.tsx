@@ -19,12 +19,12 @@ export default function WikiSourceChoices({
   const choices = [{ sessionId: '', sessionTitle: '기본 문단 보기' }, ...unique]
   return (
     <fieldset disabled={disabled}>
-      <legend className="mb-2 text-sm font-medium text-[var(--gg-muted)]">출처 대화</legend>
-      <div className="max-h-[40dvh] space-y-1 overflow-y-auto rounded-xl border border-[var(--gg-border)] p-1">
+      <legend className="text-gg-muted mb-2 text-sm font-medium">출처 대화</legend>
+      <div className="border-gg-border max-h-[40dvh] space-y-1 overflow-y-auto rounded-xl border p-1">
         {choices.map((choice) => (
           <label
             key={choice.sessionId}
-            className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg px-3 py-3 text-sm leading-6 hover:bg-[var(--gg-ground)] has-checked:bg-[var(--gg-selection)] has-checked:text-[var(--gg-accent)] has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-[var(--gg-accent)]"
+            className="hover:bg-gg-ground has-checked:bg-gg-selection has-checked:text-gg-accent has-focus-visible:outline-gg-accent flex min-h-12 cursor-pointer items-center gap-3 rounded-lg px-3 py-3 text-sm leading-6 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2"
           >
             <input
               type="radio"
@@ -32,7 +32,7 @@ export default function WikiSourceChoices({
               value={choice.sessionId}
               checked={value === choice.sessionId}
               onChange={() => onChange(choice.sessionId)}
-              className="size-4 shrink-0 accent-[var(--gg-accent)]"
+              className="accent-gg-accent size-4 shrink-0"
             />
             <span className="min-w-0 break-words">{choice.sessionTitle}</span>
           </label>

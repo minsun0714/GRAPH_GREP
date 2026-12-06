@@ -85,7 +85,7 @@ export default function WikiList({
             )}
           </form>
           {tooLong && (
-            <p id="wiki-search-help" className="mt-2 text-xs text-[#a33c36]">
+            <p id="wiki-search-help" className="text-gg-error mt-2 text-xs">
               검색어는 100자까지 입력할 수 있어요.
             </p>
           )}

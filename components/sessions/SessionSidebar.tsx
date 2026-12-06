@@ -157,7 +157,7 @@ export default function SessionSidebar(props: SessionSidebarProps) {
             <Button
               disabled={saving}
               type="submit"
-              className={target?.action === 'delete' ? 'bg-[#a33c36] hover:bg-[#86312c]' : ''}
+              className={target?.action === 'delete' ? 'bg-gg-error hover:bg-gg-error/85' : ''}
             >
               {saving ? '처리 중…' : '확인'}
             </Button>

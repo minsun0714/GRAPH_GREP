@@ -111,7 +111,7 @@ export default function ChatWorkspace({ userId, name, children }: ChatWorkspaceP
     <ChatContext.Provider value={chat}>
       <div
         style={{ '--sidebar-width': `${resize.width}px` } as CSSProperties}
-        className="gg-system flex h-dvh min-h-0 flex-col bg-white text-[var(--gg-text)]"
+        className="gg-system text-gg-text flex h-dvh min-h-0 flex-col bg-white"
       >
         <a
           href={skipTarget}
@@ -145,13 +145,13 @@ export default function ChatWorkspace({ userId, name, children }: ChatWorkspaceP
               ref={sidebarRef}
               aria-label="대화 목록"
               style={{ '--sidebar-width': `${resize.width}px` } as CSSProperties}
-              className={`relative flex shrink-0 flex-col border-r border-[var(--gg-border)] bg-[var(--gg-ground)] ${mobileOpen ? 'fixed! inset-y-0 left-0 z-30 w-72 max-w-[85vw]' : 'hidden'} ${isExpanded ? 'md:flex md:w-[var(--sidebar-width)]' : 'md:flex md:w-14'}`}
+              className={`border-gg-border bg-gg-ground relative flex shrink-0 flex-col border-r ${mobileOpen ? 'fixed! inset-y-0 left-0 z-30 w-72 max-w-[85vw]' : 'hidden'} ${isExpanded ? 'md:flex md:w-[var(--sidebar-width)]' : 'md:flex md:w-14'}`}
             >
               <div className="flex min-h-16 shrink-0 items-center justify-between px-3 md:hidden">
                 <span className="text-xl font-bold tracking-tight">GraphGrep.</span>
                 <button
                   type="button"
-                  className="flex size-11 items-center justify-center rounded-lg text-[var(--gg-muted)] hover:bg-white"
+                  className="text-gg-muted flex size-11 items-center justify-center rounded-lg hover:bg-white"
                   aria-label="대화 목록 접기"
                   onClick={handleClose}
                 >
@@ -186,7 +186,7 @@ export default function ChatWorkspace({ userId, name, children }: ChatWorkspaceP
           )}
           <div className="flex min-w-0 flex-1 flex-col" inert={mobileOpen || undefined}>
             {!isWorkspacePage && (
-              <div className="flex min-h-18 shrink-0 items-center gap-3 border-b border-[var(--gg-border)] px-4 md:px-8">
+              <div className="border-gg-border flex min-h-18 shrink-0 items-center gap-3 border-b px-4 md:px-8">
                 <h1 className="min-w-0 flex-1 truncate text-base font-semibold">{pageTitle}</h1>
               </div>
             )}
@@ -221,7 +221,7 @@ export default function ChatWorkspace({ userId, name, children }: ChatWorkspaceP
                   <div
                     role="group"
                     aria-label="학습 화면 선택"
-                    className="flex shrink-0 gap-2 border-b border-[var(--gg-border)] px-4 py-2 xl:hidden"
+                    className="border-gg-border flex shrink-0 gap-2 border-b px-4 py-2 xl:hidden"
                   >
                     <Button
                       variant={graphUI.mobilePanel === 'chat' ? 'primary' : 'quiet'}
@@ -248,7 +248,7 @@ export default function ChatWorkspace({ userId, name, children }: ChatWorkspaceP
                   <div
                     className={
                       hasGraph
-                        ? `${graphUI.mobilePanel === 'graph' ? 'flex' : 'hidden'} min-h-0 w-full flex-col border-l border-[var(--gg-border)] xl:flex xl:w-[44%] xl:min-w-80`
+                        ? `${graphUI.mobilePanel === 'graph' ? 'flex' : 'hidden'} border-gg-border min-h-0 w-full flex-col border-l xl:flex xl:w-[44%] xl:min-w-80`
                         : 'hidden'
                     }
                   >

@@ -7,12 +7,12 @@ export default function MessageBubble({ role, content, temporary = false }: Mess
   return (
     <article aria-label={role === 'user' ? '내 질문' : 'AI 답변'} className="py-6 first:pt-2">
       <h2
-        className={`mb-3 text-sm font-semibold ${role === 'assistant' ? 'text-[var(--gg-accent)]' : 'text-[var(--gg-muted)]'}`}
+        className={`mb-3 text-sm font-semibold ${role === 'assistant' ? 'text-gg-accent' : 'text-gg-muted'}`}
       >
         {role === 'user' ? '나' : 'GraphGrep'}
       </h2>
       <div
-        className={`text-[1rem] leading-8 wrap-anywhere ${role === 'user' ? 'rounded-xl bg-[var(--gg-ground)] px-5 py-4' : ''}`}
+        className={`text-base leading-8 wrap-anywhere ${role === 'user' ? 'bg-gg-ground rounded-xl px-5 py-4' : ''}`}
       >
         {role === 'assistant' ? (
           <MarkdownMessage content={content} />
@@ -20,9 +20,7 @@ export default function MessageBubble({ role, content, temporary = false }: Mess
           <div className="whitespace-pre-wrap">{content}</div>
         )}
       </div>
-      {temporary && (
-        <p className="mt-2 text-xs text-[var(--gg-muted)]">생성 중 · 아직 저장되지 않은 답변</p>
-      )}
+      {temporary && <p className="text-gg-muted mt-2 text-xs">생성 중 · 아직 저장되지 않은 답변</p>}
     </article>
   )
 }

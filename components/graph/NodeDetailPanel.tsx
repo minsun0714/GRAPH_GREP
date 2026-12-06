@@ -22,7 +22,7 @@ export default function NodeDetailPanel({
   return (
     <section
       aria-label="선택한 개념"
-      className="max-h-[45%] shrink-0 overflow-y-auto border-t border-[var(--gg-border)] bg-white p-5"
+      className="border-gg-border max-h-[45%] shrink-0 overflow-y-auto border-t bg-white p-5"
     >
       <div className="flex items-start justify-between gap-3">
         <h3 className="min-w-0 text-lg font-semibold wrap-anywhere">{node.name}</h3>
@@ -33,15 +33,13 @@ export default function NodeDetailPanel({
       <p className="mt-2 text-sm leading-6 wrap-anywhere whitespace-pre-wrap">
         {node.description || '등록된 개념 설명이 없어요.'}
       </p>
-      <p className="mt-3 text-sm text-[var(--gg-muted)]">
+      <p className="text-gg-muted mt-3 text-sm">
         {node.wikiTarget
           ? '연결된 위키가 있어요. 그래프에서 개념을 선택하면 바로 읽을 수 있어요.'
           : '아직 작성된 위키가 없어요.'}
       </p>
       {editor.detail && (
-        <p className="mt-2 text-xs text-[var(--gg-muted)]">
-          연결된 출처 {editor.detail.sources.length}개
-        </p>
+        <p className="text-gg-muted mt-2 text-xs">연결된 출처 {editor.detail.sources.length}개</p>
       )}
       <ErrorToast error={!editor.mode ? editor.error : null} />
       {!editor.mode && editor.error && (
@@ -70,7 +68,7 @@ export default function NodeDetailPanel({
         onClick={(e) => {
           if (e.target === e.currentTarget) editor.handleClose()
         }}
-        className="m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl bg-white p-6 text-[var(--gg-text)] shadow-xl backdrop:bg-black/30"
+        className="text-gg-text m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl bg-white p-6 shadow-xl backdrop:bg-black/30"
       >
         <form
           onSubmit={(event) => {
@@ -81,7 +79,7 @@ export default function NodeDetailPanel({
           <h2 id="concept-dialog-title" className="text-xl font-semibold">
             {deleting ? '모든 대화에서 이 개념을 삭제할까요?' : '개념 수정'}
           </h2>
-          <p id="concept-dialog-impact" className="mt-3 text-sm leading-6 text-[var(--gg-muted)]">
+          <p id="concept-dialog-impact" className="text-gg-muted mt-3 text-sm leading-6">
             {deleting
               ? '이 대화에서만 숨기는 것이 아니에요. 모든 세션의 개념 연결, 관계, 해당 위키와 출처가 삭제돼요. 되돌릴 수 없어요.'
               : '개념명과 설명은 이 개념을 사용하는 모든 세션과 전체 그래프에 반영돼요.'}
@@ -95,7 +93,7 @@ export default function NodeDetailPanel({
                   value={editor.name}
                   onChange={(event) => editor.handleName(event.target.value)}
                   disabled={editor.busy}
-                  className="mt-2 w-full rounded-lg border border-[var(--gg-border)] p-3"
+                  className="border-gg-border mt-2 w-full rounded-lg border p-3"
                 />
               </label>
               <label className="block text-sm">
@@ -105,10 +103,10 @@ export default function NodeDetailPanel({
                   value={editor.description}
                   onChange={(event) => editor.handleDescription(event.target.value)}
                   disabled={editor.busy}
-                  className="mt-2 w-full rounded-lg border border-[var(--gg-border)] p-3"
+                  className="border-gg-border mt-2 w-full rounded-lg border p-3"
                 />
               </label>
-              <p className="text-xs text-[var(--gg-muted)]">개념명 1–100자 · 설명 최대 2,000자</p>
+              <p className="text-gg-muted text-xs">개념명 1–100자 · 설명 최대 2,000자</p>
             </div>
           )}
           <label className="mt-5 flex items-start gap-3 text-sm leading-6">

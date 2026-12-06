@@ -25,20 +25,20 @@ const ALIASES: Record<string, string> = {
   xml: 'markup',
 }
 const COLORS: Record<string, string> = {
-  comment: 'text-[#68766f]',
-  prolog: 'text-[#68766f]',
-  keyword: 'text-[#8051a1]',
-  boolean: 'text-[#8051a1]',
-  string: 'text-[#187353]',
-  'attr-value': 'text-[#187353]',
-  function: 'text-[#23649b]',
-  'class-name': 'text-[#23649b]',
-  number: 'text-[#a14d22]',
-  constant: 'text-[#a14d22]',
-  operator: 'text-[#8b4256]',
-  tag: 'text-[#8b4256]',
-  property: 'text-[#23649b]',
-  'attr-name': 'text-[#8051a1]',
+  comment: 'text-gg-syn-comment',
+  prolog: 'text-gg-syn-comment',
+  keyword: 'text-gg-syn-keyword',
+  boolean: 'text-gg-syn-keyword',
+  string: 'text-gg-syn-string',
+  'attr-value': 'text-gg-syn-string',
+  function: 'text-gg-syn-function',
+  'class-name': 'text-gg-syn-function',
+  number: 'text-gg-syn-number',
+  constant: 'text-gg-syn-number',
+  operator: 'text-gg-syn-operator',
+  tag: 'text-gg-syn-operator',
+  property: 'text-gg-syn-function',
+  'attr-name': 'text-gg-syn-keyword',
 }
 function renderTokens(tokens: string | Prism.Token | (string | Prism.Token)[]): ReactNode {
   if (typeof tokens === 'string') return tokens
@@ -63,16 +63,16 @@ export default function CodeBlock({ code, language = '' }: CodeBlockProps) {
   if (status === 'copied') label = '복사됨'
   if (status === 'failed') label = '복사 실패 · 다시 시도'
   return (
-    <div className="my-5 max-w-full overflow-hidden rounded-xl border border-[#dce4df] bg-white">
-      <div className="flex min-h-11 items-center justify-between gap-3 border-b border-[#dce4df] bg-white px-4">
-        <span className="truncate font-mono text-xs font-medium text-[#42594c]">
+    <div className="border-gg-code-border my-5 max-w-full overflow-hidden rounded-xl border bg-white">
+      <div className="border-gg-code-border flex min-h-11 items-center justify-between gap-3 border-b bg-white px-4">
+        <span className="text-gg-code-btn truncate font-mono text-xs font-medium">
           {language || '코드'}
         </span>
         <button
           type="button"
           onClick={handleCopy}
           aria-label="코드 복사"
-          className="flex min-h-11 shrink-0 items-center gap-2 rounded px-2 text-xs font-medium text-[#42594c] hover:bg-[#dce7df] focus-visible:outline-2 focus-visible:outline-[var(--gg-accent)]"
+          className="text-gg-code-btn hover:bg-gg-code-btn-hover focus-visible:outline-gg-accent flex min-h-11 shrink-0 items-center gap-2 rounded px-2 text-xs font-medium focus-visible:outline-2"
         >
           <svg
             width="14"
@@ -92,7 +92,7 @@ export default function CodeBlock({ code, language = '' }: CodeBlockProps) {
       <pre
         tabIndex={0}
         aria-label="코드 블록"
-        className="max-w-full overflow-x-auto p-5 text-sm leading-7 whitespace-pre text-[#283d32] selection:bg-[#cfe5d8] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--gg-accent)]"
+        className="text-gg-code-text selection:bg-gg-code-select focus-visible:outline-gg-accent max-w-full overflow-x-auto p-5 text-sm leading-7 whitespace-pre focus-visible:outline-2 focus-visible:-outline-offset-2"
       >
         <code>{highlighted}</code>
       </pre>

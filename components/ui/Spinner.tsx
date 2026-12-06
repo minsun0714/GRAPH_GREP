@@ -7,7 +7,7 @@ export default function Spinner({ label = '불러오는 중…', size = 'md' }: 
     <div role="status" className="flex items-center justify-center gap-2">
       <svg
         aria-hidden="true"
-        className={`text-[var(--gg-accent)] motion-safe:animate-spin ${size === 'sm' ? 'size-4' : 'size-5'}`}
+        className={`text-gg-accent motion-safe:animate-spin ${size === 'sm' ? 'size-4' : 'size-5'}`}
         viewBox="0 0 24 24"
         fill="none"
       >

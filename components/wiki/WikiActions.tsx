@@ -49,7 +49,7 @@ export default function WikiActions({
             actions.handleToggle()
           }
         }}
-        className="flex size-11 items-center justify-center rounded-lg text-[var(--gg-muted)] hover:bg-[var(--gg-ground)]"
+        className="text-gg-muted hover:bg-gg-ground flex size-11 items-center justify-center rounded-lg"
       >
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
           <circle cx="12" cy="5" r="1.7" />
@@ -63,11 +63,11 @@ export default function WikiActions({
           role="menu"
           aria-label="위키 메뉴"
           onKeyDown={actions.handleMenuKey}
-          className="absolute top-full right-0 z-30 mt-1 w-64 max-w-[calc(100vw-2rem)] rounded-xl border border-[var(--gg-border)] bg-white p-1 text-sm"
+          className="border-gg-border absolute top-full right-0 z-30 mt-1 w-64 max-w-[calc(100vw-2rem)] rounded-xl border bg-white p-1 text-sm"
         >
           <button
             role="menuitem"
-            className="min-h-11 w-full rounded-lg px-3 text-left hover:bg-[var(--gg-ground)] focus:bg-[var(--gg-ground)]"
+            className="hover:bg-gg-ground focus:bg-gg-ground min-h-11 w-full rounded-lg px-3 text-left"
             onClick={() => actions.handleAction('read')}
           >
             다른 대화 기준으로 읽기
@@ -75,16 +75,16 @@ export default function WikiActions({
           <button
             role="menuitem"
             disabled={busy}
-            className="min-h-11 w-full rounded-lg px-3 text-left hover:bg-[var(--gg-ground)] focus:bg-[var(--gg-ground)] disabled:opacity-50"
+            className="hover:bg-gg-ground focus:bg-gg-ground min-h-11 w-full rounded-lg px-3 text-left disabled:opacity-50"
             onClick={() => actions.handleAction('update')}
           >
             대화로 내용 보완하기
           </button>
-          <div role="separator" className="my-1 border-t border-[var(--gg-border)]" />
+          <div role="separator" className="border-gg-border my-1 border-t" />
           <button
             role="menuitem"
             disabled={busy}
-            className="min-h-11 w-full rounded-lg px-3 text-left text-[#a33c36] hover:bg-[var(--gg-ground)] focus:bg-[var(--gg-ground)] disabled:opacity-50"
+            className="text-gg-error hover:bg-gg-ground focus:bg-gg-ground min-h-11 w-full rounded-lg px-3 text-left disabled:opacity-50"
             onClick={() => actions.handleAction('delete')}
           >
             위키 삭제
@@ -101,7 +101,7 @@ export default function WikiActions({
         onClick={(e) => {
           if (e.target === e.currentTarget) actions.handleClose()
         }}
-        className="m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl border border-[var(--gg-border)] bg-white p-6 text-[var(--gg-text)] backdrop:bg-black/30"
+        className="border-gg-border text-gg-text m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl border bg-white p-6 backdrop:bg-black/30"
       >
         <h2 id={titleId} className="text-xl font-semibold">
           {heading}
@@ -136,11 +136,9 @@ export default function WikiActions({
                   disabled={actions.pending}
                 />
               ) : (
-                <p className="text-sm leading-7 text-[var(--gg-muted)]">
-                  남아 있는 출처 대화가 없어요.
-                </p>
+                <p className="text-gg-muted text-sm leading-7">남아 있는 출처 대화가 없어요.</p>
               ))}
-            <p className="mt-3 text-sm leading-6 text-[var(--gg-muted)]">
+            <p className="text-gg-muted mt-3 text-sm leading-6">
               {actions.action === 'read'
                 ? '선택한 대화와 관련된 문단으로 이동해요. 내용은 바뀌지 않아요.'
                 : '선택한 대화를 바탕으로 기존 위키 내용을 보완해요.'}

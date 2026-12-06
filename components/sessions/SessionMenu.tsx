@@ -56,7 +56,7 @@ export default function SessionMenu({ title, onAction }: SessionMenuProps) {
         <button
           role="menuitem"
           onClick={() => menu.handleAction('delete')}
-          className="min-h-11 w-full rounded-lg px-3 text-left text-[#a33c36] hover:bg-[var(--gg-ground)] focus:bg-[var(--gg-ground)]"
+          className="text-gg-error hover:bg-gg-ground focus:bg-gg-ground min-h-11 w-full rounded-lg px-3 text-left"
         >
           삭제
         </button>

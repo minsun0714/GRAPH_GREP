@@ -60,8 +60,8 @@ export default function KnowledgeGraph({
   const edges = createFlowEdges(graph, positions)
   return (
     <div className="flex min-h-36 flex-1 flex-col">
-      <div className="order-last flex flex-wrap items-center justify-between gap-2 border-t border-[var(--gg-border)] px-5 py-2">
-        <span className="text-xs text-[var(--gg-muted)]">점선은 추론한 관계</span>
+      <div className="border-gg-border order-last flex flex-wrap items-center justify-between gap-2 border-t px-5 py-2">
+        <span className="text-gg-muted text-xs">점선은 추론한 관계</span>
         <GraphNavigation
           disabled={!instance}
           onZoomIn={() => {

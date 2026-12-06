@@ -8,6 +8,34 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-gg-ground: var(--gg-ground);
+  --color-gg-text: var(--gg-text);
+  --color-gg-muted: var(--gg-muted);
+  --color-gg-border: var(--gg-border);
+  --color-gg-accent: var(--gg-accent);
+  --color-gg-accent-hover: var(--gg-accent-hover);
+  --color-gg-selection: var(--gg-selection);
+  --color-gg-selection-bg: var(--gg-selection-bg);
+  --color-gg-action: var(--gg-action);
+  --color-gg-action-hover: var(--gg-action-hover);
+  --color-gg-edge: var(--gg-edge);
+  --color-gg-error: var(--gg-error);
+  --color-gg-error-bg: var(--gg-error-bg);
+  --color-gg-warning: var(--gg-warning);
+  --color-gg-warning-bg: var(--gg-warning-bg);
+  --color-gg-toast: var(--gg-toast);
+  --color-gg-code-bg: var(--gg-code-bg);
+  --color-gg-code-border: var(--gg-code-border);
+  --color-gg-code-text: var(--gg-code-text);
+  --color-gg-code-btn: var(--gg-code-btn);
+  --color-gg-code-btn-hover: var(--gg-code-btn-hover);
+  --color-gg-code-select: var(--gg-code-select);
+  --color-gg-syn-comment: var(--gg-syn-comment);
+  --color-gg-syn-keyword: var(--gg-syn-keyword);
+  --color-gg-syn-string: var(--gg-syn-string);
+  --color-gg-syn-function: var(--gg-syn-function);
+  --color-gg-syn-number: var(--gg-syn-number);
+  --color-gg-syn-operator: var(--gg-syn-operator);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -23,7 +51,7 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-/* GraphGrep: light-first design-system prototype. */
+/* GraphGrep design system */
 .gg-system {
   --gg-ground: #f7f8f6;
   --gg-text: #202724;
@@ -32,6 +60,31 @@ body {
   --gg-accent: #147d70;
   --gg-accent-hover: #10665c;
   --gg-selection: #e7f3ef;
+  --gg-selection-bg: #c6e6dd;
+  --gg-action: #202024;
+  --gg-action-hover: #38383f;
+  --gg-edge: #76887f;
+  --gg-node-edge: #8c9f94;
+  --gg-edge-label: #485b51;
+  --gg-graph-dot: #d5ded7;
+  --gg-scrollbar: #b3c4bc;
+  --gg-toast: #1a1a1a;
+  --gg-error: #a33c36;
+  --gg-error-bg: #faedec;
+  --gg-warning: #805b19;
+  --gg-warning-bg: #fbf0db;
+  --gg-code-bg: #f4f7f5;
+  --gg-code-border: #dce4df;
+  --gg-code-text: #283d32;
+  --gg-code-btn: #42594c;
+  --gg-code-btn-hover: #dce7df;
+  --gg-code-select: #cfe5d8;
+  --gg-syn-comment: #68766f;
+  --gg-syn-keyword: #8051a1;
+  --gg-syn-string: #187353;
+  --gg-syn-function: #23649b;
+  --gg-syn-number: #a14d22;
+  --gg-syn-operator: #8b4256;
   font-family:
     'Pretendard',
     -apple-system,
@@ -42,11 +95,11 @@ body {
   color-scheme: light;
   accent-color: var(--gg-accent);
   caret-color: var(--gg-accent);
-  scrollbar-color: #b3c4bc var(--gg-ground);
+  scrollbar-color: var(--gg-scrollbar) var(--gg-ground);
 }
 .gg-system ::selection {
-  background: #c6e6dd;
-  color: #202724;
+  background: var(--gg-selection-bg);
+  color: var(--gg-text);
 }
 .gg-system :focus-visible {
   outline: 2px solid var(--gg-accent);
@@ -68,7 +121,7 @@ body {
 }
 .gg-graph {
   background-color: var(--gg-ground);
-  background-image: radial-gradient(#d5ded7 1px, transparent 1px);
+  background-image: radial-gradient(var(--gg-graph-dot) 1px, transparent 1px);
   background-size: 20px 20px;
 }
 .gg-node-0 {
@@ -117,33 +170,7 @@ body {
   }
 }
 
-/* The composer border supplies the textarea focus indicator. */
+/* Composer textarea: focus communicated via parent focus-within border */
 .gg-system textarea:focus-visible {
   outline: none;
-}
-
-/* v0.2 review scope: /design-system only. Production retains v0.1. */
-.gg-system.gg-modern {
-  --gg-ground: #fafafa;
-  --gg-text: #18181b;
-  --gg-muted: #61616b;
-  --gg-border: #e4e4e7;
-  --gg-accent: #087f73;
-  --gg-accent-hover: #06675e;
-  --gg-selection: #edf8f5;
-  --gg-action: #202024;
-  --gg-action-hover: #38383f;
-  --gg-edge: #b8b8c0;
-  --gg-warning: #855409;
-  --gg-warning-bg: #fff8e8;
-  --gg-error: #b42332;
-  --gg-error-bg: #fff0f1;
-  scrollbar-color: #b8b8c0 var(--gg-ground);
-}
-.gg-modern ::selection {
-  background: #d4eee8;
-  color: #18181b;
-}
-.gg-modern .gg-graph {
-  background-image: radial-gradient(#d4d4d8 1px, transparent 1px);
 }
