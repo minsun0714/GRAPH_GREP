@@ -78,6 +78,7 @@ export default function ChatInterface() {
       {(state.messages.length > 0 || state.partial) && (
         <MessageList
           key={chat.scope}
+          scope={chat.scope}
           messages={state.messages}
           partial={state.partial}
           hasMore={Boolean(state.cursor)}

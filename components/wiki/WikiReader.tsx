@@ -1,5 +1,7 @@
 'use client'
 import Link from 'next/link'
+import { useId } from 'react'
+import { useWikiContext } from '@/hooks/useWikiContext'
 import { useWikiReader } from '@/hooks/useWikiReader'
 import { useWikiAnchor } from '@/hooks/useWikiAnchor'
 import { useWikiSourceNavigation } from '@/hooks/useWikiSourceNavigation'
@@ -13,6 +15,8 @@ type WikiReaderProps = {
   adapter: WikiAdapter
   visible: boolean
   visit: number
+  returnLabel?: string
+  recoveryPath?: string
   onClose: () => void
   onList: () => void
 }
@@ -22,14 +26,29 @@ export default function WikiReader({
   visible,
   visit,
   onClose,
+  returnLabel = '대화로 돌아가기',
+  recoveryPath = '/wiki',
   onList,
 }: WikiReaderProps) {
   const model = useWikiReader(selection, adapter)
-  const ref = useWikiAnchor(model.wiki?.target.sectionKey, model.wiki?.revision, visible, visit)
-  const navigation = useWikiSourceNavigation(visit, ref)
+  const sourceId = useId()
+  const { handleChooseSource } = useWikiContext()
+  const ref = useWikiAnchor(
+    model.wiki?.target.sectionKey,
+    model.wiki?.revision,
+    visible,
+    visit,
+    `${selection.conceptId}:${selection.sessionId ?? ''}`
+  )
+  const navigation = useWikiSourceNavigation(visit, ref, [
+    ...(model.wiki?.sources ?? []),
+    ...(model.wiki?.sections.flatMap((section) => section.sources) ?? []),
+  ])
   const wiki = model.wiki
+  const sources = model.concept?.sources ?? wiki?.sources ?? []
+  const selectedSource = sources.find((source) => source.sessionId === selection.sessionId)
   const failed = model.job?.status === 'failed'
-  let action = wiki ? '이 대화로 보완하기' : '위키 만들기'
+  let action = wiki ? '선택한 대화로 보완하기' : '위키 만들기'
   if (model.busy) action = '위키 정리 중…'
   if (failed) action = '위키 다시 시도'
   return (
@@ -46,15 +65,15 @@ export default function WikiReader({
           aria-label="위키 탐색"
           className="shrink-0 border-b border-[var(--gg-border)] px-6 py-3 md:px-8"
         >
-          <div className="-ml-3 flex flex-wrap gap-2">
+          <div className="mx-auto flex max-w-3xl flex-wrap gap-2">
             <Button variant="quiet" onClick={onClose}>
-              대화로 돌아가기
+              {returnLabel}
             </Button>
             <Button variant="quiet" onClick={onList}>
               내 위키
             </Button>
           </div>
-          <h2 className="mt-2 text-xl leading-8 font-semibold break-words">
+          <h2 className="mx-auto mt-2 max-w-3xl text-2xl leading-9 font-semibold break-words">
             {wiki?.title ?? model.concept?.name ?? '개념 위키'}
           </h2>
         </nav>
@@ -64,7 +83,7 @@ export default function WikiReader({
           aria-label="위키 본문"
           className="relative min-h-0 flex-1 overflow-y-auto px-6 py-8 md:px-8"
         >
-          <div className="mx-auto max-w-[70ch]">
+          <div className="mx-auto max-w-3xl">
             {model.loading && (
               <p role="status" className="text-[var(--gg-muted)]">
                 위키를 불러오고 있어요…
@@ -79,8 +98,8 @@ export default function WikiReader({
               <div className="mt-6">
                 <p className="text-base leading-8">{model.concept?.description}</p>
                 <p className="mt-6 text-sm leading-7 text-[var(--gg-muted)]">
-                  아직 위키가 없어요. 이 대화에서 배운 내용을 문단으로 정리하고 출처와 함께 보관할
-                  수 있어요.
+                  아직 위키가 없어요. 아래에서 출처 대화를 선택하면 배운 내용을 정리하고 출처와 함께
+                  보관할 수 있어요.
                 </p>
               </div>
             )}
@@ -90,7 +109,7 @@ export default function WikiReader({
               className="mt-5 text-sm leading-7 text-[var(--gg-muted)]"
             >
               {model.busy &&
-                '대화를 바탕으로 위키를 정리하고 있어요. 대화로 돌아가도 작업은 계속돼요.'}
+                '대화를 바탕으로 위키를 정리하고 있어요. 다른 페이지로 이동해도 작업은 계속돼요.'}
               {model.job?.status === 'completed' &&
                 (model.job.result === 'unchanged'
                   ? '내용은 그대로 유지하고 출처를 연결했어요.'
@@ -106,7 +125,7 @@ export default function WikiReader({
                 {model.authExpired && (
                   <Link
                     className="underline"
-                    href={`/login?intent=restore&returnTo=${encodeURIComponent(selection.sessionId ? `/chat/${selection.sessionId}` : '/chat')}`}
+                    href={`/login?intent=restore&returnTo=${encodeURIComponent(recoveryPath)}`}
                   >
                     다시 로그인
                   </Link>
@@ -114,23 +133,61 @@ export default function WikiReader({
               </div>
             )}
             {selection.sessionId && (wiki || model.missing) && (
-              <Button
-                className="mt-4"
-                variant={wiki ? 'secondary' : 'primary'}
-                disabled={model.busy || model.authExpired}
-                onClick={() => void model.handleGenerate()}
-              >
-                {action}
-              </Button>
+              <div className="mt-4">
+                <p className="text-sm text-[var(--gg-muted)]">
+                  선택한 출처: {selectedSource?.sessionTitle ?? '대화 확인 중…'}
+                </p>
+                <Button
+                  className="mt-4"
+                  variant={wiki ? 'secondary' : 'primary'}
+                  disabled={model.busy || model.authExpired}
+                  onClick={() => void model.handleGenerate()}
+                >
+                  {action}
+                </Button>
+              </div>
             )}
-            {wiki && !selection.sessionId && (
-              <p className="mt-4 text-sm text-[var(--gg-muted)]">
-                내용을 보완하려면 관련 대화의 그래프에서 이 개념을 선택해 주세요.
-              </p>
+            {(wiki || model.missing) && (
+              <details
+                className="mt-6 rounded-xl border border-[var(--gg-border)] p-4"
+                open={model.missing || undefined}
+              >
+                <summary className="min-h-8 cursor-pointer font-medium">
+                  {wiki ? '다른 출처로 읽기 · 내용 보완' : '출처 대화 선택'}
+                </summary>
+                {sources.length > 0 ? (
+                  <div className="mt-3">
+                    <label htmlFor={sourceId} className="block text-sm text-[var(--gg-muted)]">
+                      문단을 찾거나 보완할 대화
+                    </label>
+                    <select
+                      id={sourceId}
+                      value={selection.sessionId ?? ''}
+                      disabled={model.busy}
+                      onChange={(event) => handleChooseSource(event.target.value)}
+                      className="mt-2 min-h-11 w-full rounded-lg border border-[var(--gg-border)] bg-white px-3 text-base"
+                    >
+                      <option value="">대화를 선택해 주세요</option>
+                      {sources.map((source) => (
+                        <option key={source.sessionId} value={source.sessionId}>
+                          {source.sessionTitle}
+                        </option>
+                      ))}
+                    </select>
+                    <p className="mt-3 text-sm leading-6 text-[var(--gg-muted)]">
+                      대화를 선택하면 관련 문단으로 이동해요. 내용은 보완 버튼을 눌러야 바뀌어요.
+                    </p>
+                  </div>
+                ) : (
+                  <p className="mt-3 text-sm leading-7 text-[var(--gg-muted)]">
+                    남아 있는 출처 대화가 없어요. 개념과 작성된 내용은 그대로 보관돼요.
+                  </p>
+                )}
+              </details>
             )}
             {wiki?.sections.length === 0 && (
               <p className="mt-8 text-[var(--gg-muted)]">
-                아직 정리된 문단이 없어요. 관련 대화에서 위키 만들기를 요청해 주세요.
+                아직 정리된 문단이 없어요. 위에서 출처 대화를 선택하고 내용을 보완해 주세요.
               </p>
             )}
             {wiki?.sections.map((section) => (
@@ -139,7 +196,7 @@ export default function WikiReader({
                 data-section-key={section.stableKey}
                 tabIndex={-1}
                 aria-label={section.heading}
-                className={`mt-10 scroll-mt-6 rounded-xl p-5 outline-offset-4 ${section.stableKey === wiki.target.sectionKey ? 'bg-[var(--gg-selection)]' : ''}`}
+                className={`mt-10 scroll-mt-6 rounded-xl p-4 outline-offset-4 md:p-5 ${section.stableKey === wiki.target.sectionKey ? 'bg-[var(--gg-selection)]' : ''}`}
               >
                 <h3 className="mb-4 text-xl leading-8 font-semibold">{section.heading}</h3>
                 {section.stableKey === wiki.target.sectionKey && (
@@ -173,10 +230,10 @@ export default function WikiReader({
       </div>
       {navigation.source && (
         <WikiSource
+          returnLabel={returnLabel}
           source={navigation.source}
           onBack={navigation.handleBack}
           onClose={() => {
-            navigation.handleBack()
             onClose()
           }}
         />

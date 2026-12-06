@@ -6,8 +6,18 @@ import { useWikiAnchor } from '@/hooks/useWikiAnchor'
 import Button from '@/components/ui/Button'
 import MessageBubble from '@/components/chat/MessageBubble'
 import { ChatApiError } from '@/hooks/chat/apiAdapter'
-type WikiSourceProps = { source: Source; onBack: () => void; onClose: () => void }
-export default function WikiSource({ source, onBack, onClose }: WikiSourceProps) {
+type WikiSourceProps = {
+  returnLabel?: string
+  source: Source
+  onBack: () => void
+  onClose: () => void
+}
+export default function WikiSource({
+  source,
+  onBack,
+  onClose,
+  returnLabel = '대화로 돌아가기',
+}: WikiSourceProps) {
   const model = useWikiSource(source)
   const ref = useWikiAnchor(
     source.messageId,
@@ -23,7 +33,7 @@ export default function WikiSource({ source, onBack, onClose }: WikiSourceProps)
           위키로 돌아가기
         </Button>
         <Button variant="quiet" onClick={onClose}>
-          대화로 돌아가기
+          {returnLabel}
         </Button>
       </div>
       <div

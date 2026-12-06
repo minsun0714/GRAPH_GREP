@@ -4,6 +4,7 @@ import Button from '@/components/ui/Button'
 import type { Concept, ConceptSelection, GraphNode } from '@/hooks/graph/contracts'
 
 type GlobalConceptPanelProps = {
+  compact?: boolean
   node: GraphNode
   detail: Concept | null
   error: string
@@ -13,6 +14,7 @@ type GlobalConceptPanelProps = {
 }
 export default function GlobalConceptPanel({
   node,
+  compact = false,
   detail,
   error,
   onClose,
@@ -22,7 +24,7 @@ export default function GlobalConceptPanel({
   return (
     <section
       aria-label="선택한 개념"
-      className="max-h-[40dvh] shrink-0 overflow-y-auto border-t border-[var(--gg-border)] bg-white p-5 lg:max-h-none lg:w-80 lg:border-t-0 lg:border-l"
+      className={`max-h-[40dvh] shrink-0 overflow-y-auto border-t border-[var(--gg-border)] bg-white p-5 ${compact ? '' : 'lg:max-h-none lg:w-80 lg:border-t-0 lg:border-l'}`}
     >
       <div className="flex items-start justify-between gap-3">
         <h2 className="min-w-0 text-lg font-semibold wrap-anywhere">{node.name}</h2>
@@ -65,7 +67,7 @@ export default function GlobalConceptPanel({
             >
               {source.sessionTitle}
             </Link>
-            {node.wikiTarget && onOpenWiki && (
+            {onOpenWiki && (
               <Button
                 variant="quiet"
                 onClick={() =>
@@ -76,7 +78,7 @@ export default function GlobalConceptPanel({
                   })
                 }
               >
-                이 출처의 위키 읽기
+                {node.wikiTarget ? '이 출처의 위키 읽기' : '이 출처로 위키 만들기'}
               </Button>
             )}
           </li>

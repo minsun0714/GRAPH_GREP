@@ -5,6 +5,7 @@ import Button from '@/components/ui/Button'
 import MessageBubble from './MessageBubble'
 
 type MessageListProps = {
+  scope?: string
   messages: Message[]
   partial: string
   hasMore: boolean
@@ -12,13 +13,18 @@ type MessageListProps = {
   onOlder: () => Promise<void>
 }
 export default function MessageList({
+  scope,
   messages,
   partial,
   hasMore,
   loadingMore,
   onOlder,
 }: MessageListProps) {
-  const { scrollRef, showLatest, handleScroll, handleLatest } = useMessageScroll(messages, partial)
+  const { scrollRef, showLatest, handleScroll, handleLatest } = useMessageScroll(
+    messages,
+    partial,
+    scope
+  )
   return (
     <div className="relative min-h-0 flex-1">
       <div

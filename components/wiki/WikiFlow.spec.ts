@@ -252,7 +252,7 @@ test('existing wiki opens directly, explicit update failure and retry, deleted s
   await expect(page.getByRole('region', { name: '상태와 렌더링' })).toBeFocused()
   expect(control.attempts()).toBe(0)
   control.fail(true)
-  await page.getByRole('button', { name: '이 대화로 보완하기' }).click()
+  await page.getByRole('button', { name: '선택한 대화로 보완하기' }).click()
   await expect(page.getByRole('button', { name: '위키 다시 시도' })).toBeEnabled({ timeout: 15000 })
   await expect(page.getByText('상태를 바꾸면 화면을 다시 그려요.', { exact: false })).toBeVisible()
   control.fail(false)
@@ -274,7 +274,7 @@ test('list, pagination, search, empty, delete confirmation and keyboard escape',
 }) => {
   await fixture(page, true)
   await page.goto(`${BASE}/chat/s1`)
-  await page.getByRole('button', { name: '내 위키', exact: true }).click()
+  await page.getByRole('link', { name: '내 위키', exact: true }).click()
   await page.getByRole('button', { name: '위키 더 보기' }).click()
   await expect(page.getByRole('button', { name: '상태 위키 삭제' })).toBeVisible()
   await page.getByRole('searchbox', { name: '위키 검색' }).fill('없음')
@@ -319,7 +319,10 @@ test('polling failure resumes the same job without another generation', async ({
   })
   await page.goto(`${BASE}/chat/s1`)
   await selectNode(page)
-  await page.getByRole('button', { name: '이 대화로 보완하기' }).click()
+  await page.getByRole('button', { name: '선택한 대화로 보완하기' }).click()
+  await expect(page.getByRole('button', { name: '상태 다시 확인' })).toBeVisible()
+  expect(control.attempts()).toBe(1)
+  await page.reload()
   await expect(page.getByRole('button', { name: '상태 다시 확인' })).toBeVisible()
   expect(control.attempts()).toBe(1)
   failPoll = false
@@ -344,7 +347,7 @@ test('list network failure retries, busy deletion preserves document until confi
     return route.fallback()
   })
   await page.goto(`${BASE}/chat/s1`)
-  await page.getByRole('button', { name: '내 위키', exact: true }).click()
+  await page.getByRole('link', { name: '내 위키', exact: true }).click()
   await expect(page.getByRole('button', { name: '목록 다시 불러오기' })).toBeVisible()
   failList = false
   await page.getByRole('button', { name: '목록 다시 불러오기' }).click()
@@ -378,4 +381,20 @@ test('return from a footer source preserves wiki reading position and keyboard f
   await expect(source).toBeFocused()
   await expect.poll(() => scroll.evaluate((element) => element.scrollTop)).toBe(top)
   await page.screenshot({ path: '/tmp/wiki-source-return-desktop.png' })
+})
+
+test('generation continues to refresh the wiki list after leaving the document', async ({
+  page,
+}) => {
+  const control = await fixture(page)
+  await page.goto(`${BASE}/chat/s1`)
+  await page.getByRole('textbox', { name: '질문', exact: true }).fill('React 상태를 설명해 줘')
+  await page.getByRole('button', { name: '전송', exact: true }).click()
+  await expect(page.locator('.react-flow__node')).toBeVisible()
+  await selectNode(page)
+  await page.getByRole('button', { name: '위키 만들기', exact: true }).click()
+  await expect(page).toHaveURL(/\/wiki\/c1/)
+  await page.getByRole('link', { name: '내 위키', exact: true }).click()
+  await expect(page.getByRole('button', { name: /^React .*정리$/ })).toBeVisible({ timeout: 15000 })
+  expect(control.attempts()).toBe(1)
 })

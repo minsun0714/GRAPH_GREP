@@ -7,10 +7,11 @@ import KnowledgeGraph from './KnowledgeGraph'
 import GlobalConceptPanel from './GlobalConceptPanel'
 
 type GlobalGraphProps = {
+  compact?: boolean
   adapter?: GlobalGraphAdapter
   onOpenWiki?: (selection: ConceptSelection) => void
 }
-export default function GlobalGraph({ adapter, onOpenWiki }: GlobalGraphProps) {
+export default function GlobalGraph({ adapter, onOpenWiki, compact = false }: GlobalGraphProps) {
   const model = useGlobalGraph(adapter, onOpenWiki)
   const empty = model.graph && !model.graph.nodes.length && !model.loading && !model.error
   return (
@@ -70,7 +71,7 @@ export default function GlobalGraph({ adapter, onOpenWiki }: GlobalGraphProps) {
           </div>
         )}
       </div>
-      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+      <div className={`flex min-h-0 flex-1 flex-col ${compact ? '' : 'lg:flex-row'}`}>
         <div className="relative flex min-h-40 min-w-0 flex-1 flex-col">
           {model.canvasReady && model.graph && (
             <div
@@ -111,6 +112,7 @@ export default function GlobalGraph({ adapter, onOpenWiki }: GlobalGraphProps) {
         </div>
         {model.selected && (
           <GlobalConceptPanel
+            compact={compact}
             node={model.selected}
             detail={model.detail}
             error={model.detailError}

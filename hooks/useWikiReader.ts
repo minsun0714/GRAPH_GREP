@@ -3,7 +3,9 @@ import { useRef, useState, useEffect } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/client'
 import { WikiApiError, wikiError } from './wiki/apiAdapter'
-import type { WikiAdapter, WikiJob, WikiSelection } from './wiki/contracts'
+import { wikiJobSchema, type WikiAdapter, type WikiJob, type WikiSelection } from './wiki/contracts'
+import { readStored, writeStored } from './chat/storage'
+import { z } from 'zod'
 
 export function useWikiReader(selection: WikiSelection, adapter: WikiAdapter) {
   const client = useQueryClient()
@@ -17,14 +19,32 @@ export function useWikiReader(selection: WikiSelection, adapter: WikiAdapter) {
   const concept = useQuery({
     queryKey: ['wiki-concept', selection.conceptId, selection.sessionId],
     queryFn: ({ signal }) => adapter.concept(selection, signal),
-    enabled: missing,
+    enabled: true,
     retry: false,
   })
-  const [job, setJob] = useState<WikiJob | null>(null)
+  const jobKey = ['wiki-active-job', selection.conceptId, selection.sessionId ?? null]
+  const [job, setJob] = useState<WikiJob | null>(() => client.getQueryData(jobKey) ?? null)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<unknown>(null)
   const lock = useRef(false)
+  const storageKey = `wiki-job:${selection.conceptId}:${selection.sessionId ?? ''}`
   const requestKey = useRef<string | null>(null)
+  const [restoring, setRestoring] = useState(true)
+  useEffect(() => {
+    let cancelled = false
+    async function restore() {
+      await Promise.resolve()
+      requestKey.current = readStored(`${storageKey}:request`, z.string())
+      const stored = readStored(storageKey, wikiJobSchema)
+      if (!cancelled && stored && (stored.status === 'pending' || stored.status === 'running'))
+        setJob(stored)
+      if (!cancelled) setRestoring(false)
+    }
+    void restore()
+    return () => {
+      cancelled = true
+    }
+  }, [storageKey])
   const processed = useRef<string | null>(null)
   const active = job?.status === 'pending' || job?.status === 'running'
   const status = useQuery({
@@ -43,35 +63,59 @@ export function useWikiReader(selection: WikiSelection, adapter: WikiAdapter) {
     )
       return
     processed.current = latest.id
+    client.setQueryData(
+      ['wiki-active-job', selection.conceptId, selection.sessionId ?? null],
+      latest
+    )
     setJob(latest)
     requestKey.current = null
+    writeStored(storageKey, null)
+    writeStored(`${storageKey}:request`, null)
     if (latest.status === 'completed') {
       void client.invalidateQueries({ queryKey: ['wiki', selection.conceptId] })
       void client.invalidateQueries({ queryKey: ['wiki-list'] })
       void client.invalidateQueries({ queryKey: queryKeys.graphs })
       void client.invalidateQueries({ queryKey: queryKeys.concepts })
     }
-  }, [latest, client, selection.conceptId])
+  }, [latest, client, selection.conceptId, selection.sessionId, storageKey])
   async function handleGenerate() {
-    if (!selection.sessionId || lock.current || active) return
+    if (!selection.sessionId || lock.current || active || restoring) return
     lock.current = true
     setSending(true)
     setError(null)
     try {
       requestKey.current ??= crypto.randomUUID()
+      writeStored(`${storageKey}:request`, requestKey.current)
       const next = await adapter.generate(selection, requestKey.current)
+      client.setQueryData<WikiJob[]>(['wiki-job-registry'], (current = []) => [
+        ...current.filter((item) => item.id !== next.id),
+        next,
+      ])
+      writeStored(storageKey, next)
+      client.setQueryData(jobKey, next)
       setJob(next)
+      return next
     } catch (cause) {
       if (cause instanceof WikiApiError && cause.jobId) {
         try {
-          setJob(await adapter.job(cause.jobId))
-          return
+          const recovered = await adapter.job(cause.jobId)
+          client.setQueryData<WikiJob[]>(['wiki-job-registry'], (current = []) => [
+            ...current.filter((item) => item.id !== recovered.id),
+            recovered,
+          ])
+          writeStored(storageKey, recovered)
+          client.setQueryData(jobKey, recovered)
+          setJob(recovered)
+          return recovered
         } catch (failure) {
           setError(failure)
         }
       } else setError(cause)
       // Unknown acceptance reuses the key; terminal rejection permits a new attempt.
-      if (cause instanceof WikiApiError && cause.status < 500) requestKey.current = null
+      if (cause instanceof WikiApiError && cause.status < 500) {
+        requestKey.current = null
+        writeStored(`${storageKey}:request`, null)
+      }
     } finally {
       lock.current = false
       setSending(false)
@@ -84,7 +128,7 @@ export function useWikiReader(selection: WikiSelection, adapter: WikiAdapter) {
     loading: document.isPending || (missing && concept.isPending),
     missing,
     job: latest,
-    busy: sending || active,
+    busy: restoring || sending || active,
     error: failure ? wikiError(failure) : '',
     authExpired: failure instanceof WikiApiError && failure.status === 401,
     handleGenerate,

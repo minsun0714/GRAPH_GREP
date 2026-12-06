@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { NodeChangeset, ReactFlowInstance } from '@xyflow/react'
 import type { Graph } from './graph/contracts'
 import type { ConceptFlowNode, RelationFlowEdge } from './graph/flowTypes'
@@ -34,6 +34,20 @@ export function useGraphPresentation(source: Graph, initialView?: GraphView) {
     ConceptFlowNode,
     RelationFlowEdge
   > | null>(null)
+  const restoredView = useRef(initialView)
+  useEffect(() => {
+    restoredView.current = initialView
+  }, [initialView])
+  // Next's cached route Activity reconnects effects without recreating ReactFlow's
+  // defaultViewport state. Restore the saved camera after its pan/zoom reconnects.
+  useEffect(() => {
+    const viewport = restoredView.current?.viewport
+    if (!instance || !viewport) return
+    const frame = requestAnimationFrame(() => {
+      void instance.setViewport(viewport)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [instance])
   let nodes = state.nodes
   if (state.source !== source) {
     nodes = reconcile(source, state.nodes, initialView)

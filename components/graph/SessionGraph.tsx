@@ -5,6 +5,7 @@ import { useSessionGraph } from '@/hooks/useSessionGraph'
 import { graphApiAdapter } from '@/hooks/graph/apiAdapter'
 import type { ConceptSelection, GraphAdapter } from '@/hooks/graph/contracts'
 import type { GraphView } from '@/hooks/graph/layout'
+import WikiCreateAction from '@/components/wiki/WikiCreateAction'
 import Button from '@/components/ui/Button'
 import KnowledgeGraph from './KnowledgeGraph'
 import NodeDetailPanel from './NodeDetailPanel'
@@ -118,6 +119,17 @@ export default function SessionGraph({
       )}
       {selected && onOpenWiki && (
         <div className="shrink-0 border-t border-[var(--gg-border)] px-5 py-2">
+          {!selected.wikiTarget && (
+            <>
+              <p className="py-2 text-sm leading-6">
+                {selected.description || '아직 작성된 위키가 없어요.'}
+              </p>
+              <WikiCreateAction
+                key={selected.id}
+                selection={{ conceptId: selected.id, sessionId }}
+              />
+            </>
+          )}
           <Button variant="quiet" aria-expanded={showDetails} onClick={handleDetails}>
             개념 정보 관리
           </Button>

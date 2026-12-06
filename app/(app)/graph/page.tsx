@@ -1,5 +1,5 @@
-import GlobalGraph from '@/components/graph/GlobalGraph'
+import GlobalGraphWorkspace from '@/components/graph/GlobalGraphWorkspace'
 
 export default function GlobalGraphPage() {
-  return <GlobalGraph />
+  return <GlobalGraphWorkspace />
 }

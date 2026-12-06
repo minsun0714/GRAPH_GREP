@@ -13,7 +13,7 @@ export function useGraphSelection(
     setSelectedId(id)
     setShowDetails(false)
     const node = graph?.nodes.find((item) => item.id === id)
-    if (node) onOpenWiki?.({ conceptId: id, sessionId, wikiTarget: node.wikiTarget })
+    if (node?.wikiTarget) onOpenWiki?.({ conceptId: id, sessionId, wikiTarget: node.wikiTarget })
   }
   return {
     selected,

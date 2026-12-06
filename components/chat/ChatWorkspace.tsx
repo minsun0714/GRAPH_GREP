@@ -9,12 +9,11 @@ import { useWorkspaceUI } from '@/hooks/useWorkspaceUI'
 import SessionSidebar from '@/components/sessions/SessionSidebar'
 import Button from '@/components/ui/Button'
 import ChatIcon from './ChatIcon'
+import GlobalGraphShell from '@/components/graph/GlobalGraphShell'
 import SessionGraph from '@/components/graph/SessionGraph'
 import { useGraphWorkspace } from '@/hooks/useGraphWorkspace'
+import { useWikiJobMonitor } from '@/hooks/useWikiJobMonitor'
 import { useWikiNavigation } from '@/hooks/useWikiNavigation'
-import { wikiApiAdapter } from '@/hooks/wiki/apiAdapter'
-import WikiReader from '@/components/wiki/WikiReader'
-import WikiList from '@/components/wiki/WikiList'
 
 const ChatContext = createContext<ChatWorkspaceModel | null>(null)
 export function useChatWorkspace() {
@@ -24,11 +23,28 @@ export function useChatWorkspace() {
 }
 type ChatWorkspaceProps = { userId: string; name: string; children: ReactNode }
 export default function ChatWorkspace({ userId, name, children }: ChatWorkspaceProps) {
-  const isGlobalGraph = usePathname() === '/graph'
+  const pathname = usePathname()
+  const isGlobalGraph = pathname === '/graph'
+  const isWiki = pathname === '/wiki' || pathname.startsWith('/wiki/')
+  const isWorkspacePage = isGlobalGraph || isWiki
+  let pageTitle = '새 대화'
+  let skipTarget = '#conversation'
+  let skipLabel = '대화로 바로 가기'
+  if (isGlobalGraph) {
+    pageTitle = '전체 지식 그래프'
+    skipTarget = '#global-graph'
+    skipLabel = '전체 그래프로 바로 가기'
+  }
+  if (isWiki) {
+    pageTitle = '내 위키'
+    skipTarget = '#wiki-page'
+    skipLabel = '위키로 바로 가기'
+  }
   const chat = useChat(userId)
   const sessions = useSessions()
   const graphUI = useGraphWorkspace()
-  const wikiUI = useWikiNavigation(chat.scope)
+  const wikiUI = useWikiNavigation()
+  useWikiJobMonitor(userId)
   const graphRefreshKey = chat.state.messages
     .filter((message) => message.role === 'assistant')
     .map((message) => message.id)
@@ -40,23 +56,24 @@ export default function ChatWorkspace({ userId, name, children }: ChatWorkspaceP
   const { expanded, isExpanded, mobileOpen, sidebarRef, toggleRef, handleToggle, handleClose } =
     useWorkspaceUI()
   const selected = sessions.sessions.find((session) => session.id === chat.sessionId)
+  if (!isWorkspacePage) pageTitle = selected?.title ?? chat.state.session?.title ?? '새 대화'
   function handleDeleted(id: string) {
     chat.controller.forget(id)
     if (chat.sessionId === id) chat.handleNew()
   }
   function handleNew() {
-    wikiUI.handleClose()
     chat.handleNew()
     handleClose()
   }
+  if (isGlobalGraph) return <GlobalGraphShell>{children}</GlobalGraphShell>
   return (
     <ChatContext.Provider value={chat}>
       <div className="gg-system flex h-dvh min-h-0 bg-white text-[var(--gg-text)]">
         <a
-          href={isGlobalGraph ? '#global-graph' : '#conversation'}
+          href={skipTarget}
           className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-4"
         >
-          {isGlobalGraph ? '전체 그래프로 바로 가기' : '대화로 바로 가기'}
+          {skipLabel}
         </a>
         {mobileOpen && (
           <button
@@ -94,17 +111,15 @@ export default function ChatWorkspace({ userId, name, children }: ChatWorkspaceP
           >
             전체 그래프
           </Link>
-          <Button
-            variant="quiet"
-            className="mx-4 mb-3 justify-start"
-            onClick={() => {
-              wikiUI.handleList()
-              graphUI.handlePanel('chat')
-              handleClose()
-            }}
+          <Link
+            href="/wiki"
+            prefetch={false}
+            onClick={handleClose}
+            aria-current={isWiki ? 'page' : undefined}
+            className={`mx-4 mb-3 rounded-lg px-3 py-3 text-sm font-medium ${isWiki ? 'bg-[var(--gg-selection)] text-[var(--gg-accent)]' : 'hover:bg-white'}`}
           >
             내 위키
-          </Button>
+          </Link>
           <SessionSidebar
             {...sessions}
             currentId={chat.sessionId}
@@ -143,16 +158,12 @@ export default function ChatWorkspace({ userId, name, children }: ChatWorkspaceP
             >
               <ChatIcon name="sidebar" />
             </button>
-            <h1 className="min-w-0 flex-1 truncate text-base font-semibold">
-              {isGlobalGraph
-                ? '전체 지식 그래프'
-                : (selected?.title ?? chat.state.session?.title ?? '새 대화')}
-            </h1>
+            <h1 className="min-w-0 flex-1 truncate text-base font-semibold">{pageTitle}</h1>
             <Button variant="quiet" className="shrink-0" onClick={handleNew}>
               <ChatIcon name="plus" />새 대화
             </Button>
           </header>
-          {isGlobalGraph ? (
+          {isWorkspacePage ? (
             children
           ) : (
             <>
@@ -166,7 +177,7 @@ export default function ChatWorkspace({ userId, name, children }: ChatWorkspaceP
                   aria-pressed={graphUI.mobilePanel === 'chat'}
                   onClick={() => graphUI.handlePanel('chat')}
                 >
-                  {wikiUI.visible === 'chat' ? '대화' : '위키'}
+                  대화
                 </Button>
                 <Button
                   variant={graphUI.mobilePanel === 'graph' ? 'primary' : 'quiet'}
@@ -180,47 +191,7 @@ export default function ChatWorkspace({ userId, name, children }: ChatWorkspaceP
                 <div
                   className={`${graphUI.mobilePanel === 'chat' ? 'flex' : 'hidden'} relative min-w-0 flex-1 flex-col xl:flex`}
                 >
-                  <div
-                    className={
-                      wikiUI.visible === 'chat'
-                        ? 'flex min-h-0 flex-1 flex-col'
-                        : 'invisible absolute inset-0 flex flex-col'
-                    }
-                    inert={wikiUI.visible !== 'chat'}
-                  >
-                    {children}
-                  </div>
-                  <div
-                    className={
-                      wikiUI.visible === 'list' ? 'flex min-h-0 flex-1 flex-col' : 'hidden'
-                    }
-                  >
-                    <WikiList
-                      adapter={wikiApiAdapter}
-                      visible={wikiUI.visible === 'list'}
-                      onOpen={wikiUI.handleOpen}
-                      onClose={wikiUI.handleClose}
-                    />
-                  </div>
-                  {wikiUI.readers.map((selection) => {
-                    const key = `${selection.conceptId}:${selection.sessionId ?? ''}`
-                    const visible = wikiUI.visible === 'reader' && wikiUI.selectedKey === key
-                    return (
-                      <div
-                        key={key}
-                        className={visible ? 'flex min-h-0 flex-1 flex-col' : 'hidden'}
-                      >
-                        <WikiReader
-                          selection={selection}
-                          adapter={wikiApiAdapter}
-                          visible={visible}
-                          visit={wikiUI.visit}
-                          onClose={wikiUI.handleClose}
-                          onList={wikiUI.handleList}
-                        />
-                      </div>
-                    )
-                  })}
+                  {children}
                 </div>
                 <div
                   className={`${graphUI.mobilePanel === 'graph' ? 'flex' : 'hidden'} min-h-0 w-full flex-col border-l border-[var(--gg-border)] xl:flex xl:w-[44%] xl:min-w-80`}

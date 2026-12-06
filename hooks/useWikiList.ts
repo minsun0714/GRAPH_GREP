@@ -1,12 +1,14 @@
 'use client'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import type { WikiAdapter, WikiSummary } from './wiki/contracts'
 import { wikiError } from './wiki/apiAdapter'
 import { queryKeys } from '@/lib/query/client'
 export function useWikiList(adapter: WikiAdapter, enabled: boolean) {
-  const [input, setInput] = useState('')
-  const [q, setQ] = useState('')
+  const router = useRouter()
+  const q = useSearchParams().get('q') ?? ''
+  const [input, setInput] = useState(q)
   const [target, setTarget] = useState<WikiSummary | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [error, setError] = useState('')
@@ -65,7 +67,9 @@ export function useWikiList(adapter: WikiAdapter, enabled: boolean) {
   }
   function handleSearch() {
     if ([...input.trim()].length > 100) return
-    setQ(input.trim())
+    const search = new URLSearchParams()
+    if (input.trim()) search.set('q', input.trim())
+    router.replace(`/wiki${search.size ? `?${search}` : ''}`, { scroll: false })
     setNotice('')
     if (q === input.trim()) void query.refetch()
   }

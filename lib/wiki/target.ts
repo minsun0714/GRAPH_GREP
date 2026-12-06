@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/db'
 import type { WikiTarget } from '@/types/api'
 
@@ -29,7 +30,7 @@ export async function computeWikiTarget(input: WikiTargetInput): Promise<WikiTar
   // 1. 명시적 sectionKey 존재 확인
   if (sectionKey) {
     const section = await prisma.wikiSection.findFirst({
-      where: { wikiId: wiki.id, stableKey: sectionKey },
+      where: { wikiId: wiki.id, stableKey: sectionKey, wiki: { userId } },
       select: { stableKey: true },
     })
     if (section) {
@@ -53,7 +54,7 @@ export async function computeWikiTarget(input: WikiTargetInput): Promise<WikiTar
       const sourceRow = await prisma.wikiSectionSource.findFirst({
         where: {
           sessionId,
-          wikiSection: { wikiId: wiki.id },
+          wikiSection: { wikiId: wiki.id, wiki: { userId } },
         },
         include: {
           wikiSection: { select: { stableKey: true, order: true } },
@@ -78,8 +79,8 @@ export async function computeWikiTarget(input: WikiTargetInput): Promise<WikiTar
 
   // 3. 첫 섹션 fallback
   const firstSection = await prisma.wikiSection.findFirst({
-    where: { wikiId: wiki.id },
-    orderBy: { order: 'asc' },
+    where: { wikiId: wiki.id, wiki: { userId } },
+    orderBy: [{ order: 'asc' }, { stableKey: 'asc' }],
     select: { stableKey: true },
   })
 
@@ -105,12 +106,13 @@ export async function computeWikiTarget(input: WikiTargetInput): Promise<WikiTar
 export async function computeWikiTargetForNodes(
   userId: string,
   conceptIds: string[],
-  sessionId: string
+  sessionId?: string,
+  db: Prisma.TransactionClient = prisma
 ): Promise<Map<string, WikiTarget>> {
   if (conceptIds.length === 0) return new Map()
 
   // 위키가 있는 개념 조회
-  const wikis = await prisma.wiki.findMany({
+  const wikis = await db.wiki.findMany({
     where: { userId, conceptId: { in: conceptIds } },
     select: { id: true, conceptId: true },
   })
@@ -120,21 +122,24 @@ export async function computeWikiTargetForNodes(
   const wikiIds = wikis.map((w) => w.id)
 
   // sessionId 기반 최신 출처 섹션 (각 wikiId별 1개)
-  const sourceSections = await prisma.wikiSectionSource.findMany({
-    where: {
-      sessionId,
-      wikiSection: { wikiId: { in: wikiIds } },
-    },
-    include: {
-      wikiSection: { select: { wikiId: true, stableKey: true, order: true } },
-      message: { select: { createdAt: true } },
-    },
-    orderBy: [
-      { message: { createdAt: 'desc' } },
-      { wikiSection: { order: 'asc' } },
-      { wikiSection: { stableKey: 'asc' } },
-    ],
-  })
+  const sourceSections = sessionId
+    ? await db.wikiSectionSource.findMany({
+        where: {
+          sessionId,
+          session: { userId },
+          wikiSection: { wikiId: { in: wikiIds }, wiki: { userId } },
+        },
+        include: {
+          wikiSection: { select: { wikiId: true, stableKey: true, order: true } },
+          message: { select: { createdAt: true } },
+        },
+        orderBy: [
+          { message: { createdAt: 'desc' } },
+          { wikiSection: { order: 'asc' } },
+          { wikiSection: { stableKey: 'asc' } },
+        ],
+      })
+    : []
 
   // wikiId → best section 맵 (첫 번째가 best — orderBy 적용됨)
   const sessionSourceMap = new Map<string, string>()
@@ -149,10 +154,10 @@ export async function computeWikiTargetForNodes(
   const noSessionWikiIds = wikiIds.filter((id) => !sessionSourceMap.has(id))
   const firstSections =
     noSessionWikiIds.length > 0
-      ? await prisma.wikiSection.findMany({
-          where: { wikiId: { in: noSessionWikiIds } },
+      ? await db.wikiSection.findMany({
+          where: { wikiId: { in: noSessionWikiIds }, wiki: { userId } },
           select: { wikiId: true, stableKey: true, order: true },
-          orderBy: { order: 'asc' },
+          orderBy: [{ order: 'asc' }, { stableKey: 'asc' }],
           distinct: ['wikiId'],
         })
       : []

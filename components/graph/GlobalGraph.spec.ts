@@ -133,10 +133,10 @@ test('real API: mobile selection, orphan sources, deletion refresh, empty state'
   await prisma.concept.deleteMany({ where: { userId } })
   await page.getByRole('button', { name: '새로고침', exact: true }).click()
   await expect(page.getByRole('heading', { name: '아직 쌓인 개념이 없어요' })).toBeVisible()
-  await page.getByRole('button', { name: '대화 목록 펼치기 또는 접기' }).click()
-  await expect(page.getByRole('link', { name: '전체 그래프', exact: true })).toBeVisible()
-  await page.keyboard.press('Escape')
-  await expect(page.getByRole('button', { name: '대화 목록 펼치기 또는 접기' })).toBeFocused()
+  await expect(page.getByRole('complementary', { name: '대화 목록' })).toHaveCount(0)
+  await page.getByRole('link', { name: '대화로', exact: true }).focus()
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(`${BASE}/chat`)
 })
 
 test('mock fault injection only: initial loading, errors, retry, stale data and session expiry', async ({

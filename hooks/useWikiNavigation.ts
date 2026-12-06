@@ -1,50 +1,31 @@
 'use client'
-import { useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import type { WikiSelection } from './wiki/contracts'
-export function useWikiNavigation(scope: string) {
+import { safeWorkspacePath, wikiHref } from './wiki/navigation'
+
+export function useWikiNavigation() {
   const client = useQueryClient()
-  const [view, setView] = useState<'chat' | 'list' | 'reader'>('chat')
-  const [origin, setOrigin] = useState(scope)
-  const [readers, setReaders] = useState<WikiSelection[]>([])
-  const [selectedKey, setSelectedKey] = useState('')
-  const [visit, setVisit] = useState(0)
-  const trigger = useRef<HTMLElement | null>(null)
-  const chatScroll = useRef(0)
-  const visible = origin === scope ? view : 'chat'
-  function remember() {
-    if (visible !== 'chat') return
-    trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    chatScroll.current = document.querySelector('[aria-label="대화 내용"]')?.scrollTop ?? 0
+  const router = useRouter()
+  const pathname = usePathname()
+  const search = useSearchParams()
+  const current = `${pathname}${search.size ? `?${search}` : ''}`
+  const returnTo = safeWorkspacePath(search.get('from')) ?? '/wiki'
+  let returnLabel = '위키 목록으로 돌아가기'
+  if (returnTo.startsWith('/chat')) returnLabel = '대화로 돌아가기'
+  if (returnTo === '/graph') returnLabel = '전체 그래프로 돌아가기'
+  return {
+    current,
+    returnTo,
+    returnLabel,
+    handleOpen: (selection: WikiSelection) => {
+      void client.invalidateQueries({ queryKey: ['wiki', selection.conceptId] })
+      client.removeQueries({
+        queryKey: ['wiki-reading', `${selection.conceptId}:${selection.sessionId ?? ''}`],
+      })
+      router.push(wikiHref(selection, current), { scroll: false })
+    },
+    handleList: () => router.push('/wiki', { scroll: false }),
+    handleClose: () => router.push(returnTo, { scroll: false }),
   }
-  function handleOpen(selection: WikiSelection) {
-    remember()
-    void client.invalidateQueries({ queryKey: ['wiki', selection.conceptId] })
-    const key = `${selection.conceptId}:${selection.sessionId ?? ''}`
-    setReaders((items) =>
-      items.some((item) => `${item.conceptId}:${item.sessionId ?? ''}` === key)
-        ? items
-        : [...items, selection]
-    )
-    setVisit((value) => value + 1)
-    setSelectedKey(key)
-    setOrigin(scope)
-    setView('reader')
-  }
-  function handleList() {
-    remember()
-    setOrigin(scope)
-    setView('list')
-  }
-  function handleClose() {
-    setView('chat')
-    requestAnimationFrame(() => {
-      const element = document.querySelector('[aria-label="대화 내용"]')
-      if (element) element.scrollTop = chatScroll.current
-      if (trigger.current?.isConnected && trigger.current.getClientRects().length)
-        trigger.current.focus({ preventScroll: true })
-      else document.getElementById('conversation')?.focus({ preventScroll: true })
-    })
-  }
-  return { visible, visit, readers, selectedKey, handleOpen, handleList, handleClose }
 }

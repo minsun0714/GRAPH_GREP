@@ -26,7 +26,12 @@ export function useLogout({ userId, onSignedOut }: UseLogoutOptions) {
         const prefix = `graphgrep:chat:${userId}:`
         for (let index = sessionStorage.length - 1; index >= 0; index--) {
           const key = sessionStorage.key(index)
-          if (key?.startsWith(prefix) || key === 'graphgrep:guest-draft:v1')
+          if (
+            key?.startsWith(prefix) ||
+            key?.startsWith('wiki-job:') ||
+            key === `graphgrep:wiki-jobs:${userId}` ||
+            key === 'graphgrep:guest-draft:v1'
+          )
             sessionStorage.removeItem(key)
         }
       } catch {

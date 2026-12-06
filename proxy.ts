@@ -1,3 +1,4 @@
+import { safeWorkspacePath } from '@/hooks/wiki/navigation'
 import { auth } from '@/lib/auth'
 import { NextResponse } from 'next/server'
 
@@ -12,7 +13,13 @@ export const proxy = auth(function (req) {
 
   // Redirect unauthenticated users from protected pages
   if (!req.auth && !PUBLIC_PAGES.has(pathname)) {
-    return NextResponse.redirect(new URL('/login', req.url))
+    const login = new URL('/login', req.url)
+    const destination = safeWorkspacePath(`${pathname}${req.nextUrl.search}`)
+    if (destination) {
+      login.searchParams.set('intent', 'restore')
+      login.searchParams.set('returnTo', destination)
+    }
+    return NextResponse.redirect(login)
   }
 
   return NextResponse.next()
