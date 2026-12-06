@@ -6,6 +6,7 @@ type MarkdownMessageProps = { content: string }
 
 /** Model output is untrusted: no raw HTML or automatically loaded remote images. */
 export default function MarkdownMessage({ content }: MarkdownMessageProps) {
+  const normalized = content.replace(/\\n/g, '\n')
   return (
     <div className="[&_code]:bg-gg-ground min-w-0 [&_code]:rounded [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-sm [&_li]:my-1 [&_li]:pl-1 [&_li>p]:my-1 [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-3 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_strong]:font-semibold [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-6">
       <Markdown
@@ -80,7 +81,7 @@ export default function MarkdownMessage({ content }: MarkdownMessageProps) {
           ),
         }}
       >
-        {content}
+        {normalized}
       </Markdown>
     </div>
   )
