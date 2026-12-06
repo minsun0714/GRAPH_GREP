@@ -333,5 +333,23 @@
         "points": 1
       }
     ]
+  },
+  {
+    "date": "2026-12-06T16:55:48",
+    "commit": "b4f47c7",
+    "score": 95,
+    "files": 50,
+    "audit": false,
+    "allowed": [
+      "gradient ×1",
+      "translucent-text ×1"
+    ],
+    "penalties": [
+      {
+        "rule": "[#1] Tailwind arbitrary values",
+        "count": 10,
+        "points": 5.0
+      }
+    ]
   }
 ]

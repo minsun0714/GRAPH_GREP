@@ -169,7 +169,7 @@ export default function ChatInterface() {
               aria-describedby={overLimit ? helpId : undefined}
               aria-invalid={overLimit || undefined}
               placeholder="궁금한 개념을 질문해 보세요"
-              className="max-h-40 min-h-16 w-full resize-y bg-transparent px-2 py-2 text-base leading-7 outline-none disabled:opacity-55"
+              className="max-h-40 min-h-16 w-full resize-y bg-transparent px-2 py-2 text-base leading-7 outline-none focus-visible:outline-none disabled:opacity-55"
               onKeyDown={(event) => {
                 if (
                   event.key === 'Enter' &&

@@ -45,5 +45,5 @@
 
 - scale: 0,4,8,12,16,20,24,32,40,48,64
 - type-scale: 12,14,16,18,20,24,30,36
-- allow: gradient-fill
+- allow: gradient,translucent-text
 - hook: on
