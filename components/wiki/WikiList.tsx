@@ -3,9 +3,12 @@ import Link from 'next/link'
 import { useWikiList } from '@/hooks/useWikiList'
 import { WikiApiError, wikiError } from '@/hooks/wiki/apiAdapter'
 import type { WikiAdapter, WikiSelection } from '@/hooks/wiki/contracts'
+import ChatIcon from '@/components/chat/ChatIcon'
 import Button from '@/components/ui/Button'
 import { ErrorToast } from '@/components/ui/Toast'
+import Spinner from '@/components/ui/Spinner'
 type WikiListProps = {
+  onDismiss?: () => void
   adapter: WikiAdapter
   visible: boolean
   onOpen: (selection: WikiSelection) => void
@@ -15,6 +18,7 @@ type WikiListProps = {
   onClose: () => void
 }
 export default function WikiList({
+  onDismiss,
   adapter,
   visible,
   onOpen,
@@ -68,6 +72,18 @@ export default function WikiList({
             <Button type="submit" variant="secondary" disabled={tooLong}>
               검색
             </Button>
+            {onDismiss && (
+              <Button
+                type="button"
+                variant="quiet"
+                className="shrink-0 px-2 md:hidden"
+                aria-label="위키 목록 닫기"
+                title="위키 목록 닫기"
+                onClick={onDismiss}
+              >
+                <ChatIcon name="close" />
+              </Button>
+            )}
           </form>
           {tooLong && (
             <p id="wiki-search-help" className="mt-2 text-xs text-[#a33c36]">
@@ -81,9 +97,9 @@ export default function WikiList({
             className="min-h-0 flex-1 overflow-y-auto"
           >
             {query.isPending && (
-              <p role="status" className="mt-8">
-                위키를 불러오고 있어요…
-              </p>
+              <div className="mt-8 flex justify-center">
+                <Spinner label="위키를 불러오고 있어요…" />
+              </div>
             )}
             <ErrorToast error={query.error ? wikiError(query.error) : null} />
             {query.error && (

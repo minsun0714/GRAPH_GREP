@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import Button from '@/components/ui/Button'
 import { ErrorToast } from '@/components/ui/Toast'
+import Spinner from '@/components/ui/Spinner'
 import { useGlobalGraph } from '@/hooks/useGlobalGraph'
 import type { ConceptSelection, GlobalGraphAdapter } from '@/hooks/graph/contracts'
 import KnowledgeGraph from './KnowledgeGraph'
@@ -68,9 +69,9 @@ export default function GlobalGraph({ adapter, onOpenWiki, compact = false }: Gl
             </div>
           )}
           {model.loading && !model.graph && (
-            <p className="absolute inset-0 flex items-center justify-center text-sm text-[var(--gg-muted)]">
-              그래프를 불러오고 있어요…
-            </p>
+            <div className="absolute inset-0 flex items-center justify-center">
+              <Spinner label="그래프를 불러오고 있어요…" />
+            </div>
           )}
           {empty && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[var(--gg-ground)] p-6 text-center">

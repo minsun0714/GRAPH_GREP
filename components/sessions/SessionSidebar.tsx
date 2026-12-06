@@ -2,8 +2,9 @@
 import Link from 'next/link'
 import type { Session } from '@/types/api'
 import Button from '@/components/ui/Button'
-import ChatIcon from '@/components/chat/ChatIcon'
+import SessionMenu from './SessionMenu'
 import { ErrorToast } from '@/components/ui/Toast'
+import Spinner from '@/components/ui/Spinner'
 import { useSessionActions } from '@/hooks/useSessionActions'
 
 type SessionSidebarProps = {
@@ -34,11 +35,10 @@ export default function SessionSidebar(props: SessionSidebarProps) {
   return (
     <>
       <nav aria-label="최근 대화" className="mt-3 min-h-0 flex-1 overflow-y-auto px-3 pb-6">
-        <h2 className="mb-3 px-2 text-xs font-semibold text-[var(--gg-muted)]">최근 대화</h2>
         {props.loading && !props.sessions.length && (
-          <p role="status" className="px-2 text-sm text-[var(--gg-muted)]">
-            대화를 불러오고 있어요…
-          </p>
+          <div className="flex justify-center py-4">
+            <Spinner size="sm" label="대화를 불러오고 있어요…" />
+          </div>
         )}
         {!props.loading && !props.error && !props.sessions.length && (
           <p className="px-2 text-sm leading-6 text-[var(--gg-muted)]">
@@ -68,22 +68,10 @@ export default function SessionSidebar(props: SessionSidebarProps) {
                     </span>
                   )}
                 </Link>
-                <Button
-                  variant="quiet"
-                  className="min-h-10 px-2"
-                  aria-label={`${session.title} 제목 변경`}
-                  onClick={() => handleOpen(session, 'rename')}
-                >
-                  <ChatIcon name="edit" className="size-4" />
-                </Button>
-                <Button
-                  variant="quiet"
-                  className="min-h-10 px-2"
-                  aria-label={`${session.title} 삭제`}
-                  onClick={() => handleOpen(session, 'delete')}
-                >
-                  <ChatIcon name="delete" className="size-4" />
-                </Button>
+                <SessionMenu
+                  title={session.title}
+                  onAction={(action) => handleOpen(session, action)}
+                />
               </div>
             </li>
           ))}

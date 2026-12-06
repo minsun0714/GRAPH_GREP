@@ -5,6 +5,7 @@ import { useChatWorkspace } from './ChatWorkspace'
 import { chatBusy } from '@/hooks/chat/controller'
 import Button from '@/components/ui/Button'
 import { ErrorToast } from '@/components/ui/Toast'
+import Spinner from '@/components/ui/Spinner'
 import MessageList from './MessageList'
 import ChatIcon from './ChatIcon'
 
@@ -29,11 +30,8 @@ export default function ChatInterface() {
   return (
     <main id="conversation" className="flex min-h-0 flex-1 flex-col" tabIndex={-1}>
       {state.phase === 'loading' && (
-        <div
-          className="flex flex-1 items-center justify-center text-[var(--gg-muted)]"
-          role="status"
-        >
-          저장된 대화를 불러오고 있어요…
+        <div className="flex flex-1 items-center justify-center">
+          <Spinner label="저장된 대화를 불러오고 있어요…" />
         </div>
       )}
       {state.phase !== 'loading' &&

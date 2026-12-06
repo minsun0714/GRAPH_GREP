@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import Button from '@/components/ui/Button'
 import { ErrorToast } from '@/components/ui/Toast'
+import Spinner from '@/components/ui/Spinner'
 import type { Concept, ConceptSelection, GraphNode } from '@/hooks/graph/contracts'
 
 type GlobalConceptPanelProps = {
@@ -41,9 +42,9 @@ export default function GlobalConceptPanel({
       )}
       <h3 className="mt-6 text-sm font-semibold">출처 대화</h3>
       {!detail && !error && (
-        <p role="status" className="mt-3 text-sm text-[var(--gg-muted)]">
-          출처를 불러오고 있어요…
-        </p>
+        <div className="mt-4 flex justify-center">
+          <Spinner size="sm" label="출처를 불러오고 있어요…" />
+        </div>
       )}
       <ErrorToast error={error} />
       {error && (

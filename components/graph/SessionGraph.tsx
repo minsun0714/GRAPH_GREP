@@ -8,6 +8,7 @@ import type { GraphView } from '@/hooks/graph/layout'
 import WikiCreateAction from '@/components/wiki/WikiCreateAction'
 import Button from '@/components/ui/Button'
 import { ErrorToast } from '@/components/ui/Toast'
+import Spinner from '@/components/ui/Spinner'
 import KnowledgeGraph from './KnowledgeGraph'
 import NodeDetailPanel from './NodeDetailPanel'
 
@@ -92,11 +93,8 @@ export default function SessionGraph({
         )}
       </div>
       {model.loading && (
-        <div
-          role="status"
-          className="flex flex-1 items-center justify-center p-6 text-sm text-[var(--gg-muted)]"
-        >
-          저장된 그래프를 불러오고 있어요…
+        <div className="flex flex-1 items-center justify-center p-6">
+          <Spinner label="저장된 그래프를 불러오고 있어요…" />
         </div>
       )}
       {!model.loading && !model.graph?.nodes.length && (

@@ -1,4 +1,6 @@
 'use client'
+import ChatIcon from '@/components/chat/ChatIcon'
+import { useWikiLibraryContext } from '@/hooks/useWikiLibrary'
 import Link from 'next/link'
 import { useWikiContext } from '@/hooks/useWikiContext'
 import { useWikiReader } from '@/hooks/useWikiReader'
@@ -8,6 +10,7 @@ import type { WikiAdapter, WikiSelection } from '@/hooks/wiki/contracts'
 import Select from '@/components/ui/Select'
 import Button from '@/components/ui/Button'
 import { ErrorToast } from '@/components/ui/Toast'
+import Spinner from '@/components/ui/Spinner'
 import MarkdownMessage from '@/components/chat/MarkdownMessage'
 import WikiSources from './WikiSources'
 import WikiActions from './WikiActions'
@@ -17,19 +20,16 @@ type WikiReaderProps = {
   adapter: WikiAdapter
   visible: boolean
   visit: number
-  returnLabel?: string
   recoveryPath?: string
-  onClose: () => void
 }
 export default function WikiReader({
   selection,
   adapter,
   visible,
   visit,
-  onClose,
-  returnLabel = '대화로 돌아가기',
   recoveryPath = '/wiki',
 }: WikiReaderProps) {
+  const { onShowList } = useWikiLibraryContext()
   const model = useWikiReader(selection, adapter)
   const { handleChooseSource } = useWikiContext()
   const ref = useWikiAnchor(
@@ -64,15 +64,19 @@ export default function WikiReader({
           aria-label="위키 탐색"
           className="shrink-0 border-b border-[var(--gg-border)] px-6 py-3 md:px-8"
         >
-          <div className="mx-auto flex max-w-3xl flex-wrap gap-2">
-            {returnLabel !== '위키 목록으로 돌아가기' && (
-              <Button variant="quiet" onClick={onClose}>
-                {returnLabel}
-              </Button>
+          <div className="mx-auto flex max-w-3xl items-start justify-between gap-4">
+            {onShowList && (
+              <button
+                type="button"
+                aria-label="위키 목록 열기"
+                title="위키 목록 열기"
+                onClick={onShowList}
+                className="flex size-11 shrink-0 items-center justify-center rounded-lg text-[var(--gg-muted)] hover:bg-[var(--gg-ground)] md:hidden"
+              >
+                <ChatIcon name="sidebar" />
+              </button>
             )}
-          </div>
-          <div className="mx-auto mt-2 flex max-w-3xl items-start justify-between gap-4">
-            <h2 className="min-w-0 text-2xl leading-9 font-semibold break-words">
+            <h2 className="min-w-0 flex-1 text-2xl leading-9 font-semibold break-words">
               {wiki?.title ?? model.concept?.name ?? '개념 위키'}
             </h2>
             {wiki && (
@@ -94,9 +98,9 @@ export default function WikiReader({
         >
           <div className="mx-auto max-w-3xl">
             {model.loading && (
-              <p role="status" className="text-[var(--gg-muted)]">
-                위키를 불러오고 있어요…
-              </p>
+              <div className="flex justify-center py-6">
+                <Spinner label="위키를 불러오고 있어요…" />
+              </div>
             )}
             {wiki && (
               <p className="mt-2 text-xs text-[var(--gg-muted)]">
@@ -238,14 +242,7 @@ export default function WikiReader({
         </div>
       </div>
       {navigation.source && (
-        <WikiSource
-          returnLabel={returnLabel}
-          source={navigation.source}
-          onBack={navigation.handleBack}
-          onClose={() => {
-            onClose()
-          }}
-        />
+        <WikiSource source={navigation.source} onBack={navigation.handleBack} />
       )}
     </section>
   )

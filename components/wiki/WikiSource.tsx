@@ -1,24 +1,19 @@
 'use client'
+import ChatIcon from '@/components/chat/ChatIcon'
 import Link from 'next/link'
 import type { Source } from '@/types/api'
 import { useWikiSource } from '@/hooks/useWikiSource'
 import { useWikiAnchor } from '@/hooks/useWikiAnchor'
 import Button from '@/components/ui/Button'
 import { ErrorToast } from '@/components/ui/Toast'
+import Spinner from '@/components/ui/Spinner'
 import MessageBubble from '@/components/chat/MessageBubble'
 import { ChatApiError } from '@/hooks/chat/apiAdapter'
 type WikiSourceProps = {
-  returnLabel?: string
   source: Source
   onBack: () => void
-  onClose: () => void
 }
-export default function WikiSource({
-  source,
-  onBack,
-  onClose,
-  returnLabel = '대화로 돌아가기',
-}: WikiSourceProps) {
+export default function WikiSource({ source, onBack }: WikiSourceProps) {
   const model = useWikiSource(source)
   const ref = useWikiAnchor(
     source.messageId,
@@ -29,21 +24,30 @@ export default function WikiSource({
   const deleted = model.error instanceof ChatApiError && model.error.status === 404
   return (
     <section aria-label="원본 대화 확인" className="flex h-full min-h-0 flex-col">
-      <div className="flex flex-wrap gap-2 border-b border-[var(--gg-border)] p-3">
-        <Button variant="quiet" onClick={onBack}>
-          위키로 돌아가기
-        </Button>
-        <Button variant="quiet" onClick={onClose}>
-          {returnLabel}
-        </Button>
+      <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[var(--gg-border)] px-6 py-3 md:px-8">
+        <h2 className="min-w-0 flex-1 text-xl leading-9 font-semibold break-words">
+          {source.sessionTitle}
+        </h2>
+        <button
+          type="button"
+          aria-label="원본 대화 닫기"
+          title="원본 대화 닫기"
+          onClick={onBack}
+          className="flex size-11 shrink-0 items-center justify-center rounded-lg text-[var(--gg-muted)] hover:bg-[var(--gg-ground)]"
+        >
+          <ChatIcon name="close" />
+        </button>
       </div>
       <div
         ref={ref}
         tabIndex={-1}
         className="relative min-h-0 flex-1 overflow-y-auto px-6 py-6 md:px-8"
       >
-        <h2 className="mb-6 text-xl font-semibold">{source.sessionTitle}</h2>
-        {model.isFetching && <p role="status">원본 대화를 찾고 있어요…</p>}
+        {model.isFetching && (
+          <div className="flex justify-center py-6">
+            <Spinner label="원본 대화를 찾고 있어요…" />
+          </div>
+        )}
         <ErrorToast
           error={
             model.error
