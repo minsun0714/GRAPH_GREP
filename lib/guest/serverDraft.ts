@@ -10,6 +10,8 @@ const draftResponseSchema = z.object({
   }),
 })
 
+export class DraftSaveError extends Error {}
+
 /** UI state + recovery copy stay tab-local. Only question and intent leave the browser. */
 export const serverDraftAdapter: GuestDraftAdapter = {
   async save(draft) {
@@ -20,6 +22,18 @@ export const serverDraftAdapter: GuestDraftAdapter = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ question: draft.question, intent: draft.intent }),
     })
+    if (response.status === 429) {
+      const seconds = Number(response.headers.get('Retry-After'))
+      const wait =
+        Number.isFinite(seconds) && seconds > 0 ? `${Math.ceil(seconds)}초 후` : '잠시 후'
+      throw new DraftSaveError(
+        `요청이 많아요. ${wait} 다시 시도해 주세요. 입력한 질문은 유지했어요.`
+      )
+    }
+    if (response.status === 503)
+      throw new DraftSaveError(
+        '지금은 질문을 저장할 수 없어요. 입력은 유지했어요. 잠시 후 다시 시도해 주세요.'
+      )
     if (!response.ok)
       throw new Error(
         '초안을 서버에 저장하지 못했어요. 질문은 이 탭에 남아 있어요. 잠시 후 다시 시도해 주세요.'

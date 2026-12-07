@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/client'
 import { useRouter } from 'next/navigation'
 import { browserDraftAdapter } from '@/lib/guest/browserDraft'
-import { serverDraftAdapter } from '@/lib/guest/serverDraft'
+import { DraftSaveError, serverDraftAdapter } from '@/lib/guest/serverDraft'
 import { useGuestAuth } from './useGuestAuth'
 import type { GuestDraft, GuestDraftAdapter } from '@/lib/guest/contracts'
 
@@ -59,14 +59,17 @@ export function useGuestExperience(adapter: GuestDraftAdapter = serverDraftAdapt
     if (!isReady || !authReady || authError || isSaving) return
     if (intent === 'send' && !question.trim()) return
     setIsSaving(true)
+    setError('')
     try {
       await saveDraft.mutateAsync({ question, intent })
       setIsSaving(false)
       router.push(`/login?intent=${intent}&returnTo=%2F`)
-    } catch {
+    } catch (cause) {
       setIsSaving(false)
       setError(
-        '질문을 임시 저장하지 못해 이동하지 않았어요. 입력은 유지했어요. 네트워크와 브라우저 저장 공간을 확인하고 다시 시도해 주세요.'
+        cause instanceof DraftSaveError
+          ? cause.message
+          : '질문을 임시 저장하지 못해 이동하지 않았어요. 입력은 유지했어요. 네트워크와 브라우저 저장 공간을 확인하고 다시 시도해 주세요.'
       )
     }
   }

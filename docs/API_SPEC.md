@@ -178,6 +178,7 @@ type Draft = {
 }
 ```
 
+- POST는 IP별 고정 구간 제한(분당 10회·시간당 100회)을 적용한다. 초과 시 `429 RATE_LIMITED`와 `Retry-After`(초), 제한 검사 장애 시 `503 RATE_LIMIT_UNAVAILABLE`와 `Retry-After: 30`을 반환한다. 거절 시 기존 초안·쿠키는 변경하지 않는다. 상세 배포 조건은 `task/09-draft-rate-limit.md`를 따른다.
 - POST는 최초 쿠키가 없어도 생성 가능하다. 기존 pending 초안은 새 초안으로 교체하고 기존 토큰을 무효화한다. sent 초안을 pending으로 되돌리지 않는다.
 - GET의 쿠키 부재·만료·불일치는 404. pending은 생성 후 24시간, sent는 전송 접수 후 1시간 보관한다. 공개 POST에는 요청 크기 제한과 rate limit을 적용한다.
 - 질문 전송으로 로그인하면 intent=send, 헤더 로그인에서는 intent=restore. restore는 입력창만 복원하며 자동 전송하지 않는다.

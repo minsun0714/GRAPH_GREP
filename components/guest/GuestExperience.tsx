@@ -1,6 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useRef, useState, type KeyboardEvent } from 'react'
+import { ErrorToast } from '@/components/ui/Toast'
 import ChatIcon from '@/components/chat/ChatIcon'
 import { useGuestExperience } from '@/hooks/useGuestExperience'
 import LandingExample, { type ExampleTab } from './landing/LandingExample'
@@ -184,11 +185,7 @@ export default function GuestExperience() {
                 <ChatIcon name="send" />
               </button>
             </div>
-              {(error || authError) && (
-              <p role="alert" className="landing-error">
-                {error || authError}
-              </p>
-            )}
+            <ErrorToast error={error || authError} />
           </form>
         </main>
         <footer className="landing-footer">

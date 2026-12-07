@@ -36,7 +36,9 @@ test('공백 전송 방지와 저장 실패 시 입력 보존', async ({ page })
     }
   })
   await page.getByRole('button', { name: '전송', exact: true }).click()
-  await expect(page.locator('p[role="alert"]')).toContainText('이동하지 않았어요')
+  await expect(page.getByRole('alert').filter({ hasText: '이동하지 않았어요' })).toContainText(
+    '이동하지 않았어요'
+  )
   await expect(input).toHaveValue('잃으면 안 되는 질문')
   await expect(page).toHaveURL(`${BASE_URL}/`)
 })
@@ -131,7 +133,9 @@ test('서버 저장 실패는 이동하지 않고 입력을 보존한다', async
   })
   await page.getByLabel('질문 입력').fill('실패해도 남을 질문')
   await page.getByRole('button', { name: '전송', exact: true }).click()
-  await expect(page.locator('p[role="alert"]')).toContainText('이동하지 않았어요')
+  await expect(page.getByRole('alert').filter({ hasText: '이동하지 않았어요' })).toContainText(
+    '이동하지 않았어요'
+  )
   await expect(page.getByLabel('질문 입력')).toHaveValue('실패해도 남을 질문')
 })
 
@@ -152,4 +156,35 @@ test('탭 사본이 없으면 쿠키 소유권으로 서버 초안을 복원한�
   expect(saved.status()).toBe(201)
   await page.reload()
   await expect(page.getByLabel('질문 입력')).toHaveValue('서버에서 복원할 질문')
+})
+
+test('요청 제한과 저장 장애는 질문을 보존하고 로그인으로 이동하지 않는다', async ({ page }) => {
+  await page.route('**/api/draft', async (route) => {
+    if (route.request().method() !== 'POST')
+      return route.fulfill({ status: 404, json: { code: 'DRAFT_NOT_FOUND' } })
+    return route.fulfill({
+      status: 429,
+      headers: { 'Retry-After': '42' },
+      json: { code: 'RATE_LIMITED' },
+    })
+  })
+  await page.goto(BASE_URL)
+  await page.getByRole('textbox', { name: '질문 입력' }).fill('제한되어도 보존할 질문')
+  await page.getByRole('button', { name: '전송', exact: true }).click()
+  await expect(page.getByRole('alert').filter({ hasText: '42초 후' })).toBeVisible()
+  await expect(page).toHaveURL(`${BASE_URL}/`)
+  await page.reload()
+  await expect(page.getByRole('textbox', { name: '질문 입력' })).toHaveValue(
+    '제한되어도 보존할 질문'
+  )
+  await page.route('**/api/draft', (route) =>
+    route.fulfill({ status: 503, json: { code: 'RATE_LIMIT_UNAVAILABLE' } })
+  )
+  await page.getByRole('button', { name: '전송', exact: true }).click()
+  await expect(
+    page.getByRole('alert').filter({ hasText: '지금은 질문을 저장할 수 없어요' })
+  ).toBeVisible()
+  await expect(page.getByRole('textbox', { name: '질문 입력' })).toHaveValue(
+    '제한되어도 보존할 질문'
+  )
 })

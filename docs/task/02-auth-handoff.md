@@ -62,7 +62,7 @@ Request: { "question": string (1–10,000자, 공백 trim), "intent": "send" | "
 500  { "error": "서버 오류", "code": "INTERNAL_ERROR" }
 ```
 
-> **rate limiting 미구현** — 운영 배포 전 필수.
+> **후속 구현 완료** — Postgres 기반 요청 제한. 운영 마이그레이션·설정은 [09-draft-rate-limit.md](09-draft-rate-limit.md) 참고.
 
 ### GET /api/draft
 
@@ -227,7 +227,7 @@ const session = await auth()
 
 ## 미구현 항목
 
-- rate limiting (`POST /api/draft`) — 운영 배포 전 차단 조건
+- rate limiting (`POST /api/draft`) — 후속 09 작업에서 구현. 운영 적용 조건은 해당 문서 참고.
 - ③ 채팅 API 연결 후 `intent=send` 자동 전송
 - 인증 만료·세션 갱신 처리
 - 실제 Google OAuth 검증 (로컬 환경에서 별도 수행 필요)

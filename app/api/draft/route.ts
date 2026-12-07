@@ -10,7 +10,7 @@ import {
 } from '@/lib/draft-token'
 import type { Draft } from '@prisma/client'
 
-// TODO(운영 차단): rate limiting 미구현. Redis 등 외부 저장소 없이는 운영 배포 금지.
+import { consumeDraftLimit, draftRateLimitKey } from '@/lib/rate-limit'
 
 const CreateDraftSchema = z.object({
   question: z.string().trim().min(1).max(10000),
@@ -42,6 +42,31 @@ function draftToDto(draft: Draft) {
 export async function POST(req: Request) {
   if (!isSameOrigin(req)) {
     return NextResponse.json({ error: '잘못된 요청', code: 'VALIDATION_ERROR' }, { status: 400 })
+  }
+
+  let limitStage = 'identity-or-configuration'
+  try {
+    const key = draftRateLimitKey(req)
+    limitStage = 'database'
+    const result = await consumeDraftLimit(key)
+    if (!result.allowed)
+      return NextResponse.json(
+        { error: '요청이 많아요. 잠시 후 다시 시도해 주세요.', code: 'RATE_LIMITED' },
+        {
+          status: 429,
+          headers: { 'Retry-After': String(result.retryAfter), 'Cache-Control': 'no-store' },
+        }
+      )
+  } catch {
+    // Do not log the address, token, or submitted question.
+    console.error('[POST /api/draft] Request limit unavailable', { stage: limitStage })
+    return NextResponse.json(
+      {
+        error: '지금은 질문을 저장할 수 없어요. 잠시 후 다시 시도해 주세요.',
+        code: 'RATE_LIMIT_UNAVAILABLE',
+      },
+      { status: 503, headers: { 'Retry-After': '30', 'Cache-Control': 'no-store' } }
+    )
   }
 
   let body: unknown

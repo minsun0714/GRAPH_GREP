@@ -83,6 +83,19 @@ model Draft {
 
   // 귀속된 초안은 사용자 삭제 시 함께 삭제. userId=null 익명 초안은 영향 없음.
   user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+}
+
+model RequestLimit {
+  key           String
+  windowSeconds Int
+  windowStart   DateTime
+  count         Int
+  expiresAt     DateTime
+
+  @@id([key, windowSeconds, windowStart])
+  @@index([expiresAt])
 }
 
 // 사용자 학습 세션. Auth.js Session과 별개.

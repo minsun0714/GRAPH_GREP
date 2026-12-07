@@ -12,6 +12,7 @@ paths:
 **의도적인 공개 예외** (Auth.js 세션 없이 접근 허용):
 
 - `app/api/auth/[...nextauth]` — Auth.js가 직접 관리하는 OAuth 콜백. Auth.js 내부 검증을 따른다.
+- `app/api/cron/cleanup-drafts` — 사용자 세션 대신 `CRON_SECRET` Bearer 인증을 먼저 검증하는 운영 정리 경로. 인증된 작업만 만료된 초안·요청 카운터를 사용자 구분 없이 정리한다.
 - `app/api/draft` — 로그인 전 질문 초안 보존용. Auth.js 세션 대신 서버 발급 `draft-token` HttpOnly 쿠키로 소유권을 검증한다. draftId 단독으로는 접근할 수 없다. 사용자에게 귀속(userId 설정)된 뒤에도 쿠키 소유권 검증이 먼저 적용되며, 귀속 후 조회는 같은 쿠키를 가진 요청만 허용한다.
 
 ```ts

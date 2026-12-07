@@ -2,6 +2,12 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { prisma } from '@/lib/db'
 import { hashDraftToken } from '@/lib/draft-token'
 
+const limitMock = vi.hoisted(() => vi.fn())
+vi.mock('@/lib/rate-limit', () => ({
+  draftRateLimitKey: () => 'route-test',
+  consumeDraftLimit: limitMock,
+}))
+
 // --- next/headers mock ---
 // 쿠키 상태를 테스트마다 초기화하는 인메모리 jar
 const mockJar = new Map<string, string>()
@@ -47,6 +53,7 @@ function deleteReq(originOverride?: string) {
 
 beforeEach(() => {
   mockJar.clear()
+  limitMock.mockReset().mockResolvedValue({ allowed: true, retryAfter: 0 })
 })
 
 afterEach(async () => {
@@ -206,5 +213,30 @@ describe('DELETE /api/draft', () => {
   it('Origin 불일치 → 400', async () => {
     const res = await DELETE(deleteReq('http://evil.com'))
     expect(res.status).toBe(400)
+  })
+})
+
+describe('request limits', () => {
+  it('429 preserves existing draft/cookie and does not create a new row', async () => {
+    await POST(postReq({ question: `${Q}keep`, intent: 'send' }))
+    const token = mockJar.get('draft-token')
+    limitMock.mockResolvedValue({ allowed: false, retryAfter: 42 })
+    const response = await POST(postReq({ question: `${Q}blocked`, intent: 'send' }))
+    expect(response.status).toBe(429)
+    expect(response.headers.get('Retry-After')).toBe('42')
+    expect(mockJar.get('draft-token')).toBe(token)
+    expect(await prisma.draft.count({ where: { question: `${Q}keep` } })).toBe(1)
+    expect(await prisma.draft.count({ where: { question: `${Q}blocked` } })).toBe(0)
+  })
+  it('limiter failure returns 503 before parsing or storage', async () => {
+    limitMock.mockRejectedValue(new Error('DB unavailable'))
+    const response = await POST(postReq({ question: `${Q}blocked`, intent: 'send' }))
+    expect(response.status).toBe(503)
+    expect(mockJar.size).toBe(0)
+    expect(await prisma.draft.count({ where: { question: `${Q}blocked` } })).toBe(0)
+  })
+  it('rejects a foreign origin before consuming a budget', async () => {
+    await POST(postReq({}, 'https://foreign.example'))
+    expect(limitMock).not.toHaveBeenCalled()
   })
 })
