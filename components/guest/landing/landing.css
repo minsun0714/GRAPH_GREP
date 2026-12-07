@@ -121,7 +121,6 @@
   word-break: keep-all;
 }
 .landing-example {
-  max-width: 800px;
   margin-top: 28px;
 }
 .landing-example-title {
@@ -167,7 +166,6 @@
   padding-bottom: 36px;
 }
 .landing-start {
-  max-width: 800px;
   border-top: 1px solid var(--gg-border);
   padding: 30px 0 40px;
 }
@@ -180,7 +178,6 @@
 }
 .landing-composer {
   display: flex;
-  max-width: 640px;
   align-items: flex-end;
   background: var(--gg-surface);
   border: 1px solid #575b62;
