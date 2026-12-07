@@ -31,13 +31,13 @@ const concepts = {
 }
 type Concept = keyof typeof concepts
 const palette = [
-  ['Action', '#202024', '주요 행동', 'bg-gg-action'],
-  ['Accent', '#087F73', '선택 · 연결', 'bg-gg-accent'],
-  ['Ink', '#18181B', '본문 · 제목', 'bg-gg-text'],
-  ['Muted', '#61616B', '보조 설명', 'bg-gg-muted'],
-  ['Ground', '#FAFAFA', '작업 공간', 'bg-gg-ground'],
-  ['Surface', '#FFFFFF', '읽기 영역', 'bg-white'],
-  ['Selection', '#EDF8F5', '선택한 내용', 'bg-gg-selection'],
+  ['Action', '#83A4FF', '주요 행동', 'bg-gg-action'],
+  ['Accent', '#83A4FF', '선택 · 연결', 'bg-gg-accent'],
+  ['Ink', '#F0F1F2', '본문 · 제목', 'bg-gg-text'],
+  ['Muted', '#B0B3B9', '보조 설명', 'bg-gg-muted'],
+  ['Ground', '#171819', '작업 공간', 'bg-gg-ground'],
+  ['Surface', '#202224', '읽기 영역', 'bg-gg-surface'],
+  ['Selection', '#27344F', '선택한 내용', 'bg-gg-selection'],
 ]
 
 type ArrowProps = { back?: boolean }
@@ -96,7 +96,7 @@ function Graph({ selected, onSelect }: GraphProps) {
           onClick={() => onSelect(name)}
           aria-pressed={selected === name}
           aria-label={`${name} 설명 열기`}
-          className={`gg-node gg-node-${index} absolute min-h-11 min-w-20 rounded-lg border px-4 py-2 text-sm font-semibold transition-colors ${selected === name ? 'border-gg-accent bg-gg-accent text-white' : 'border-gg-border text-gg-text hover:border-gg-accent bg-white'}`}
+          className={`gg-node gg-node-${index} absolute min-h-11 min-w-20 rounded-lg border px-4 py-2 text-sm font-semibold transition-colors ${selected === name ? 'border-gg-accent bg-gg-accent text-gg-on-accent' : 'border-gg-border text-gg-text hover:border-gg-accent bg-gg-surface'}`}
         >
           {name}
         </button>
@@ -118,7 +118,7 @@ function WorkspaceExample() {
     requestAnimationFrame(() => paragraphRef.current?.focus({ preventScroll: true }))
   }
   return (
-    <div className="border-gg-border overflow-hidden rounded-lg border bg-white">
+    <div className="border-gg-border bg-gg-surface overflow-hidden rounded-lg border">
       <div className="border-gg-border flex flex-wrap items-center justify-between gap-3 border-b px-6 py-4">
         <span className="text-sm font-semibold">브라우저에서 웹 페이지까지</span>
         <span className="bg-gg-ground text-gg-muted rounded-md px-2.5 py-1 text-xs">예시 대화</span>
@@ -188,7 +188,7 @@ function WorkspaceExample() {
               <button
                 aria-label="질문 전송"
                 disabled={!question.trim()}
-                className="bg-gg-action disabled:bg-gg-border disabled:text-gg-muted flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white disabled:cursor-not-allowed"
+                className="bg-gg-action disabled:bg-gg-border disabled:text-gg-muted text-gg-on-accent flex h-9 w-9 shrink-0 items-center justify-center rounded-lg disabled:cursor-not-allowed"
               >
                 <span className="-rotate-90">
                   <Arrow />
@@ -207,7 +207,7 @@ function WorkspaceExample() {
       </div>
       <dialog
         ref={dialogRef}
-        className="gg-dialog text-gg-text m-auto w-[calc(100%-32px)] max-w-md rounded-xl bg-white p-7 backdrop:bg-black/35"
+        className="gg-dialog text-gg-text bg-gg-surface m-auto w-[calc(100%-32px)] max-w-md rounded-xl p-7 backdrop:bg-black/35"
       >
         <h3 className="text-xl font-semibold">로그인하고 질문을 이어가세요</h3>
         <p className="text-gg-muted mt-3 text-sm leading-6">
@@ -253,11 +253,11 @@ export default function DesignSystemPreview() {
     <div className="gg-system bg-gg-ground text-gg-text min-h-screen">
       <a
         href="#preview"
-        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-4"
+        className="focus:bg-gg-surface sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-4"
       >
         본문으로 건너뛰기
       </a>
-      <header className="border-gg-border border-b bg-white">
+      <header className="border-gg-border bg-gg-surface border-b">
         <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-4 px-6 py-5 sm:px-10">
           <a
             href="/design-system"

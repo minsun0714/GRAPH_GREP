@@ -6,9 +6,9 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 export default function Button({ variant = 'primary', className = '', ...props }: ButtonProps) {
   const variants = {
-    primary: 'bg-gg-accent text-white hover:bg-gg-accent-hover',
-    secondary: 'border border-gg-border bg-white text-gg-text hover:bg-gg-ground',
-    quiet: 'text-gg-muted hover:bg-gg-ground hover:text-gg-text',
+    primary: 'bg-gg-accent text-gg-on-accent hover:bg-gg-accent-hover',
+    secondary: 'border border-gg-border bg-gg-surface text-gg-text hover:bg-gg-surface-raised',
+    quiet: 'text-gg-muted hover:bg-gg-surface-raised hover:text-gg-text',
   }
   return (
     <button

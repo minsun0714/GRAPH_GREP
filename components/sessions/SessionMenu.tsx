@@ -27,7 +27,7 @@ export default function SessionMenu({ title, onAction }: SessionMenuProps) {
             menu.handleOpen()
           }
         }}
-        className="flex size-11 shrink-0 items-center justify-center rounded-lg text-gg-muted hover:bg-gg-ground"
+        className="text-gg-muted hover:bg-gg-surface-raised flex size-11 shrink-0 items-center justify-center rounded-lg"
       >
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
           <circle cx="12" cy="5" r="1.7" />
@@ -44,19 +44,19 @@ export default function SessionMenu({ title, onAction }: SessionMenuProps) {
         onToggle={(event) => menu.setOpen(event.newState === 'open')}
         onKeyDown={menu.handleKeyDown}
         style={menu.position}
-        className="gg-system fixed m-0 w-40 rounded-xl border border-gg-border bg-white p-1 text-sm text-gg-text shadow-md"
+        className="gg-system border-gg-border bg-gg-surface text-gg-text fixed m-0 w-40 rounded-xl border p-1 text-sm shadow-md"
       >
         <button
           role="menuitem"
           onClick={() => menu.handleAction('rename')}
-          className="min-h-11 w-full rounded-lg px-3 text-left hover:bg-gg-ground focus:bg-gg-ground"
+          className="hover:bg-gg-surface-raised focus:bg-gg-surface-raised min-h-11 w-full rounded-lg px-3 text-left"
         >
           제목 변경
         </button>
         <button
           role="menuitem"
           onClick={() => menu.handleAction('delete')}
-          className="text-gg-error hover:bg-gg-ground focus:bg-gg-ground min-h-11 w-full rounded-lg px-3 text-left"
+          className="text-gg-error hover:bg-gg-surface-raised focus:bg-gg-surface-raised min-h-11 w-full rounded-lg px-3 text-left"
         >
           삭제
         </button>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>GraphGrep · 세 가지 디자인 방향</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700;800&family=Noto+Serif+KR:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <aside class="review" aria-label="디자인 비교 도구">
+      <span>DESIGN STUDY <small>예시 데이터</small></span>
+      <div id="directions"></div>
+      <label
+        >화면
+        <select id="screen">
+          <option value="landing">랜딩</option>
+          <option value="chat">모바일 · 대화</option>
+          <option value="wiki">모바일 · 위키</option>
+          <option value="graph">모바일 · 그래프</option>
+        </select></label
+      >
+    </aside>
+    <main id="app"></main>
+    <script src="app.js"></script>
+  </body>
+</html>

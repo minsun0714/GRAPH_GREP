@@ -3,7 +3,7 @@ import ChatIcon from '@/components/chat/ChatIcon'
 type SidebarFrameProps = { expanded: boolean }
 function SidebarFrame({ expanded }: SidebarFrameProps) {
   return (
-    <div className="border-gg-border overflow-x-auto rounded-xl border bg-white">
+    <div className="border-gg-border bg-gg-surface overflow-x-auto rounded-xl border">
       <div className="min-w-fit">
         <header className="border-gg-border flex h-16 border-b">
           <div
@@ -41,7 +41,7 @@ function SidebarFrame({ expanded }: SidebarFrameProps) {
             <aside className="border-gg-border bg-gg-ground w-60 shrink-0 border-r p-3">
               <div
                 aria-label="새 대화 버튼 시안"
-                className="border-gg-border mb-3 flex h-11 items-center justify-center rounded-lg border bg-white"
+                className="border-gg-border bg-gg-surface mb-3 flex h-11 items-center justify-center rounded-lg border"
               >
                 <ChatIcon name="plus" />
               </div>

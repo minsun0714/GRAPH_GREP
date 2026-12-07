@@ -11,6 +11,15 @@ let sessions: string[] = []
 let messages: string[] = []
 let concepts: string[] = []
 test.beforeEach(async ({ context }) => {
+  // The Next dev indicator overlays the mobile tab bar; it is not product UI.
+  await context.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => {
+      const style = document.createElement('style')
+      style.textContent = 'nextjs-portal { display: none !important; }'
+      document.head.append(style)
+    })
+  })
+
   // Graph/wiki regression tests do not call a live model for automatic topic backfill.
   await context.route('**/api/tags/classify', (route) =>
     route.fulfill({ status: 202, json: { accepted: 0 } })
@@ -354,7 +363,7 @@ test('mobile keyboard direct wiki, source-context choice and sidebar wiki list',
   await expect(page).toHaveURL(`${BASE}/graph`)
   await expect(page.getByRole('complementary', { name: '대화 목록' })).toHaveCount(0)
   await page.getByRole('link', { name: '내 위키', exact: true }).click()
-  await page.getByRole('button', { name: '위키 목록 열기' }).click()
+  await page.getByRole('button', { name: '위키 목록 열기 또는 닫기', exact: true }).click()
   await expect(page.getByRole('heading', { name: '내 위키', exact: true, level: 2 })).toBeVisible()
   await page.goBack()
   await expect(page.getByRole('button', { name: /^개념 검색 열기/ })).toBeVisible()
@@ -489,7 +498,7 @@ test('sidebar rail, pointer and keyboard resize; graph search overlay and visibl
   await expect(page.getByRole('button', { name: '새 대화', exact: true })).toHaveCount(0)
   await expect(sidebar.getByRole('button', { name: '새 대화 시작', exact: true })).toBeVisible()
   const newChat = sidebar.getByRole('button', { name: '새 대화 시작', exact: true })
-  await expect(newChat).toHaveText('')
+  await expect(newChat).toHaveAccessibleName('새 대화 시작')
   await expect(sidebar.getByRole('heading', { name: '최근 대화' })).toHaveCount(0)
   const newBounds = await newChat.boundingBox()
   const toggleBounds = await toggle.boundingBox()
@@ -562,12 +571,14 @@ test('sidebar rail, pointer and keyboard resize; graph search overlay and visibl
   await page.screenshot({ path: '/tmp/wiki-source-expanded.png' })
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(`${BASE}/chat/${sessions[0]}`)
-  await toggle.click()
-  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  const mobileBack = page.getByRole('button', { name: '대화 목록 열기 또는 닫기', exact: true })
+  await mobileBack.click()
+  await expect(sidebar).toBeVisible()
+  await expect(page.locator('#conversation')).not.toBeVisible()
   await page.screenshot({ path: '/tmp/sidebar-mobile.png' })
   await page.keyboard.press('Escape')
-  await expect(toggle).toBeFocused()
-  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(mobileBack).toBeFocused()
+  await expect(sidebar).not.toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await page
     .getByRole('navigation', { name: '주요 메뉴' })
@@ -641,25 +652,26 @@ test('wiki library keeps reader during server search, paginates, restores list/r
   await expect.poll(() => reader.evaluate((element) => element.scrollTop)).toBe(600)
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(library).not.toBeVisible()
-  await page.getByRole('button', { name: '위키 목록 열기' }).click()
+  await page.getByRole('button', { name: '위키 목록 열기 또는 닫기', exact: true }).click()
   await expect(library).toBeVisible()
   await page.screenshot({ path: '/tmp/wiki-library-mobile-list.png' })
-  await page.getByRole('button', { name: '위키 목록 닫기' }).click()
+  await expect(page.getByRole('button', { name: '위키 목록 닫기' })).toHaveCount(0)
+  await page.keyboard.press('Escape')
   await expect(reader).toBeVisible()
-  const listToggle = await page.getByRole('button', { name: '위키 목록 열기' }).boundingBox()
+  const listToggle = await page
+    .getByRole('button', { name: '위키 목록 열기 또는 닫기', exact: true })
+    .boundingBox()
   const wikiTitle = await page
     .getByRole('heading', { name: 'React', exact: true })
     .locator('..')
     .boundingBox()
   if (!listToggle || !wikiTitle) throw new Error('Wiki title controls missing')
-  expect(
-    Math.abs(listToggle.y + listToggle.height / 2 - wikiTitle.y - wikiTitle.height / 2)
-  ).toBeLessThan(1)
+  expect(listToggle.y + listToggle.height).toBeLessThanOrEqual(wikiTitle.y)
   await expect(page.getByRole('button', { name: /돌아가기/ })).toHaveCount(0)
   await page.screenshot({ path: '/tmp/wiki-library-mobile-reader.png' })
   await expect(reader).toBeFocused()
-  await page.getByRole('button', { name: '위키 목록 열기' }).click()
-  await expect(library.getByRole('searchbox', { name: '위키 검색' })).toBeFocused()
+  await page.getByRole('button', { name: '위키 목록 열기 또는 닫기', exact: true }).click()
+  await expect(library.getByRole('heading', { name: '내 위키', exact: true })).toBeFocused()
   await library.getByRole('searchbox', { name: '위키 검색' }).fill('React')
   await library.getByRole('searchbox', { name: '위키 검색' }).press('Enter')
   await expect(library.getByRole('searchbox', { name: '위키 검색' })).toBeFocused()

@@ -10,7 +10,16 @@ export function useWikiNavigation() {
   const pathname = usePathname()
   const search = useSearchParams()
   const current = `${pathname}${search.size ? `?${search}` : ''}`
-  const returnTo = safeWorkspacePath(search.get('from')) ?? '/wiki'
+  let returnTo = safeWorkspacePath(search.get('from')) ?? '/wiki'
+  if (returnTo.split('?')[0] === '/wiki') {
+    const filters = new URLSearchParams(returnTo.split('?')[1])
+    for (const key of ['q', 'tag']) {
+      const value = search.get(key)
+      if (value) filters.set(key, value)
+      else filters.delete(key)
+    }
+    returnTo = `/wiki${filters.size ? `?${filters}` : ''}`
+  }
   let returnLabel = '위키 목록으로 돌아가기'
   if (returnTo.startsWith('/chat')) returnLabel = '대화로 돌아가기'
   if (returnTo.split('?')[0] === '/graph') returnLabel = '전체 그래프로 돌아가기'

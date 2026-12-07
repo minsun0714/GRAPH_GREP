@@ -81,7 +81,7 @@ export default function Select({
           id={triggerId}
           aria-invalid={Boolean(error)}
           aria-describedby={help ? helpId : undefined}
-          className={`group text-gg-text hover:border-gg-accent focus-visible:outline-gg-accent disabled:bg-gg-ground disabled:text-gg-muted data-[placeholder]:text-gg-muted data-[state=open]:border-gg-accent flex min-h-12 w-full items-center gap-3 rounded-lg border bg-white px-4 py-3 text-base transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed motion-reduce:transition-none ${error ? 'border-gg-error' : 'border-gg-border'}`}
+          className={`group text-gg-text hover:border-gg-accent focus-visible:outline-gg-accent disabled:bg-gg-ground disabled:text-gg-muted data-[placeholder]:text-gg-muted data-[state=open]:border-gg-accent bg-gg-surface flex min-h-12 w-full items-center gap-3 rounded-lg border px-4 py-3 text-base transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed motion-reduce:transition-none ${error ? 'border-gg-error' : 'border-gg-border'}`}
         >
           <span className="min-w-0 flex-1 truncate text-left">
             <SelectPrimitive.Value placeholder={empty ? emptyLabel : placeholder} />
@@ -97,9 +97,9 @@ export default function Select({
             collisionPadding={12}
             collisionBoundary={portalContainer ?? undefined}
             align="start"
-            className="gg-system border-gg-border text-gg-text z-50 max-h-[min(20rem,var(--radix-select-content-available-height))] w-[var(--radix-select-trigger-width)] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border bg-white p-1"
+            className="gg-system border-gg-border text-gg-text bg-gg-surface z-50 max-h-[min(20rem,var(--radix-select-content-available-height))] w-[var(--radix-select-trigger-width)] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border p-1"
           >
-            <SelectPrimitive.ScrollUpButton className="text-gg-muted flex h-8 items-center justify-center bg-white">
+            <SelectPrimitive.ScrollUpButton className="text-gg-muted bg-gg-surface flex h-8 items-center justify-center">
               <Chevron up />
             </SelectPrimitive.ScrollUpButton>
             <SelectPrimitive.Viewport>
@@ -108,7 +108,7 @@ export default function Select({
                 <SelectItem key={option.value} {...option} />
               ))}
             </SelectPrimitive.Viewport>
-            <SelectPrimitive.ScrollDownButton className="text-gg-muted flex h-8 items-center justify-center bg-white">
+            <SelectPrimitive.ScrollDownButton className="text-gg-muted bg-gg-surface flex h-8 items-center justify-center">
               <Chevron />
             </SelectPrimitive.ScrollDownButton>
           </SelectPrimitive.Content>

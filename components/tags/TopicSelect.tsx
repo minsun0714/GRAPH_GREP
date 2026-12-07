@@ -42,7 +42,7 @@ export default function TopicSelect({
       >
         <Select.Trigger
           aria-label="주제 선택"
-          className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 ${dark ? 'bg-gg-canvas border-white/20 text-white/90 hover:border-white/40 focus-visible:outline-white' : 'border-gg-border text-gg-text focus-visible:outline-gg-accent hover:border-gg-accent bg-white'}`}
+          className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 ${dark ? 'bg-gg-canvas border-white/20 text-white/90 hover:border-white/40 focus-visible:outline-white' : 'border-gg-border text-gg-text focus-visible:outline-gg-accent hover:border-gg-accent bg-gg-surface'}`}
         >
           <span className="min-w-0 truncate text-left">
             <Select.Value />
@@ -57,7 +57,7 @@ export default function TopicSelect({
             align="start"
             sideOffset={6}
             collisionPadding={12}
-            className={`gg-system z-50 max-h-[min(20rem,var(--radix-select-content-available-height))] w-[max(14rem,var(--radix-select-trigger-width))] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl p-1 shadow-lg ${dark ? 'bg-[#1b2924] text-white' : 'text-gg-text bg-white'}`}
+            className={`gg-system z-50 max-h-[min(20rem,var(--radix-select-content-available-height))] w-[max(14rem,var(--radix-select-trigger-width))] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl p-1 shadow-lg ${dark ? 'bg-gg-surface text-white' : 'text-gg-text bg-gg-surface'}`}
           >
             <Select.ScrollUpButton className="flex h-7 items-center justify-center">
               <span className="rotate-180">

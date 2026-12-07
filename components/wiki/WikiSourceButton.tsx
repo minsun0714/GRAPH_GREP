@@ -32,7 +32,7 @@ export default function WikiSourceButton({ sources, onSource }: WikiSourceButton
         aria-expanded={model.unique.length > 1 ? model.open : undefined}
         aria-controls={model.unique.length > 1 ? id : undefined}
         onClick={model.handleToggle}
-        className="text-gg-muted hover:bg-gg-ground hover:text-gg-text flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg px-2 text-sm disabled:opacity-50"
+        className="text-gg-muted hover:bg-gg-surface-raised hover:text-gg-text flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg px-2 text-sm disabled:opacity-50"
       >
         <svg
           aria-hidden="true"
@@ -58,14 +58,14 @@ export default function WikiSourceButton({ sources, onSource }: WikiSourceButton
           id={id}
           role="region"
           aria-label="원본 대화 선택"
-          className="border-gg-border absolute top-full right-0 z-30 mt-1 max-h-80 w-64 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border bg-white p-1"
+          className="border-gg-border bg-gg-surface absolute top-full left-0 z-30 mt-1 max-h-80 w-64 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border p-1 md:right-0 md:left-auto"
         >
           {model.unique.map((source) => (
             <button
               key={source.sessionId}
               type="button"
               onClick={() => model.handleSelect(source)}
-              className="hover:bg-gg-ground focus:bg-gg-ground min-h-11 w-full rounded-lg px-3 py-2 text-left text-sm break-words"
+              className="hover:bg-gg-surface-raised focus:bg-gg-surface-raised min-h-11 w-full rounded-lg px-3 py-2 text-left text-sm break-words"
             >
               {source.sessionTitle}
             </button>

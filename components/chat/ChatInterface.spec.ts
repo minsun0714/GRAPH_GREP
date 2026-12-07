@@ -10,6 +10,15 @@ const BASE_URL = process.env.CHAT_TEST_URL ?? 'http://localhost:3103'
 let userId: string
 
 test.beforeEach(async ({ context }) => {
+  // The Next dev indicator overlays the mobile tab bar; it is not product UI.
+  await context.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => {
+      const style = document.createElement('style')
+      style.textContent = 'nextjs-portal { display: none !important; }'
+      document.head.append(style)
+    })
+  })
+
   const user = await prisma.user.create({
     data: { email: `chat-ui-${randomUUID()}@example.invalid`, name: '채팅 테스트' },
   })
@@ -311,13 +320,57 @@ test('[mock contract] 모바일 목록 키보드 닫기와 가로 넘침 없음'
   await mockChatApi(page)
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(`${BASE_URL}/chat`)
-  await page.getByRole('button', { name: '대화 목록 펼치기 또는 접기' }).click()
+  await page.getByRole('button', { name: '대화 목록 열기 또는 닫기' }).click()
   await expect(page.getByRole('navigation', { name: '최근 대화' })).toBeVisible()
+  await expect(page.locator('#conversation')).not.toBeVisible()
+  await expect(page.getByRole('navigation', { name: '주요 메뉴' })).toBeVisible()
+  await page.screenshot({ path: '/tmp/mobile-chat-list.png' })
+  const list = page.getByRole('navigation', { name: '최근 대화' })
+  await list.evaluate((element) => {
+    element.scrollTop = 120
+  })
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: '대화 목록 열기 또는 닫기', exact: true }).click()
+  await expect.poll(() => list.evaluate((element) => element.scrollTop)).toBe(120)
+
+  await page.getByRole('link', { name: '이전 대화 1', exact: true }).click()
+  await expect(page.locator('#conversation')).toBeVisible()
+  await page.getByRole('button', { name: '이전 대화 1 메뉴', exact: true }).click()
+  await page.getByRole('menuitem', { name: '제목 변경' }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  const longTitle = 'React 상태와 비동기 렌더링이 실제 사용자 인터페이스에 반영되는 과정 알아보기'
+  await page.getByRole('textbox', { name: '제목', exact: true }).fill(longTitle)
+  await page.getByRole('button', { name: '확인', exact: true }).click()
+  await expect(page.getByRole('heading', { name: longTitle, exact: true })).toBeVisible()
+  await page.getByRole('button', { name: '대화 목록 열기 또는 닫기', exact: true }).click()
   await page.keyboard.press('Escape')
   await expect(page.getByRole('navigation', { name: '최근 대화' })).not.toBeVisible()
-  await expect(page.getByRole('button', { name: '대화 목록 펼치기 또는 접기' })).toBeFocused()
+  await expect(page.getByRole('button', { name: '대화 목록 열기 또는 닫기' })).toBeFocused()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await page.screenshot({ path: '/tmp/graphgrep-chat-mobile.png', fullPage: true })
+  const tabs = page.getByRole('navigation', { name: '주요 메뉴' })
+  const tabBox = await tabs.boundingBox()
+  expect(tabBox!.y).toBeGreaterThan(750)
+  const input = page.getByRole('textbox', { name: '질문', exact: true })
+  await input.fill('모바일 초안 유지')
+  // Desktop automation cannot open a native keyboard; emulate its VisualViewport resize.
+  await page.evaluate(() => {
+    Object.defineProperty(window.visualViewport!, 'height', { configurable: true, value: 420 })
+    window.visualViewport!.dispatchEvent(new Event('resize'))
+  })
+  await expect(tabs).not.toBeVisible()
+  await expect(input).toHaveValue('모바일 초안 유지')
+  await page.evaluate(() => {
+    Reflect.deleteProperty(window.visualViewport!, 'height')
+    window.visualViewport!.dispatchEvent(new Event('resize'))
+  })
+  await expect(tabs).toBeVisible()
+  await page.setViewportSize({ width: 320, height: 700 })
+  await expect(tabs).toBeVisible()
+  const header = page.getByRole('banner')
+  expect((await header.boundingBox())!.height).toBeLessThan(80)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await page.screenshot({ path: '/tmp/mobile-chat-320.png' })
 })
 
 for (const intent of ['restore', 'send'] as const) {

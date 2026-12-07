@@ -254,6 +254,8 @@ test('explicit preparation, curated save, modal wiki and return preserve convers
   await expect(dialog).toBeVisible()
   await expect(dialog.getByRole('checkbox')).toHaveCount(0)
   await page.screenshot({ path: '/tmp/graphgrep-manual-mobile.png' })
+  await dialog.getByRole('button', { name: '그래프 닫기' }).click()
+  await page.screenshot({ path: '/tmp/mobile-full-width-graph-button.png' })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true
   )

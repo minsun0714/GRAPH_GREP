@@ -63,8 +63,8 @@ export default function CodeBlock({ code, language = '' }: CodeBlockProps) {
   if (status === 'copied') label = '복사됨'
   if (status === 'failed') label = '복사 실패 · 다시 시도'
   return (
-    <div className="border-gg-code-border my-5 max-w-full overflow-hidden rounded-xl border bg-white">
-      <div className="border-gg-code-border flex min-h-11 items-center justify-between gap-3 border-b bg-white px-4">
+    <div className="border-gg-code-border bg-gg-code-bg my-5 max-w-full overflow-hidden rounded-xl border">
+      <div className="border-gg-code-border bg-gg-code-bg flex min-h-11 items-center justify-between gap-3 border-b px-4">
         <span className="text-gg-code-btn truncate font-mono text-xs font-medium">
           {language || '코드'}
         </span>

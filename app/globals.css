@@ -1,11 +1,14 @@
 @import 'tailwindcss';
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #171819;
+  --foreground: #f0f1f2;
 }
 
 @theme inline {
+  --color-gg-on-accent: var(--gg-on-accent);
+  --color-gg-surface-raised: var(--gg-surface-raised);
+  --color-gg-surface: var(--gg-surface);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-gg-ground: var(--gg-ground);
@@ -44,59 +47,60 @@
   --color-gg-syn-operator: var(--gg-syn-operator);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family:
+    'Pretendard',
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  color-scheme: dark;
 }
 
 /* GraphGrep design system */
 .gg-system {
-  --gg-ground: #f8f7f4;
-  --gg-canvas: #0e1a16;
-  --gg-node-inactive: #24332c;
-  --gg-node-inactive-border: #3c4a42;
-  --gg-node-inactive-text: #a0aea6;
-  --gg-text: #202724;
-  --gg-muted: #626e68;
-  --gg-border: #dde3de;
-  --gg-accent: #1a6b8a;
-  --gg-accent-hover: #155b75;
-  --gg-selection: #e7f0f5;
-  --gg-selection-bg: #c6dce8;
-  --gg-action: #202024;
-  --gg-action-hover: #38383f;
-  --gg-edge: #76887f;
-  --gg-node-edge: #8c9f94;
-  --gg-edge-label: #9db8ab;
-  --gg-graph-dot: #243028;
-  --gg-scrollbar: #b3c4bc;
-  --gg-toast: #1a1a1a;
-  --gg-saved: #287058;
-  --gg-saved-bg: #e8f3ed;
-  --gg-error: #a33c36;
-  --gg-error-bg: #faedec;
-  --gg-warning: #805b19;
-  --gg-warning-bg: #fbf0db;
-  --gg-code-bg: #f4f7f5;
-  --gg-code-border: #dce4df;
-  --gg-code-text: #283d32;
-  --gg-code-btn: #42594c;
-  --gg-code-btn-hover: #dce7df;
-  --gg-code-select: #cfe5d8;
-  --gg-syn-comment: #68766f;
-  --gg-syn-keyword: #8051a1;
-  --gg-syn-string: #187353;
-  --gg-syn-function: #23649b;
-  --gg-syn-number: #a14d22;
-  --gg-syn-operator: #8b4256;
+  --gg-on-accent: #101827;
+  --gg-surface-raised: #292b2e;
+  --gg-surface: #202224;
+  --gg-ground: #171819;
+  --gg-canvas: #171819;
+  --gg-node-inactive: #202225;
+  --gg-node-inactive-border: #383a3e;
+  --gg-node-inactive-text: #9298a2;
+  --gg-text: #f0f1f2;
+  --gg-muted: #b0b3b9;
+  --gg-border: #383a3e;
+  --gg-accent: #83a4ff;
+  --gg-accent-hover: #a3bcff;
+  --gg-selection: #27344f;
+  --gg-selection-bg: #36466e;
+  --gg-action: #83a4ff;
+  --gg-action-hover: #a3bcff;
+  --gg-edge: #657493;
+  --gg-node-edge: #657493;
+  --gg-edge-label: #b9c4d6;
+  --gg-graph-dot: #25282d;
+  --gg-scrollbar: #60636a;
+  --gg-toast: #353940;
+  --gg-saved: #829bcf;
+  --gg-saved-bg: #222c3e;
+  --gg-error: #ffb4ac;
+  --gg-error-bg: #412728;
+  --gg-warning: #eac58b;
+  --gg-warning-bg: #3b3020;
+  --gg-code-bg: #202225;
+  --gg-code-border: #3c4149;
+  --gg-code-text: #e0e4ec;
+  --gg-code-btn: #b9c4d6;
+  --gg-code-btn-hover: #353b46;
+  --gg-code-select: #36466e;
+  --gg-syn-comment: #a0acbd;
+  --gg-syn-keyword: #c5a4ee;
+  --gg-syn-string: #9dd5ac;
+  --gg-syn-function: #9ebff5;
+  --gg-syn-number: #edbc90;
+  --gg-syn-operator: #e3b0c9;
   font-family:
     'Pretendard',
     -apple-system,
@@ -104,7 +108,7 @@ body {
     'Apple SD Gothic Neo',
     'Malgun Gothic',
     sans-serif;
-  color-scheme: light;
+  color-scheme: dark;
   accent-color: var(--gg-accent);
   caret-color: var(--gg-accent);
   scrollbar-color: var(--gg-scrollbar) var(--gg-ground);
@@ -157,7 +161,7 @@ body {
   transform: translate(-50%, -50%);
 }
 .gg-dialog {
-  box-shadow: 0 20px 70px #20272430;
+  box-shadow: 0 20px 70px #00000066;
 }
 .gg-wiki {
   animation: gg-arrive 180ms ease-out;

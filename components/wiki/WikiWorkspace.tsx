@@ -6,19 +6,29 @@ import WikiList from './WikiList'
 import SidebarResizeHandle from '@/components/ui/SidebarResizeHandle'
 import type { useSidebarResize } from '@/hooks/useSidebarResize'
 type WikiWorkspaceProps = {
+  listOpen: boolean
+  onListOpen: (open: boolean) => void
   userId: string
   children: ReactNode
   expanded: boolean
   resize: ReturnType<typeof useSidebarResize>
 }
-export default function WikiWorkspace({ userId, children, expanded, resize }: WikiWorkspaceProps) {
-  const { listRef, readerRef, ...library } = useWikiLibrary(userId)
+export default function WikiWorkspace({
+  userId,
+  children,
+  expanded,
+  resize,
+  listOpen,
+  onListOpen,
+}: WikiWorkspaceProps) {
+  const { listRef, readerRef, ...library } = useWikiLibrary(userId, listOpen, onListOpen)
   const showList = library.listOpen || !library.selectedId
   return (
     <WikiLibraryContext.Provider
       value={{
         storageScope: library.storageScope,
         selectedId: library.selectedId,
+        forgetConcept: library.forgetConcept,
         onShowList: library.handleShowList,
       }}
     >
@@ -26,21 +36,31 @@ export default function WikiWorkspace({ userId, children, expanded, resize }: Wi
         {!expanded && (
           <div
             aria-hidden="true"
-            className="hidden w-14 shrink-0 border-r border-gg-border bg-gg-ground md:block"
+            className="border-gg-border bg-gg-ground hidden w-14 shrink-0 border-r md:block"
           />
         )}
         <aside
+          onKeyDown={(event) => {
+            if (
+              event.key === 'Escape' &&
+              library.listOpen &&
+              library.selectedId &&
+              !event.defaultPrevented
+            ) {
+              event.stopPropagation()
+              library.handleHideList()
+            }
+          }}
           id="wiki-sidebar"
           ref={listRef}
           aria-label="위키 탐색 목록"
-          className={`${showList ? 'flex' : 'hidden'} relative min-h-0 w-full shrink-0 flex-col border-r border-gg-border bg-gg-ground ${expanded ? 'md:flex md:w-[var(--sidebar-width)]' : 'md:hidden'}`}
+          className={`${showList ? 'flex' : 'hidden'} border-gg-border bg-gg-ground relative min-h-0 w-full shrink-0 flex-col border-r ${expanded ? 'md:flex md:w-[var(--sidebar-width)]' : 'md:hidden'}`}
         >
           <WikiList
             adapter={wikiApiAdapter}
             visible
             onOpen={library.handleOpen}
             onClose={library.handleHideList}
-            onDismiss={library.selectedId ? library.handleHideList : undefined}
             standalone
             compact
           />

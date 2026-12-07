@@ -36,7 +36,7 @@ export default function WikiSource({ source, onBack }: WikiSourceProps) {
       onClick={(e) => {
         if (e.target === e.currentTarget) onBack()
       }}
-      className="gg-system border-gg-border text-gg-text fixed inset-0 m-auto h-[calc(100dvh-1rem)] max-h-none w-[calc(100%-1rem)] max-w-3xl overflow-hidden rounded-2xl border bg-white p-0 shadow-xl backdrop:bg-black/40 md:h-[min(85dvh,900px)]"
+      className="gg-system border-gg-border text-gg-text bg-gg-surface fixed inset-0 m-auto h-[calc(100dvh-1rem)] max-h-none w-[calc(100%-1rem)] max-w-3xl overflow-hidden rounded-2xl border p-0 shadow-xl backdrop:bg-black/40 md:h-[min(85dvh,900px)]"
     >
       <section aria-label="원본 대화 확인" className="flex h-full min-h-0 flex-col">
         <div className="border-gg-border flex shrink-0 flex-wrap items-start justify-between gap-2 border-b px-6 py-3 md:px-8">
@@ -49,7 +49,7 @@ export default function WikiSource({ source, onBack }: WikiSourceProps) {
             aria-label="원본 대화 닫기"
             title="원본 대화 닫기"
             onClick={onBack}
-            className="text-gg-muted hover:bg-gg-ground flex size-11 shrink-0 items-center justify-center rounded-lg"
+            className="text-gg-muted hover:bg-gg-surface-raised flex size-11 shrink-0 items-center justify-center rounded-lg"
           >
             <ChatIcon name="close" />
           </button>
@@ -108,23 +108,21 @@ export default function WikiSource({ source, onBack }: WikiSourceProps) {
                 key={message.id}
                 data-section-key={message.id}
                 tabIndex={-1}
-                className={
-                  message.id === source.messageId ? 'rounded-xl bg-gg-selection p-4' : ''
-                }
+                className={message.id === source.messageId ? 'bg-gg-selection rounded-xl p-4' : ''}
               >
                 <MessageBubble role={message.role} content={message.content} />
               </div>
             ))}
         </div>
         {model.isSuccess && !model.error && (
-          <footer className="shrink-0 border-t border-gg-border bg-white p-4 md:px-6">
+          <footer className="border-gg-border bg-gg-surface shrink-0 border-t p-4 md:px-6">
             <Link
               href={`/chat/${encodeURIComponent(source.sessionId)}?compose=1`}
               prefetch={false}
               scroll={false}
               aria-label={`’${source.sessionTitle}’에서 이어 묻기`}
               title={`’${source.sessionTitle}’에서 이어 묻기`}
-              className="flex min-h-12 w-full min-w-0 items-center justify-center gap-1 rounded-xl bg-gg-accent px-4 py-3 text-sm font-semibold text-white hover:bg-gg-accent-hover"
+              className="bg-gg-accent text-gg-on-accent hover:bg-gg-accent-hover flex min-h-12 w-full min-w-0 items-center justify-center gap-1 rounded-xl px-4 py-3 text-sm font-semibold"
             >
               <span className="truncate">’{source.sessionTitle}’</span>
               <span className="shrink-0">에서 이어 묻기</span>

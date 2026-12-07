@@ -2,7 +2,7 @@
   --xy-node-color: var(--gg-text);
   --xy-edge-stroke: var(--gg-edge);
   --xy-edge-stroke-width: 1.5;
-  --xy-edge-label-color: #9db8ab;
+  --xy-edge-label-color: var(--gg-edge-label);
   --xy-edge-label-background-color: var(--gg-canvas);
   --xy-attribution-background-color: var(--gg-canvas);
   font-family: inherit;
@@ -67,7 +67,7 @@
   stroke-width: 2.5;
 }
 .gg-graph .gg-relation-related .react-flow__edge-text {
-  fill: #e2eee7;
+  fill: var(--gg-text);
   font-weight: 600;
 }
 @media (prefers-reduced-motion: reduce) {

@@ -33,7 +33,7 @@ export default function ConceptCard({
       role="region"
       aria-label={`${node.name} 개념`}
       data-concept-card
-      className="text-gg-text border-gg-accent w-[280px] rounded-xl border-2 bg-white p-4 text-left"
+      className="text-gg-text border-gg-accent bg-gg-surface w-[280px] rounded-xl border-2 p-4 text-left"
     >
       <div className="mb-3 flex items-start justify-between gap-3">
         <h3 className="pt-2 text-lg font-semibold wrap-anywhere">{node.name}</h3>

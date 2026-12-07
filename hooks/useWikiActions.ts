@@ -15,7 +15,7 @@ export function useWikiActions(adapter: WikiAdapter, selection: WikiSelection) {
   const client = useQueryClient()
   const router = useRouter()
   const search = useSearchParams()
-  const { storageScope } = useWikiLibraryContext()
+  const { storageScope, forgetConcept } = useWikiLibraryContext()
   const { handleChooseSource } = useWikiContext()
   const [menuOpen, setMenuOpen] = useState(false)
   const [action, setAction] = useState<WikiAction | null>(null)
@@ -134,6 +134,7 @@ export function useWikiActions(adapter: WikiAdapter, selection: WikiSelection) {
       if (action === 'update') await startUpdate()
       else {
         await adapter.remove(selection.conceptId)
+        forgetConcept?.(selection.conceptId)
         for (const key of [
           ['wiki', selection.conceptId],
           ['wiki-list'],

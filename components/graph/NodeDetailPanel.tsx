@@ -36,7 +36,7 @@ export default function NodeDetailPanel({
           ? 'relative'
           : embedded
             ? 'min-w-0'
-            : 'border-gg-border max-h-[45%] shrink-0 overflow-y-auto border-t bg-white p-5'
+            : 'border-gg-border bg-gg-surface max-h-[45%] shrink-0 overflow-y-auto border-t p-5'
       }
     >
       {!embedded && !menuOnly && (
@@ -99,7 +99,7 @@ export default function NodeDetailPanel({
           <summary
             aria-label="개념 메뉴"
             title="개념 메뉴"
-            className="text-gg-muted hover:bg-gg-ground flex size-10 cursor-pointer list-none items-center justify-center rounded-lg [&::-webkit-details-marker]:hidden"
+            className="text-gg-muted hover:bg-gg-surface-raised flex size-10 cursor-pointer list-none items-center justify-center rounded-lg [&::-webkit-details-marker]:hidden"
           >
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
               <circle cx="12" cy="5" r="1.7" />
@@ -107,7 +107,7 @@ export default function NodeDetailPanel({
               <circle cx="12" cy="19" r="1.7" />
             </svg>
           </summary>
-          <div className="border-gg-border absolute top-full right-0 z-10 w-36 rounded-lg border bg-white p-1">
+          <div className="border-gg-border bg-gg-surface absolute top-full right-0 z-10 w-36 rounded-lg border p-1">
             <Button variant="quiet" className="w-full" onClick={() => editor.handleOpen('edit')}>
               개념 수정
             </Button>
@@ -145,7 +145,7 @@ export default function NodeDetailPanel({
         onClick={(e) => {
           if (e.target === e.currentTarget) editor.handleClose()
         }}
-        className="text-gg-text m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl bg-white p-6 shadow-xl backdrop:bg-black/30"
+        className="text-gg-text bg-gg-surface m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl p-6 shadow-xl backdrop:bg-black/30"
       >
         <form
           onSubmit={(event) => {

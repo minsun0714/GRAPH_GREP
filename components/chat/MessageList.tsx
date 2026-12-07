@@ -55,7 +55,7 @@ export default function MessageList({
           aria-label="최근 답변으로 이동"
           title="최근 답변으로 이동"
           onClick={handleLatest}
-          className="border-gg-border text-gg-muted hover:bg-gg-ground absolute right-6 bottom-4 flex size-10 items-center justify-center rounded-full border bg-white"
+          className="border-gg-border text-gg-muted hover:bg-gg-surface-raised bg-gg-surface absolute right-6 bottom-4 flex size-10 items-center justify-center rounded-full border"
         >
           <ChatIcon name="arrow-down" className="size-5" />
         </button>

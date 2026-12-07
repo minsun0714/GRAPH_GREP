@@ -49,7 +49,7 @@ export default function GoogleLoginButton({
         disabled={isPending}
         onClick={handleGoogleLogin}
         aria-describedby="auth-notice"
-        className="flex min-h-12 w-full items-center justify-center gap-3 rounded-lg border border-[#747775] bg-white px-4 text-sm font-semibold text-[#1f1f1f] transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-45"
+        className="border-gg-border bg-gg-surface text-gg-text hover:bg-gg-surface-raised flex min-h-12 w-full items-center justify-center gap-3 rounded-lg border px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-45"
       >
         {!isPending && <GoogleLogo />}
         {isPending ? 'Google로 이동 중…' : 'Google로 계속하기'}

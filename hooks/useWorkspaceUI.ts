@@ -15,6 +15,7 @@ export function useWorkspaceUI() {
   const [expanded, setExpanded] = useState(true)
   const [mobileOpen, setMobileOpen] = useState(false)
   const sidebarRef = useRef<HTMLElement>(null)
+  const mobileToggleRef = useRef<HTMLButtonElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
   function handleToggle() {
     if (window.matchMedia('(min-width: 768px)').matches) setExpanded((value) => !value)
@@ -22,31 +23,21 @@ export function useWorkspaceUI() {
   }
   function handleClose() {
     setMobileOpen(false)
-    requestAnimationFrame(() => toggleRef.current?.focus())
+    requestAnimationFrame(() => mobileToggleRef.current?.focus())
   }
   useEffect(() => {
     if (!mobileOpen) return
     const sidebar = sidebarRef.current
-    sidebar?.querySelector<HTMLElement>('button, a')?.focus()
+    sidebar?.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true })
     function handleKey(event: KeyboardEvent) {
-      if (event.target instanceof Element && event.target.closest('dialog[open]')) return
+      if (
+        event.defaultPrevented ||
+        (event.target instanceof Element && event.target.closest('dialog[open], [role="menu"]'))
+      )
+        return
       if (event.key === 'Escape') {
         setMobileOpen(false)
-        requestAnimationFrame(() => toggleRef.current?.focus())
-      }
-      if (event.key !== 'Tab' || !sidebar) return
-      const focusable = [
-        ...sidebar.querySelectorAll<HTMLElement>('a[href], button:not(:disabled), input'),
-      ]
-      const first = focusable[0],
-        last = focusable.at(-1)
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault()
-        last?.focus()
-      }
-      if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault()
-        first?.focus()
+        requestAnimationFrame(() => mobileToggleRef.current?.focus())
       }
     }
     document.addEventListener('keydown', handleKey)
@@ -58,6 +49,7 @@ export function useWorkspaceUI() {
     mobileOpen: mobileOpen && !desktop,
     sidebarRef,
     toggleRef,
+    mobileToggleRef,
     handleToggle,
     handleClose,
     handleNavigate: () => setMobileOpen(false),

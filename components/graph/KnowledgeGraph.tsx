@@ -50,6 +50,7 @@ const NODE_SPACING = 1.6
 const NODE_TYPES = { concept: ConceptRenderer }
 type KnowledgeGraphProps = {
   graph: Graph
+  showControls?: boolean
   layoutBounds?: LayoutBounds
   selectedIds?: string[]
   onToggle?: (id: string) => void
@@ -64,6 +65,7 @@ type KnowledgeGraphProps = {
 /** Canvas, node mapping and exploration are reusable by the future global graph. */
 export default function KnowledgeGraph({
   graph,
+  showControls = true,
   layoutBounds,
   selectedId,
   detail,
@@ -267,20 +269,22 @@ export default function KnowledgeGraph({
         <span className="pointer-events-none text-xs text-white/50 select-none">
           점선은 추론한 관계
         </span>
-        <div className="pointer-events-auto">
-          <GraphNavigation
-            disabled={!instance}
-            onZoomIn={() => {
-              void instance?.zoomIn()
-            }}
-            onZoomOut={() => {
-              void instance?.zoomOut()
-            }}
-            onFit={() => {
-              void instance?.fitView({ padding: 40, maxZoom: 1 })
-            }}
-          />
-        </div>
+        {showControls && (
+          <div className="pointer-events-auto">
+            <GraphNavigation
+              disabled={!instance}
+              onZoomIn={() => {
+                void instance?.zoomIn()
+              }}
+              onZoomOut={() => {
+                void instance?.zoomOut()
+              }}
+              onFit={() => {
+                void instance?.fitView({ padding: 40, maxZoom: 1 })
+              }}
+            />
+          </div>
+        )}
       </div>
     </div>
   )

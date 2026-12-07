@@ -31,7 +31,7 @@ export default function GlobalGraphSearch({ query, validQuery, onQuery }: Global
           <circle cx="10.5" cy="10.5" r="6.5" />
           <path d="m16 16 5 5" />
         </svg>
-        {query && <span className="absolute top-2 right-2 size-1.5 rounded-full bg-white" />}
+        {query && <span className="bg-gg-surface absolute top-2 right-2 size-1.5 rounded-full" />}
       </button>
       {open && (
         <section

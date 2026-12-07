@@ -1,5 +1,5 @@
 'use client'
-import { createContext, useContext, useEffect, useState, useRef } from 'react'
+import { createContext, useContext, useEffect, useRef } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import type { WikiSelection } from './wiki/contracts'
 import { safeWorkspacePath, wikiHref } from './wiki/navigation'
@@ -8,17 +8,22 @@ export const WikiLibraryContext = createContext<{
   storageScope: string
   selectedId: string
   onShowList?: () => void
+  forgetConcept?: (conceptId: string) => void
 }>({ storageScope: '', selectedId: '' })
 export const useWikiLibraryContext = () => useContext(WikiLibraryContext)
-export function useWikiLibrary(userId: string) {
+export function useWikiLibrary(
+  userId: string,
+  listOpen: boolean,
+  setListOpen: (open: boolean) => void
+) {
   const pathname = usePathname()
   const search = useSearchParams()
   const router = useRouter()
-  const [listOpen, setListOpen] = useState(false)
+  const forgotten = useRef(new Set<string>())
   const listRef = useRef<HTMLElement>(null)
   const readerRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (listOpen) listRef.current?.querySelector<HTMLInputElement>('input[type="search"]')?.focus()
+    if (listOpen) listRef.current?.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true })
   }, [listOpen])
   function handleHideList() {
     setListOpen(false)
@@ -31,11 +36,12 @@ export function useWikiLibrary(userId: string) {
   const selectedId = pathname.startsWith('/wiki/') ? decodeURIComponent(pathname.slice(6)) : ''
   const q = search.get('q') ?? ''
   const tag = search.get('tag') ?? ''
+  const sessionId = search.get('sessionId') ?? ''
   const storageScope = `wiki-library:${userId}`
   useEffect(() => {
-    if (selectedId) {
+    if (selectedId && !forgotten.current.has(selectedId)) {
       const next = new URLSearchParams()
-      if (search.get('sessionId')) next.set('sessionId', search.get('sessionId')!)
+      if (sessionId) next.set('sessionId', sessionId)
       if (q) next.set('q', q)
       if (tag) next.set('tag', tag)
       try {
@@ -43,7 +49,7 @@ export function useWikiLibrary(userId: string) {
       } catch {
         /* Storage can be unavailable. */
       }
-    } else if (!q && !tag) {
+    } else if (!selectedId && !q && !tag) {
       try {
         const saved = safeWorkspacePath(localStorage.getItem(`${storageScope}:last`))
         if (saved?.startsWith('/wiki/')) router.replace(saved, { scroll: false })
@@ -51,7 +57,15 @@ export function useWikiLibrary(userId: string) {
         /* The unselected library remains usable. */
       }
     }
-  }, [pathname, selectedId, q, tag, search, storageScope, router])
+  }, [pathname, selectedId, q, tag, sessionId, storageScope, router])
+  function forgetConcept(conceptId: string) {
+    forgotten.current.add(conceptId)
+    try {
+      localStorage.removeItem(`${storageScope}:last`)
+    } catch {
+      /* Resume storage is optional. */
+    }
+  }
   function handleOpen(selection: WikiSelection) {
     handleHideList()
     const filters = new URLSearchParams()
@@ -67,6 +81,7 @@ export function useWikiLibrary(userId: string) {
   }
   return {
     selectedId,
+    forgetConcept,
     listRef,
     readerRef,
     q,

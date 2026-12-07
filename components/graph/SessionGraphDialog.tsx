@@ -196,9 +196,21 @@ export default function SessionGraphDialog({
         type="button"
         onClick={() => void show()}
         disabled={graph.isPending || (!hasResult && !canExtract)}
-        className="border-gg-border text-gg-text hover:bg-gg-ground min-h-10 shrink-0 rounded-lg border px-4 text-sm font-semibold disabled:opacity-45"
+        className={`${!hasResult && !canExtract ? 'hidden md:inline-flex' : 'inline-flex'} border-gg-border text-gg-text hover:bg-gg-surface-raised bg-gg-surface mt-2 min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-semibold disabled:opacity-45 md:mt-0 md:min-h-10 md:w-auto`}
         aria-haspopup="dialog"
       >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          className="size-4 md:hidden"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M10 6h4M7 9v6m10-6v6M10 18h4M4 3h6v6H4V3Zm10 0h6v6h-6V3ZM4 15h6v6H4v-6Zm10 0h6v6h-6v-6Z" />
+        </svg>
         {hasResult ? '그래프 보기' : '대화 정리하기'}
         {hasResult && Boolean(graph.data?.unprocessedCount) && (
           <span className="text-gg-accent ml-2 text-xs">새 답변</span>
@@ -259,7 +271,7 @@ export default function SessionGraphDialog({
             close()
           backdropDown.current = false
         }}
-        className="gg-system text-gg-text m-auto h-[94dvh] max-h-none w-[96vw] max-w-none overflow-hidden rounded-xl bg-white p-0 shadow-2xl backdrop:bg-black/45 md:w-[92vw]"
+        className="gg-system text-gg-text bg-gg-surface m-auto h-[94dvh] max-h-none w-[96vw] max-w-none overflow-hidden rounded-xl p-0 shadow-2xl backdrop:bg-black/45 md:w-[92vw]"
       >
         <div className="flex h-full min-h-0 flex-col">
           <header className="border-gg-border flex shrink-0 items-center gap-2 border-b px-4 py-3 md:px-5">
@@ -415,7 +427,7 @@ export default function SessionGraphDialog({
           {mode && (
             <footer
               aria-label="선택한 개념 추가"
-              className="border-gg-border flex shrink-0 flex-wrap items-center gap-2 border-t bg-white px-4 py-3 md:px-5"
+              className="border-gg-border bg-gg-surface flex shrink-0 flex-wrap items-center gap-2 border-t px-4 py-3 md:px-5"
             >
               <span role="status" className="mr-auto text-sm font-semibold">
                 {chosen.length}개 선택

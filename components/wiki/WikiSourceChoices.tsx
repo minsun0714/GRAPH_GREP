@@ -24,7 +24,7 @@ export default function WikiSourceChoices({
         {choices.map((choice) => (
           <label
             key={choice.sessionId}
-            className="hover:bg-gg-ground has-checked:bg-gg-selection has-checked:text-gg-accent has-focus-visible:outline-gg-accent flex min-h-12 cursor-pointer items-center gap-3 rounded-lg px-3 py-3 text-sm leading-6 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2"
+            className="hover:bg-gg-surface-raised has-checked:bg-gg-selection has-checked:text-gg-accent has-focus-visible:outline-gg-accent flex min-h-12 cursor-pointer items-center gap-3 rounded-lg px-3 py-3 text-sm leading-6 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2"
           >
             <input
               type="radio"

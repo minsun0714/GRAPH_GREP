@@ -1,8 +1,8 @@
 'use client'
 import { useEffect, useRef } from 'react'
 import ChatIcon from '@/components/chat/ChatIcon'
-import { useWikiLibraryContext } from '@/hooks/useWikiLibrary'
 import Link from 'next/link'
+import { useWikiLibraryContext } from '@/hooks/useWikiLibrary'
 import { useWikiContext } from '@/hooks/useWikiContext'
 import { useWikiReader } from '@/hooks/useWikiReader'
 import { useWikiAnchor } from '@/hooks/useWikiAnchor'
@@ -12,7 +12,7 @@ import Select from '@/components/ui/Select'
 import Button from '@/components/ui/Button'
 import { ErrorToast, useToast } from '@/components/ui/Toast'
 import Spinner from '@/components/ui/Spinner'
-import MarkdownMessage from '@/components/chat/MarkdownMessage'
+import WikiSections from './WikiSections'
 import WikiSourceButton from './WikiSourceButton'
 import WikiActions from './WikiActions'
 import NodeDetailPanel from '@/components/graph/NodeDetailPanel'
@@ -34,7 +34,7 @@ export default function WikiReader({
   recoveryPath = '/wiki',
 }: WikiReaderProps) {
   const wikiNavigation = useWikiNavigation()
-  const { onShowList } = useWikiLibraryContext()
+  const { forgetConcept } = useWikiLibraryContext()
   const model = useWikiReader(selection, adapter)
   const { handleChooseSource } = useWikiContext()
   const ref = useWikiAnchor(
@@ -74,7 +74,7 @@ export default function WikiReader({
       <div className="flex min-h-0 flex-1 flex-col">
         {wikiNavigation.returnTo.startsWith('/chat/') &&
           wikiNavigation.returnTo.endsWith('?graph=1') && (
-            <div className="border-gg-border border-b px-4 py-2">
+            <div className="border-gg-border hidden border-b px-4 py-2 md:block">
               <Button variant="quiet" onClick={wikiNavigation.handleClose}>
                 <ChatIcon name="arrow-down" className="size-4 rotate-90" />
                 대화 그래프로 돌아가기
@@ -83,21 +83,10 @@ export default function WikiReader({
           )}
         <nav
           aria-label="위키 탐색"
-          className="border-gg-border shrink-0 border-b px-6 py-3 md:px-8"
+          className="border-gg-border shrink-0 border-b px-4 py-3 md:px-8 md:py-3"
         >
-          <div className="mx-auto flex max-w-3xl items-center justify-between gap-2">
-            {onShowList && (
-              <button
-                type="button"
-                aria-label="위키 목록 열기"
-                title="위키 목록 열기"
-                onClick={onShowList}
-                className="text-gg-muted hover:bg-gg-ground flex size-11 shrink-0 items-center justify-center rounded-lg md:hidden"
-              >
-                <ChatIcon name="sidebar" />
-              </button>
-            )}
-            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1">
+          <div className="mx-auto grid max-w-3xl grid-cols-[1fr_auto] items-center gap-x-2 md:flex md:justify-between">
+            <div className="col-start-1 row-start-1 flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1">
               <h2 className="min-w-0 flex-1 basis-48 text-2xl leading-9 font-semibold break-words">
                 {wiki?.title ?? model.concept?.name ?? '개념 위키'}
               </h2>
@@ -105,50 +94,62 @@ export default function WikiReader({
                 <time
                   dateTime={wiki.updatedAt}
                   aria-label={`마지막 정리 ${new Date(wiki.updatedAt).toLocaleDateString('ko-KR')}`}
-                  className="text-gg-muted shrink-0 text-xs leading-6 whitespace-nowrap"
+                  className="text-gg-muted hidden shrink-0 text-xs leading-6 whitespace-nowrap md:block"
                 >
                   {new Date(wiki.updatedAt).toLocaleDateString('ko-KR')} 정리
                 </time>
               )}
             </div>
-            {wiki && (
-              <WikiSourceButton
-                sources={
-                  wiki.sourceState === 'none'
-                    ? []
-                    : [...wiki.sources, ...wiki.sections.flatMap((section) => section.sources)]
-                }
-                onSource={navigation.handleSource}
-              />
-            )}
-            {wiki && model.concept ? (
-              <NodeDetailPanel
-                menuOnly
-                node={{ ...model.concept, position: null }}
-                sessionId={selection.sessionId ?? sources[0]?.sessionId ?? ''}
-                adapter={graphApiAdapter}
-                onClose={wikiNavigation.handleClose}
-                renderActions={(edit, remove) => (
-                  <WikiActions
-                    adapter={adapter}
-                    selection={selection}
-                    sources={sources}
-                    busy={model.busy || model.authExpired}
-                    title={wiki.title}
-                    onEditConcept={edit}
-                    onDeleteConcept={remove}
-                  />
-                )}
-              />
-            ) : wiki ? (
-              <WikiActions
-                adapter={adapter}
-                selection={selection}
-                sources={sources}
-                busy={model.busy || model.authExpired}
-                title={wiki.title}
-              />
-            ) : null}
+            <div className="col-span-2 col-start-1 row-start-2 flex items-center gap-2 md:ml-0">
+              {wiki && (
+                <time dateTime={wiki.updatedAt} className="text-gg-muted text-xs md:hidden">
+                  {new Date(wiki.updatedAt).toLocaleDateString('ko-KR')} 정리
+                </time>
+              )}
+              {wiki && (
+                <WikiSourceButton
+                  sources={
+                    wiki.sourceState === 'none'
+                      ? []
+                      : [...wiki.sources, ...wiki.sections.flatMap((section) => section.sources)]
+                  }
+                  onSource={navigation.handleSource}
+                />
+              )}
+            </div>
+            <div className="col-start-2 row-start-1">
+              {wiki && model.concept ? (
+                <NodeDetailPanel
+                  menuOnly
+                  node={{ ...model.concept, position: null }}
+                  sessionId={selection.sessionId ?? sources[0]?.sessionId ?? ''}
+                  adapter={graphApiAdapter}
+                  onClose={() => {
+                    forgetConcept?.(selection.conceptId)
+                    wikiNavigation.handleClose()
+                  }}
+                  renderActions={(edit, remove) => (
+                    <WikiActions
+                      adapter={adapter}
+                      selection={selection}
+                      sources={sources}
+                      busy={model.busy || model.authExpired}
+                      title={wiki.title}
+                      onEditConcept={edit}
+                      onDeleteConcept={remove}
+                    />
+                  )}
+                />
+              ) : wiki ? (
+                <WikiActions
+                  adapter={adapter}
+                  selection={selection}
+                  sources={sources}
+                  busy={model.busy || model.authExpired}
+                  title={wiki.title}
+                />
+              ) : null}
+            </div>
           </div>
         </nav>
         <div
@@ -158,6 +159,16 @@ export default function WikiReader({
           className="relative min-h-0 flex-1 overflow-y-auto px-6 py-5 md:px-8 md:py-6"
         >
           <div className="mx-auto max-w-3xl">
+            {wikiNavigation.returnTo.startsWith('/chat/') &&
+              wikiNavigation.returnTo.endsWith('?graph=1') && (
+                <div className="mb-4 md:hidden">
+                  <Button variant="quiet" onClick={wikiNavigation.handleClose}>
+                    <ChatIcon name="arrow-down" className="size-4 rotate-90" />
+                    대화 그래프로 돌아가기
+                  </Button>
+                </div>
+              )}
+
             {!!wiki?.tags?.length && (
               <ul
                 aria-label="위키 주제"
@@ -268,20 +279,7 @@ export default function WikiReader({
                 아직 정리된 문단이 없어요. 제목 옆 위키 메뉴에서 내용을 보완할 수 있어요.
               </p>
             )}
-            {wiki?.sections.map((section, index) => (
-              <section
-                key={section.stableKey}
-                data-section-key={section.stableKey}
-                tabIndex={-1}
-                aria-label={section.heading}
-                className={`${index === 0 ? 'mt-4' : 'mt-10'} data-[arrival=true]:bg-gg-selection scroll-mt-6 rounded-lg outline-offset-4 transition-colors duration-500 motion-reduce:transition-none`}
-              >
-                <h3 className="mb-3 text-xl leading-8 font-semibold">{section.heading}</h3>
-                <div className="text-base leading-8 break-words">
-                  <MarkdownMessage content={section.content} />
-                </div>
-              </section>
-            ))}
+            {wiki && <WikiSections sections={wiki.sections} />}
             {wiki && (
               <footer className="border-gg-border mt-12 border-t pt-6">
                 <p className="text-gg-muted text-xs leading-6">

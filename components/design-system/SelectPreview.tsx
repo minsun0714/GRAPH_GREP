@@ -19,7 +19,7 @@ const OPTIONS = [
 export default function SelectPreview() {
   const model = useSelectPreview()
   return (
-    <main className="gg-system min-h-dvh bg-white px-6 py-10 text-[var(--gg-text)]">
+    <main className="gg-system bg-gg-surface min-h-dvh px-6 py-10 text-[var(--gg-text)]">
       <div className="mx-auto max-w-xl space-y-8">
         <Link href="/wiki" className="text-sm text-[var(--gg-accent)] underline">
           내 위키로

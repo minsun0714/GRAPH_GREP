@@ -53,7 +53,7 @@ export default function WikiActions({
             actions.handleToggle()
           }
         }}
-        className="text-gg-muted hover:bg-gg-ground flex size-11 items-center justify-center rounded-lg"
+        className="text-gg-muted hover:bg-gg-surface-raised flex size-11 items-center justify-center rounded-lg"
       >
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
           <circle cx="12" cy="5" r="1.7" />
@@ -67,11 +67,11 @@ export default function WikiActions({
           role="menu"
           aria-label="위키 메뉴"
           onKeyDown={actions.handleMenuKey}
-          className="border-gg-border absolute top-full right-0 z-30 mt-1 w-64 max-w-[calc(100vw-2rem)] rounded-xl border bg-white p-1 text-sm"
+          className="border-gg-border bg-gg-surface absolute top-full right-0 z-30 mt-1 w-64 max-w-[calc(100vw-2rem)] rounded-xl border p-1 text-sm"
         >
           <button
             role="menuitem"
-            className="hover:bg-gg-ground focus:bg-gg-ground min-h-11 w-full rounded-lg px-3 text-left"
+            className="hover:bg-gg-surface-raised focus:bg-gg-surface-raised min-h-11 w-full rounded-lg px-3 text-left"
             onClick={() => actions.handleAction('read')}
           >
             다른 대화 기준으로 읽기
@@ -79,7 +79,7 @@ export default function WikiActions({
           <button
             role="menuitem"
             disabled={busy}
-            className="hover:bg-gg-ground focus:bg-gg-ground min-h-11 w-full rounded-lg px-3 text-left disabled:opacity-50"
+            className="hover:bg-gg-surface-raised focus:bg-gg-surface-raised min-h-11 w-full rounded-lg px-3 text-left disabled:opacity-50"
             onClick={() => actions.handleAction('update')}
           >
             대화로 내용 보완하기
@@ -87,7 +87,7 @@ export default function WikiActions({
           {onEditConcept && (
             <button
               role="menuitem"
-              className="hover:bg-gg-ground focus:bg-gg-ground min-h-11 w-full rounded-lg px-3 text-left"
+              className="hover:bg-gg-surface-raised focus:bg-gg-surface-raised min-h-11 w-full rounded-lg px-3 text-left"
               onClick={() => {
                 actions.handleDismissMenu()
                 onEditConcept()
@@ -99,7 +99,7 @@ export default function WikiActions({
           {onDeleteConcept && (
             <button
               role="menuitem"
-              className="hover:bg-gg-ground focus:bg-gg-ground min-h-11 w-full rounded-lg px-3 text-left"
+              className="hover:bg-gg-surface-raised focus:bg-gg-surface-raised min-h-11 w-full rounded-lg px-3 text-left"
               onClick={() => {
                 actions.handleDismissMenu()
                 onDeleteConcept()
@@ -113,7 +113,7 @@ export default function WikiActions({
             <button
               role="menuitem"
               disabled={busy}
-              className="text-gg-error hover:bg-gg-ground focus:bg-gg-ground min-h-11 w-full rounded-lg px-3 text-left disabled:opacity-50"
+              className="text-gg-error hover:bg-gg-surface-raised focus:bg-gg-surface-raised min-h-11 w-full rounded-lg px-3 text-left disabled:opacity-50"
               onClick={() => actions.handleAction('delete')}
             >
               위키 삭제
@@ -131,7 +131,7 @@ export default function WikiActions({
         onClick={(e) => {
           if (e.target === e.currentTarget) actions.handleClose()
         }}
-        className="border-gg-border text-gg-text m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl border bg-white p-6 backdrop:bg-black/30"
+        className="border-gg-border text-gg-text bg-gg-surface m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl border p-6 backdrop:bg-black/30"
       >
         <h2 id={titleId} className="text-xl font-semibold">
           {heading}

@@ -57,7 +57,7 @@ export default function ChatInterface() {
                   onClick={() => {
                     if (!state.question.trim()) chat.handleQuestion(question)
                   }}
-                  className="border-gg-border text-gg-muted hover:border-gg-accent hover:text-gg-text rounded-full border px-4 py-2 text-sm transition-colors hover:bg-white disabled:opacity-50"
+                  className="border-gg-border text-gg-muted hover:border-gg-accent hover:text-gg-text hover:bg-gg-surface rounded-full border px-4 py-2 text-sm transition-colors disabled:opacity-50"
                 >
                   {question}
                 </button>
@@ -154,7 +154,7 @@ export default function ChatInterface() {
               event.preventDefault()
               if (!busy && !unavailable && !overLimit) void chat.handleSend()
             }}
-            className="border-gg-border focus-within:border-gg-accent rounded-xl border bg-white p-3"
+            className="border-gg-border focus-within:border-gg-accent bg-gg-surface rounded-xl border p-3"
           >
             <label htmlFor={inputId} className="sr-only">
               질문
@@ -216,7 +216,7 @@ export default function ChatInterface() {
 }
 function getStatus(phase: string) {
   if (phase === 'sending') return '질문을 접수하고 있어요…'
-  if (phase === 'streaming') return '답변을 작성하고 있어요. 다른 대화로 이동해도 계속 생성돼요.'
+
   if (phase === 'recovering') return '저장된 답변 상태를 확인하고 있어요…'
   return ''
 }

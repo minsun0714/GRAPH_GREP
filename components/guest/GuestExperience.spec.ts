@@ -41,26 +41,32 @@ test('공백 전송 방지와 저장 실패 시 입력 보존', async ({ page })
   await expect(page).toHaveURL(`${BASE_URL}/`)
 })
 
-test('빈 채팅에서 추천 질문은 입력만 채우며 기존 초안을 보호한다', async ({ page }) => {
-  await expect(page.getByRole('heading', { name: '어떤 개념이 궁금한가요?' })).toBeVisible()
-  await expect(page.getByLabel('질문 입력')).toHaveValue('')
-  await page.getByRole('button', { name: 'HTTP와 HTTPS는 어떻게 다른가요?', exact: true }).click()
-  await expect(page.getByLabel('질문 입력')).toHaveValue('HTTP와 HTTPS는 어떻게 다른가요?')
-  await expect(page.getByLabel('질문 입력')).toBeFocused()
-  await expect(
-    page.getByRole('button', { name: 'React의 상태는 어떻게 관리하나요?', exact: true })
-  ).toBeDisabled()
-  await expect(page.getByLabel('질문 입력')).toHaveValue('HTTP와 HTTPS는 어떻게 다른가요?')
-  await expect(page).toHaveURL(`${BASE_URL}/`)
+test('키워드 체험은 초안을 보존하고 실제 렌더러로 표시한다', async ({ page }) => {
+  const requests: string[] = []
+  page.on('request', (request) => {
+    if (/\/api\/(chat|concepts|wiki|graph|sessions)/.test(request.url()))
+      requests.push(request.url())
+  })
+  await expect(page.getByRole('heading', { name: '나중에 알아보려던 키워드.' })).toBeVisible()
+  await page.getByLabel('질문 입력').fill('작성 중인 질문')
+  await page.getByRole('button', { name: '임베딩', exact: true }).click()
+  await expect(page.getByRole('article', { name: 'AI 답변' })).toContainText('숫자 벡터')
+  await page.getByRole('tab', { name: '위키', exact: true }).click()
+  await expect(page.locator('[data-section-key="embedding-definition"]')).toContainText('숫자 벡터')
+  await page.getByRole('tab', { name: '그래프', exact: true }).click()
+  await expect(page.getByTestId('knowledge-graph').locator('.react-flow__node')).toHaveCount(4)
+  await page.locator('.react-flow__node').filter({ hasText: '임베딩' }).click()
+  await expect(page.locator('.landing-graph-description')).toContainText('임베딩:')
+  await expect(page.getByLabel('질문 입력')).toHaveValue('작성 중인 질문')
+  expect(requests).toEqual([])
 })
 
-test('첫 입력창은 제목 가까이에 있다', async ({ page }) => {
+test('모바일 캐러셀과 긴 입력은 가로 넘침 없이 동작한다', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  const composer = page.locator('form')
-  const bounds = await composer.boundingBox()
-  const heading = await page.getByRole('heading', { name: '어떤 개념이 궁금한가요?' }).boundingBox()
-  expect(bounds!.y - (heading!.y + heading!.height)).toBeLessThan(120)
-  expect(bounds!.y).toBeLessThan(400)
+  await page.getByRole('button', { name: '다음 키워드 보기' }).click()
+  await expect
+    .poll(() => page.locator('.landing-rail').evaluate((el) => el.scrollLeft))
+    .toBeGreaterThan(0)
   const input = page.getByLabel('질문 입력')
   await input.fill('긴 질문입니다.\n'.repeat(100))
   expect(await input.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true)

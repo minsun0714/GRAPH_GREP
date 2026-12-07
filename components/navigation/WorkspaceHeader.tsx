@@ -35,7 +35,14 @@ type WorkspaceHeaderProps = {
   logoutError: string
   onLogout: () => Promise<void>
   onNavigate: () => void
+  mobileToggleRef?: Ref<HTMLButtonElement>
   sidebarToggleRef?: Ref<HTMLButtonElement>
+  mobileSidebar?: {
+    label: string
+    controls: string
+    expanded: boolean
+    onToggle: () => void
+  }
   sidebar?: {
     label: string
     controls: string
@@ -53,6 +60,8 @@ export default function WorkspaceHeader({
   onNavigate,
   sidebar,
   sidebarToggleRef,
+  mobileSidebar,
+  mobileToggleRef,
 }: WorkspaceHeaderProps) {
   const { pathname, chatHref } = useWorkspaceNavigation()
   const links = [
@@ -69,11 +78,34 @@ export default function WorkspaceHeader({
     { href: '/graph', label: '전체 그래프', active: pathname === '/graph' },
   ]
   return (
-    <header className="border-gg-border shrink-0 border-b bg-white">
-      <div className="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-1">
+    <header className="border-gg-border bg-gg-surface shrink-0 border-b">
+      <div className="flex min-h-16 flex-nowrap items-center gap-x-1 md:gap-x-4">
         <div
-          className={`flex min-h-16 shrink-0 items-center justify-between gap-4 px-4 ${sidebar?.expanded ? 'md:border-gg-border md:bg-gg-ground md:w-[var(--sidebar-width)] md:border-r' : ''} ${sidebar && !sidebar.expanded ? 'md:gap-4 md:pr-0 md:pl-0' : ''}`}
+          className={`flex min-h-16 shrink-0 items-center justify-between gap-1 px-2 md:gap-4 md:px-4 ${sidebar?.expanded ? 'md:border-gg-border md:bg-gg-ground md:w-[var(--sidebar-width)] md:border-r' : ''} ${sidebar && !sidebar.expanded ? 'md:gap-4 md:pr-0 md:pl-0' : ''}`}
         >
+          {mobileSidebar && (
+            <button
+              type="button"
+              ref={mobileToggleRef}
+              aria-label={`${mobileSidebar.label} 열기 또는 닫기`}
+              aria-controls={mobileSidebar.controls}
+              aria-expanded={mobileSidebar.expanded}
+              onClick={mobileSidebar.onToggle}
+              className="text-gg-text hover:bg-gg-surface-raised flex size-11 shrink-0 items-center justify-center rounded-lg md:hidden"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                className="size-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              >
+                <path d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+          )}
           <Link
             href={chatHref}
             prefetch={false}
@@ -111,10 +143,7 @@ export default function WorkspaceHeader({
             </button>
           )}
         </div>
-        <nav
-          aria-label="주요 메뉴"
-          className="order-last flex w-full gap-1 px-4 pb-2 md:order-none md:w-auto md:px-0 md:pb-0"
-        >
+        <nav aria-label="주요 메뉴" className="hidden gap-1 md:flex">
           {links.map((link) => (
             <Link
               key={link.label}
@@ -123,13 +152,13 @@ export default function WorkspaceHeader({
               scroll={false}
               onClick={onNavigate}
               aria-current={link.active ? 'page' : undefined}
-              className={`flex min-h-11 flex-1 items-center justify-center rounded-lg px-4 text-sm font-semibold whitespace-nowrap md:flex-none ${link.active ? 'bg-gg-selection text-gg-accent' : 'text-gg-muted hover:bg-gg-ground hover:text-gg-text'}`}
+              className={`flex min-h-11 flex-1 items-center justify-center rounded-lg px-4 text-sm font-semibold whitespace-nowrap md:flex-none ${link.active ? 'bg-gg-selection text-gg-accent' : 'text-gg-muted hover:bg-gg-surface-raised hover:text-gg-text'}`}
             >
               {link.label}
             </Link>
           ))}
         </nav>
-        <div className="ml-auto flex min-w-0 items-center gap-1 pr-4">
+        <div className="ml-auto flex min-w-0 items-center gap-1 pr-2 md:pr-4">
           {image ? (
             <Image
               src={image}

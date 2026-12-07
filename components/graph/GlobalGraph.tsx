@@ -74,7 +74,7 @@ export default function GlobalGraph({ adapter, onOpenWiki }: GlobalGraphProps) {
       <div className="absolute top-20 right-4 z-10 max-w-[calc(100%-5rem)]">
         <ErrorToast error={model.error} />
         {model.error && (
-          <div className="border-gg-border rounded-xl border bg-white p-4 text-sm">
+          <div className="border-gg-border bg-gg-surface rounded-xl border p-4 text-sm">
             {model.graph && !model.unauthorized && (
               <p role="status" className="text-gg-muted mb-2">
                 마지막으로 불러온 결과를 표시하고 있어요.

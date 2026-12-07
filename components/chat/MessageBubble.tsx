@@ -12,7 +12,7 @@ export default function MessageBubble({ role, content, temporary = false }: Mess
         {role === 'user' ? '나' : 'GraphGrep'}
       </h2>
       <div
-        className={`text-base leading-8 wrap-anywhere ${role === 'user' ? 'bg-gg-ground rounded-xl px-5 py-4' : ''}`}
+        className={`text-base leading-8 wrap-anywhere ${role === 'user' ? 'bg-gg-surface-raised rounded-xl px-5 py-4' : ''}`}
       >
         {role === 'assistant' ? (
           <MarkdownMessage content={content} />
@@ -20,7 +20,6 @@ export default function MessageBubble({ role, content, temporary = false }: Mess
           <div className="whitespace-pre-wrap">{content}</div>
         )}
       </div>
-      {temporary && <p className="text-gg-muted mt-2 text-xs">생성 중 · 아직 저장되지 않은 답변</p>}
     </article>
   )
 }

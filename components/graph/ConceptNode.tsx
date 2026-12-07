@@ -17,7 +17,7 @@ export default function ConceptNode({
 }: ConceptNodeProps) {
   return (
     <div
-      className={`relative flex min-h-14 w-40 items-center justify-center rounded-md border px-4 py-3 text-center ${checked ? 'border-gg-accent bg-gg-accent text-white ring-2 ring-white/70' : selected ? 'border-gg-accent text-gg-text ring-gg-accent bg-white ring-2' : disabledReason ? 'border-gg-node-inactive-border text-gg-node-inactive-text bg-gg-node-inactive cursor-not-allowed' : concept.saved ? 'border-gg-saved bg-gg-saved-bg text-gg-text' : 'border-gg-border text-gg-text bg-white'}`}
+      className={`relative flex min-h-14 w-40 items-center justify-center rounded-md border px-4 py-3 text-center ${checked ? 'border-gg-accent bg-gg-accent text-gg-on-accent ring-2 ring-white/70' : selected ? 'border-gg-accent text-gg-text ring-gg-accent bg-gg-surface ring-2' : disabledReason ? 'border-gg-node-inactive-border text-gg-node-inactive-text bg-gg-node-inactive cursor-not-allowed' : concept.saved ? 'border-gg-saved bg-gg-saved-bg text-gg-text' : 'border-gg-border text-gg-text bg-gg-surface'}`}
     >
       {onToggle && (
         <label

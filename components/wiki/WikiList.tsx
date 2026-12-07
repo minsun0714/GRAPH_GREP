@@ -9,7 +9,6 @@ import ChatIcon from '@/components/chat/ChatIcon'
 import Button from '@/components/ui/Button'
 import { ErrorToast } from '@/components/ui/Toast'
 type WikiListProps = {
-  onDismiss?: () => void
   adapter: WikiAdapter
   visible: boolean
   onOpen: (selection: WikiSelection) => void
@@ -19,7 +18,6 @@ type WikiListProps = {
   onClose: () => void
 }
 export default function WikiList({
-  onDismiss,
   adapter,
   visible,
   onOpen,
@@ -49,7 +47,11 @@ export default function WikiList({
         }
       >
         <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col">
-          <h2 ref={headingRef} tabIndex={-1} className="sr-only">
+          <h2
+            ref={headingRef}
+            tabIndex={-1}
+            className="mb-4 text-xl font-semibold outline-none md:sr-only"
+          >
             내 위키
           </h2>
           <form
@@ -74,18 +76,6 @@ export default function WikiList({
             <Button type="submit" variant="secondary" disabled={tooLong}>
               검색
             </Button>
-            {onDismiss && (
-              <Button
-                type="button"
-                variant="quiet"
-                className="shrink-0 px-2 md:hidden"
-                aria-label="위키 목록 닫기"
-                title="위키 목록 닫기"
-                onClick={onDismiss}
-              >
-                <ChatIcon name="close" />
-              </Button>
-            )}
           </form>
           <TopicSelect className="mt-3" />
           {tooLong && (
@@ -145,7 +135,7 @@ export default function WikiList({
                 {!q && !tag && (
                   <Link
                     href="/graph"
-                    className="bg-gg-accent mt-6 inline-flex min-h-11 items-center rounded-lg px-4 font-medium text-white"
+                    className="bg-gg-accent text-gg-on-accent mt-6 inline-flex min-h-11 items-center rounded-lg px-4 font-medium"
                   >
                     그래프에서 개념 찾기
                   </Link>
