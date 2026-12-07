@@ -1,0 +1,390 @@
+{
+  "runId": "2026-12-07T04-55-00-726Z-faults-cbd6c5",
+  "mode": "faults",
+  "datasetVersion": "1.0.0",
+  "datasetHash": "58d56417c48fe8e80e0238c422af0d02962a482d4b62a94190404b8b64d066ad",
+  "commit": "7600d8062b3255757087d3881ecad2558bde6eb6",
+  "promptHashes": {
+    "chat": "17f8e936712bbca6a53d801782a604dad4652a99d3951cf7d0ad83618bd6775d",
+    "extract": "e869dd9c098012af43f7392b9d8b8ae0b6231a43044e1af27c8f2070317158d8",
+    "wiki": "e5aff5b94c0c34cc61b14240aec11870acf8b3751b0cbb180f21e7d758b470ad"
+  },
+  "provider": "openai",
+  "chatModel": "gpt-4o",
+  "extractModel": "gpt-4o-mini",
+  "limits": {
+    "calls": 100,
+    "usd": 2,
+    "tokens": 1000000,
+    "seconds": 1200,
+    "outputTokens": 2400,
+    "inputBytes": 50000,
+    "timeoutMs": 60000
+  },
+  "selectedCaseIds": [
+    "failure-extraction-timeout",
+    "failure-wiki-timeout",
+    "failure-duplicate-delivery"
+  ],
+  "pricing": {
+    "asOf": "2026-12-07",
+    "source": "https://developers.openai.com/api/docs/pricing",
+    "usdPerMillion": {
+      "gpt-4o": {
+        "input": 2.5,
+        "output": 10
+      },
+      "gpt-4o-mini": {
+        "input": 0.15,
+        "output": 0.6
+      }
+    },
+    "note": "Uncached standard token estimate, not invoice. Failed/aborted calls may still be billed."
+  },
+  "finishedAt": "2026-12-07T04:55:01.694Z",
+  "stopped": false,
+  "reservedUsd": 0,
+  "estimatedUsd": 0,
+  "results": [
+    {
+      "id": "failure-extraction-timeout",
+      "isolatedUserId": "cmxcsqsq80000vn1rn74meayz",
+      "category": "failure",
+      "mode": "faults",
+      "status": "structural-pass",
+      "turns": [
+        {
+          "session": 20,
+          "question": "인덱스가 쿼리 성능에 미치는 영향은 무엇인가요?",
+          "answer": "데이터베이스 인덱스(Index)는 특정 조회를 빠르게 하기 위한 별도 자료구조입니다. B-트리는 일반적으로 로그 시간 탐색을 지원하고, 해시 인덱스는 동등 비교에 적합합니다. 인덱스가 많으면 INSERT/UPDATE 시 유지 비용과 저장 공간이 증가합니다.",
+          "extractionStatus": "done",
+          "wikiStatus": "completed"
+        }
+      ],
+      "cleanup": true,
+      "checks": {
+        "requiredConcepts": true,
+        "expectedRelations": true,
+        "reuse": true,
+        "knownAliasDuplicates": true,
+        "wikiProduced": true,
+        "citationIntegrity": true,
+        "completed": true
+      },
+      "required": [
+        {
+          "names": [
+            "인덱스",
+            "Index"
+          ],
+          "found": [
+            "인덱스"
+          ]
+        }
+      ],
+      "relations": [],
+      "reuse": [],
+      "rawInvalidCitations": [],
+      "uncitedSections": 0,
+      "nodes": [
+        {
+          "id": "cmxcsqswn000bvn1r8ibcslxs",
+          "name": "인덱스",
+          "description": "Deterministic recovery fixture",
+          "aliases": [],
+          "sessions": [
+            "cmxcsqsrf0002vn1rugefynqs"
+          ]
+        }
+      ],
+      "edges": [],
+      "wikis": [
+        {
+          "id": "cmxcsqsz3000ivn1rq9nkc2va",
+          "userId": "cmxcsqsq80000vn1rn74meayz",
+          "conceptId": "cmxcsqswn000bvn1r8ibcslxs",
+          "aiModelVersion": "gpt-4o-mini",
+          "promptVersion": "1.0",
+          "createdAt": "2026-12-07T04:55:01.167Z",
+          "updatedAt": "2026-12-07T04:55:01.167Z",
+          "sections": [
+            {
+              "id": "cmxcsqsze000kvn1rmvaaows6",
+              "wikiId": "cmxcsqsz3000ivn1rq9nkc2va",
+              "stableKey": "20fb2168-f14e-4241-b683-1adfcddabaa6",
+              "heading": "복구 검증",
+              "content": "데이터베이스 인덱스(Index)는 특정 조회를 빠르게 하기 위한 별도 자료구조입니다. B-트리는 일반적으로 로그 시간 탐색을 지원하고, 해시 인덱스는 동등 비교에 적합합니다. 인덱스가 많으면 INSERT/UPDATE 시 유지 비용과 저장 공간이 증가합니다.",
+              "order": 0,
+              "createdAt": "2026-12-07T04:55:01.179Z",
+              "updatedAt": "2026-12-07T04:55:01.179Z",
+              "sources": [
+                {
+                  "id": "cmxcsqszs000mvn1rjkm14l7t",
+                  "wikiSectionId": "cmxcsqsze000kvn1rmvaaows6",
+                  "sessionId": "cmxcsqsrf0002vn1rugefynqs",
+                  "messageId": "cmxcsqssd0006vn1r87vvfs71",
+                  "createdAt": "2026-12-07T04:55:01.193Z",
+                  "message": {
+                    "id": "cmxcsqssd0006vn1r87vvfs71",
+                    "sessionId": "cmxcsqsrf0002vn1rugefynqs",
+                    "role": "assistant",
+                    "content": "데이터베이스 인덱스(Index)는 특정 조회를 빠르게 하기 위한 별도 자료구조입니다. B-트리는 일반적으로 로그 시간 탐색을 지원하고, 해시 인덱스는 동등 비교에 적합합니다. 인덱스가 많으면 INSERT/UPDATE 시 유지 비용과 저장 공간이 증가합니다.",
+                    "extractionStatus": "done",
+                    "extractionModelVersion": "gpt-4o-mini",
+                    "createdAt": "2026-12-07T04:55:00.913Z"
+                  }
+                }
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "id": "cmxcsqt07000ovn1rj3mdsy19",
+              "wikiId": "cmxcsqsz3000ivn1rq9nkc2va",
+              "sessionId": "cmxcsqsrf0002vn1rugefynqs",
+              "messageId": null,
+              "createdAt": "2026-12-07T04:55:01.207Z"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "id": "cmxcsqssd0006vn1r87vvfs71",
+          "sessionId": "cmxcsqsrf0002vn1rugefynqs",
+          "question": "인덱스가 쿼리 성능에 미치는 영향은 무엇인가요?",
+          "answer": "데이터베이스 인덱스(Index)는 특정 조회를 빠르게 하기 위한 별도 자료구조입니다. B-트리는 일반적으로 로그 시간 탐색을 지원하고, 해시 인덱스는 동등 비교에 적합합니다. 인덱스가 많으면 INSERT/UPDATE 시 유지 비용과 저장 공간이 증가합니다."
+        }
+      ],
+      "semanticReview": "pending",
+      "failures": []
+    },
+    {
+      "id": "failure-wiki-timeout",
+      "isolatedUserId": "cmxcsqt45000pvn1rnt1w324r",
+      "category": "failure",
+      "mode": "faults",
+      "status": "structural-pass",
+      "turns": [
+        {
+          "session": 21,
+          "question": "클로저가 메모리 누수를 일으킬 수 있나요?",
+          "answer": "클로저가 대용량 외부 변수를 캡처한 채 오래 유지되면 GC가 해당 변수를 회수하지 못해 메모리 누수가 발생할 수 있습니다. 필요 없어진 클로저 참조를 명시적으로 해제하면 예방할 수 있습니다.",
+          "extractionStatus": "done",
+          "wikiStatus": "completed"
+        }
+      ],
+      "cleanup": true,
+      "checks": {
+        "requiredConcepts": true,
+        "expectedRelations": true,
+        "reuse": true,
+        "knownAliasDuplicates": true,
+        "wikiProduced": true,
+        "citationIntegrity": true,
+        "completed": true
+      },
+      "required": [
+        {
+          "names": [
+            "클로저",
+            "Closure"
+          ],
+          "found": [
+            "클로저"
+          ]
+        }
+      ],
+      "relations": [],
+      "reuse": [],
+      "rawInvalidCitations": [],
+      "uncitedSections": 0,
+      "nodes": [
+        {
+          "id": "cmxcsqt5e0010vn1ra3iyz763",
+          "name": "클로저",
+          "description": "Deterministic recovery fixture",
+          "aliases": [],
+          "sessions": [
+            "cmxcsqt47000rvn1ruosqmqva"
+          ]
+        }
+      ],
+      "edges": [],
+      "wikis": [
+        {
+          "id": "cmxcsqt8w0017vn1rrznk6c3e",
+          "userId": "cmxcsqt45000pvn1rnt1w324r",
+          "conceptId": "cmxcsqt5e0010vn1ra3iyz763",
+          "aiModelVersion": "gpt-4o-mini",
+          "promptVersion": "1.0",
+          "createdAt": "2026-12-07T04:55:01.521Z",
+          "updatedAt": "2026-12-07T04:55:01.521Z",
+          "sections": [
+            {
+              "id": "cmxcsqt8z0019vn1rf85n32tm",
+              "wikiId": "cmxcsqt8w0017vn1rrznk6c3e",
+              "stableKey": "b8f45df2-e353-4649-8754-1052c8b5c06c",
+              "heading": "복구 검증",
+              "content": "클로저가 대용량 외부 변수를 캡처한 채 오래 유지되면 GC가 해당 변수를 회수하지 못해 메모리 누수가 발생할 수 있습니다. 필요 없어진 클로저 참조를 명시적으로 해제하면 예방할 수 있습니다.",
+              "order": 0,
+              "createdAt": "2026-12-07T04:55:01.524Z",
+              "updatedAt": "2026-12-07T04:55:01.524Z",
+              "sources": [
+                {
+                  "id": "cmxcsqt90001bvn1rij8dbs81",
+                  "wikiSectionId": "cmxcsqt8z0019vn1rf85n32tm",
+                  "sessionId": "cmxcsqt47000rvn1ruosqmqva",
+                  "messageId": "cmxcsqt4e000vvn1r3fka8d8p",
+                  "createdAt": "2026-12-07T04:55:01.525Z",
+                  "message": {
+                    "id": "cmxcsqt4e000vvn1r3fka8d8p",
+                    "sessionId": "cmxcsqt47000rvn1ruosqmqva",
+                    "role": "assistant",
+                    "content": "클로저가 대용량 외부 변수를 캡처한 채 오래 유지되면 GC가 해당 변수를 회수하지 못해 메모리 누수가 발생할 수 있습니다. 필요 없어진 클로저 참조를 명시적으로 해제하면 예방할 수 있습니다.",
+                    "extractionStatus": "done",
+                    "extractionModelVersion": "gpt-4o-mini",
+                    "createdAt": "2026-12-07T04:55:01.354Z"
+                  }
+                }
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "id": "cmxcsqt92001dvn1ra0rjixq9",
+              "wikiId": "cmxcsqt8w0017vn1rrznk6c3e",
+              "sessionId": "cmxcsqt47000rvn1ruosqmqva",
+              "messageId": null,
+              "createdAt": "2026-12-07T04:55:01.526Z"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "id": "cmxcsqt4e000vvn1r3fka8d8p",
+          "sessionId": "cmxcsqt47000rvn1ruosqmqva",
+          "question": "클로저가 메모리 누수를 일으킬 수 있나요?",
+          "answer": "클로저가 대용량 외부 변수를 캡처한 채 오래 유지되면 GC가 해당 변수를 회수하지 못해 메모리 누수가 발생할 수 있습니다. 필요 없어진 클로저 참조를 명시적으로 해제하면 예방할 수 있습니다."
+        }
+      ],
+      "semanticReview": "pending",
+      "failures": []
+    },
+    {
+      "id": "failure-duplicate-delivery",
+      "isolatedUserId": "cmxcsqt9m001evn1rrneqi965",
+      "category": "failure",
+      "mode": "faults",
+      "status": "structural-pass",
+      "turns": [
+        {
+          "session": 22,
+          "question": "멱등성이 왜 분산 시스템에서 중요한가요?",
+          "answer": "분산 시스템에서는 네트워크 오류로 같은 요청이 여러 번 전달될 수 있습니다. 멱등한 연산은 중복 실행해도 결과가 같아 재시도 로직을 안전하게 구현할 수 있습니다.",
+          "extractionStatus": "done",
+          "wikiStatus": "completed"
+        }
+      ],
+      "cleanup": true,
+      "checks": {
+        "requiredConcepts": true,
+        "expectedRelations": true,
+        "reuse": true,
+        "knownAliasDuplicates": true,
+        "wikiProduced": true,
+        "citationIntegrity": true,
+        "completed": true
+      },
+      "required": [
+        {
+          "names": [
+            "멱등성",
+            "Idempotency"
+          ],
+          "found": [
+            "멱등성"
+          ]
+        }
+      ],
+      "relations": [],
+      "reuse": [],
+      "rawInvalidCitations": [],
+      "uncitedSections": 0,
+      "nodes": [
+        {
+          "id": "cmxcsqta9001pvn1rjuv4az8b",
+          "name": "멱등성",
+          "description": "Deterministic recovery fixture",
+          "aliases": [],
+          "sessions": [
+            "cmxcsqt9n001gvn1r5elvh1se"
+          ]
+        }
+      ],
+      "edges": [],
+      "wikis": [
+        {
+          "id": "cmxcsqtb2001wvn1rf2lhgx5h",
+          "userId": "cmxcsqt9m001evn1rrneqi965",
+          "conceptId": "cmxcsqta9001pvn1rjuv4az8b",
+          "aiModelVersion": "gpt-4o-mini",
+          "promptVersion": "1.0",
+          "createdAt": "2026-12-07T04:55:01.599Z",
+          "updatedAt": "2026-12-07T04:55:01.599Z",
+          "sections": [
+            {
+              "id": "cmxcsqtb5001yvn1rririn7i6",
+              "wikiId": "cmxcsqtb2001wvn1rf2lhgx5h",
+              "stableKey": "e0a3a1d4-eef3-4275-afac-3c8e7b261ff6",
+              "heading": "복구 검증",
+              "content": "분산 시스템에서는 네트워크 오류로 같은 요청이 여러 번 전달될 수 있습니다. 멱등한 연산은 중복 실행해도 결과가 같아 재시도 로직을 안전하게 구현할 수 있습니다.",
+              "order": 0,
+              "createdAt": "2026-12-07T04:55:01.601Z",
+              "updatedAt": "2026-12-07T04:55:01.601Z",
+              "sources": [
+                {
+                  "id": "cmxcsqtbd0020vn1rjzsnotfb",
+                  "wikiSectionId": "cmxcsqtb5001yvn1rririn7i6",
+                  "sessionId": "cmxcsqt9n001gvn1r5elvh1se",
+                  "messageId": "cmxcsqt9v001kvn1r0qmfvygy",
+                  "createdAt": "2026-12-07T04:55:01.609Z",
+                  "message": {
+                    "id": "cmxcsqt9v001kvn1r0qmfvygy",
+                    "sessionId": "cmxcsqt9n001gvn1r5elvh1se",
+                    "role": "assistant",
+                    "content": "분산 시스템에서는 네트워크 오류로 같은 요청이 여러 번 전달될 수 있습니다. 멱등한 연산은 중복 실행해도 결과가 같아 재시도 로직을 안전하게 구현할 수 있습니다.",
+                    "extractionStatus": "done",
+                    "extractionModelVersion": "gpt-4o-mini",
+                    "createdAt": "2026-12-07T04:55:01.552Z"
+                  }
+                }
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "id": "cmxcsqtbi0022vn1rh80okp3t",
+              "wikiId": "cmxcsqtb2001wvn1rf2lhgx5h",
+              "sessionId": "cmxcsqt9n001gvn1r5elvh1se",
+              "messageId": null,
+              "createdAt": "2026-12-07T04:55:01.615Z"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "id": "cmxcsqt9v001kvn1r0qmfvygy",
+          "sessionId": "cmxcsqt9n001gvn1r5elvh1se",
+          "question": "멱등성이 왜 분산 시스템에서 중요한가요?",
+          "answer": "분산 시스템에서는 네트워크 오류로 같은 요청이 여러 번 전달될 수 있습니다. 멱등한 연산은 중복 실행해도 결과가 같아 재시도 로직을 안전하게 구현할 수 있습니다."
+        }
+      ],
+      "semanticReview": "pending",
+      "failures": []
+    }
+  ],
+  "calls": []
+}

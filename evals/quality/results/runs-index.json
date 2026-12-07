@@ -1,0 +1,61 @@
+{
+  "runs": [
+    {
+      "file": "2026-12-07T04-55-00-726Z-faults-cbd6c5.json",
+      "role": "baseline",
+      "mode": "faults",
+      "cases": 3,
+      "calls": 0,
+      "estimatedUsd": 0,
+      "sha256": "89c90cac6a6740bf4022a6e804072c5648e58dfff10a0b92ca4f6fc8d159621a"
+    },
+    {
+      "file": "2026-12-07T04-55-07-074Z-fixed-847c99.json",
+      "role": "smoke",
+      "mode": "fixed",
+      "cases": 2,
+      "calls": 4,
+      "estimatedUsd": 0.0011794499999999999,
+      "sha256": "7bc950b175715c9321118364dcc36ae1deb7ab23180bcbb84421a64c75a43c15"
+    },
+    {
+      "file": "2026-12-07T04-56-01-022Z-fixed-df238b.json",
+      "role": "excluded-preliminary-alias-matcher",
+      "mode": "fixed",
+      "cases": 17,
+      "calls": 40,
+      "estimatedUsd": 0.0131799,
+      "sha256": "91281ac2bcb02269c3e4a2428aedd49b6f72c8a0168aa5539dc09db916bef8c7"
+    },
+    {
+      "file": "2026-12-07T04-56-01-022Z-live-1d7e1c.json",
+      "role": "excluded-preliminary-alias-matcher",
+      "mode": "live",
+      "cases": 17,
+      "calls": 55,
+      "estimatedUsd": 0.13184135000000002,
+      "sha256": "3a293bba78f1377f9fe47a902b28594738c87a84ea4ec58e51d6cc3c32ac372b"
+    },
+    {
+      "file": "2026-12-07T04-58-45-643Z-fixed-4f9067.json",
+      "role": "baseline",
+      "mode": "fixed",
+      "cases": 17,
+      "calls": 40,
+      "estimatedUsd": 0.01290765,
+      "sha256": "c064f15479598c4002a569cc40aa15d523da1b84200088953f0dd3504910a801"
+    },
+    {
+      "file": "2026-12-07T04-58-48-486Z-live-96f78b.json",
+      "role": "baseline",
+      "mode": "live",
+      "cases": 17,
+      "calls": 58,
+      "estimatedUsd": 0.13425925,
+      "sha256": "f7cc467dc277b985d957e702f230bfbee2872fff6e78bac4b8a44e2e25143a30"
+    }
+  ],
+  "allAttemptsEstimatedUsd": 0.2933676,
+  "allAttemptsCalls": 197,
+  "note": "All attempts included in spend; preliminary runs excluded from quality baseline. Costs are token estimates, not invoices or Claude Code costs."
+}

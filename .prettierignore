@@ -3,3 +3,9 @@ out/
 build/
 node_modules/
 prisma/migrations/
+
+# Frozen evaluation inputs and raw output evidence
+evals/quality/dataset.json
+evals/quality/dataset.lock.json
+evals/quality/RUBRIC.md
+evals/quality/results/

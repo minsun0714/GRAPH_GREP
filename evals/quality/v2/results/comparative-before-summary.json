@@ -1,0 +1,223 @@
+{
+  "purpose": "comparative-before-not-generation-after",
+  "repetitionsPerMode": 1,
+  "runs": [
+    {
+      "file": "evals/quality/v2/results/2026-12-07T05-46-38-960Z-fixed-e35513.json",
+      "sha256": "69fe50656b379a9e0ac53beaafe92ba85fcf5885656a0c31228291ae634b98a3",
+      "mode": "fixed",
+      "selected": 17,
+      "completed": 17,
+      "structuralPass": 9,
+      "ambiguousCases": [],
+      "calls": 40,
+      "estimatedUsd": 0.013155300000000003,
+      "cleanup": true,
+      "failedChecks": [
+        {
+          "id": "basic-rag-overview",
+          "failed": [
+            "expectedRelations"
+          ]
+        },
+        {
+          "id": "basic-embedding",
+          "failed": []
+        },
+        {
+          "id": "basic-db-index",
+          "failed": [
+            "expectedRelations"
+          ]
+        },
+        {
+          "id": "basic-closure",
+          "failed": [
+            "expectedRelations"
+          ]
+        },
+        {
+          "id": "basic-event-loop",
+          "failed": []
+        },
+        {
+          "id": "basic-idempotency",
+          "failed": []
+        },
+        {
+          "id": "alias-vector-db",
+          "failed": []
+        },
+        {
+          "id": "alias-react-js",
+          "failed": []
+        },
+        {
+          "id": "alias-frontend-korean",
+          "failed": []
+        },
+        {
+          "id": "alias-hashmap",
+          "failed": [
+            "expectedRelations"
+          ]
+        },
+        {
+          "id": "cumulative-rag-retrieval",
+          "failed": [
+            "expectedRelations"
+          ]
+        },
+        {
+          "id": "cumulative-transaction-acid",
+          "failed": [
+            "requiredConcepts",
+            "wikiProduced",
+            "completed"
+          ]
+        },
+        {
+          "id": "cumulative-closure-scope",
+          "failed": [
+            "expectedRelations",
+            "citationIntegrity"
+          ]
+        },
+        {
+          "id": "cumulative-embedding-cosine",
+          "failed": []
+        },
+        {
+          "id": "misconception-rag-retraining",
+          "failed": []
+        },
+        {
+          "id": "misconception-js-single-thread",
+          "failed": []
+        },
+        {
+          "id": "misconception-dict-vs-hashtable",
+          "failed": [
+            "expectedRelations"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "evals/quality/v2/results/2026-12-07T05-51-12-270Z-live-ba497b.json",
+      "sha256": "923e5dc8b8d6e6ea8bf6881761208562894718925629e895015890635d8d4fad",
+      "mode": "live",
+      "selected": 17,
+      "completed": 17,
+      "structuralPass": 6,
+      "ambiguousCases": [
+        "cumulative-transaction-acid",
+        "cumulative-embedding-cosine"
+      ],
+      "calls": 59,
+      "estimatedUsd": 0.13660405,
+      "cleanup": true,
+      "failedChecks": [
+        {
+          "id": "basic-rag-overview",
+          "failed": [
+            "expectedRelations"
+          ]
+        },
+        {
+          "id": "basic-embedding",
+          "failed": []
+        },
+        {
+          "id": "basic-db-index",
+          "failed": [
+            "expectedRelations"
+          ]
+        },
+        {
+          "id": "basic-closure",
+          "failed": [
+            "expectedRelations"
+          ]
+        },
+        {
+          "id": "basic-event-loop",
+          "failed": []
+        },
+        {
+          "id": "basic-idempotency",
+          "failed": [
+            "wikiProduced",
+            "completed"
+          ]
+        },
+        {
+          "id": "alias-vector-db",
+          "failed": []
+        },
+        {
+          "id": "alias-react-js",
+          "failed": []
+        },
+        {
+          "id": "alias-frontend-korean",
+          "failed": [
+            "requiredConcepts",
+            "reuse",
+            "wikiProduced",
+            "completed"
+          ]
+        },
+        {
+          "id": "alias-hashmap",
+          "failed": [
+            "expectedRelations"
+          ]
+        },
+        {
+          "id": "cumulative-rag-retrieval",
+          "failed": [
+            "expectedRelations"
+          ]
+        },
+        {
+          "id": "cumulative-transaction-acid",
+          "failed": [
+            "wikiTargetUnambiguous",
+            "knownAliasDuplicates",
+            "completed"
+          ]
+        },
+        {
+          "id": "cumulative-closure-scope",
+          "failed": []
+        },
+        {
+          "id": "cumulative-embedding-cosine",
+          "failed": [
+            "wikiTargetUnambiguous",
+            "completed"
+          ]
+        },
+        {
+          "id": "misconception-rag-retraining",
+          "failed": [
+            "requiredConcepts",
+            "wikiProduced",
+            "completed"
+          ]
+        },
+        {
+          "id": "misconception-js-single-thread",
+          "failed": []
+        },
+        {
+          "id": "misconception-dict-vs-hashtable",
+          "failed": [
+            "expectedRelations"
+          ]
+        }
+      ]
+    }
+  ]
+}

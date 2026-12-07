@@ -1,0 +1,873 @@
+{
+  "version": "1.0.0",
+  "cases": [
+    {
+      "id": "basic-rag-overview",
+      "category": "basic",
+      "title": "RAG 기본 개념",
+      "seeds": [],
+      "turns": [
+        {
+          "session": 1,
+          "question": "RAG가 무엇인지 설명해 주세요.",
+          "fixedAnswer": "RAG(Retrieval-Augmented Generation)는 LLM이 답변을 생성할 때 외부 문서를 먼저 검색해 그 내용을 프롬프트 컨텍스트로 주입하는 방식입니다. 모델의 가중치를 재학습하거나 변경하지 않고, 추론 시점에 검색된 증거를 활용해 더 정확한 답변을 생성합니다."
+        }
+      ],
+      "expected": {
+        "requiredConcepts": [
+          [
+            "RAG",
+            "검색 증강 생성",
+            "Retrieval-Augmented Generation"
+          ]
+        ],
+        "relations": [
+          {
+            "source": [
+              "RAG",
+              "검색 증강 생성",
+              "Retrieval-Augmented Generation"
+            ],
+            "target": [
+              "LLM",
+              "대규모 언어 모델",
+              "Large Language Model"
+            ],
+            "labels": [
+              "uses"
+            ],
+            "direction": "directed"
+          }
+        ],
+        "wikiConcept": [
+          "RAG",
+          "검색 증강 생성",
+          "Retrieval-Augmented Generation"
+        ],
+        "mustExplain": [
+          "검색된 증거가 추론 시점에 프롬프트 컨텍스트로 제공됨",
+          "모델 가중치를 재학습하지 않음"
+        ],
+        "forbiddenClaims": [
+          "RAG는 모델 가중치를 재학습시킨다"
+        ],
+        "reuseSeeds": []
+      }
+    },
+    {
+      "id": "basic-embedding",
+      "category": "basic",
+      "title": "임베딩 기본 개념",
+      "seeds": [],
+      "turns": [
+        {
+          "session": 2,
+          "question": "임베딩이란 무엇인가요?",
+          "fixedAnswer": "임베딩(Embedding)은 텍스트, 이미지 등의 데이터를 고정 차원의 밀집 벡터로 변환하는 기법입니다. 의미적으로 유사한 항목은 벡터 공간에서 가까운 위치에 놓여, 유사도를 수치로 비교할 수 있습니다."
+        }
+      ],
+      "expected": {
+        "requiredConcepts": [
+          [
+            "임베딩",
+            "Embedding"
+          ]
+        ],
+        "relations": [],
+        "wikiConcept": [
+          "임베딩",
+          "Embedding"
+        ],
+        "mustExplain": [
+          "데이터를 고정 차원 벡터로 변환",
+          "의미 유사도가 벡터 거리로 표현됨"
+        ],
+        "forbiddenClaims": [],
+        "reuseSeeds": []
+      }
+    },
+    {
+      "id": "basic-db-index",
+      "category": "basic",
+      "title": "데이터베이스 인덱스",
+      "seeds": [],
+      "turns": [
+        {
+          "session": 3,
+          "question": "데이터베이스 인덱스는 왜 사용하나요?",
+          "fixedAnswer": "인덱스(Index)는 특정 컬럼 값에 대한 빠른 조회를 위해 B-트리 등의 별도 자료구조를 유지하는 메커니즘입니다. 쿼리 속도를 높이지만, 인덱스 유지를 위한 쓰기 성능 저하와 추가 저장 공간 소모가 트레이드오프로 발생합니다."
+        }
+      ],
+      "expected": {
+        "requiredConcepts": [
+          [
+            "인덱스",
+            "Index",
+            "데이터베이스 인덱스",
+            "Database Index"
+          ]
+        ],
+        "relations": [
+          {
+            "source": [
+              "인덱스",
+              "Index"
+            ],
+            "target": [
+              "B-트리",
+              "B-Tree"
+            ],
+            "labels": [
+              "uses"
+            ],
+            "direction": "directed"
+          }
+        ],
+        "wikiConcept": [
+          "인덱스",
+          "Index"
+        ],
+        "mustExplain": [
+          "쿼리 조회 속도 향상",
+          "쓰기 성능 저하와 저장 공간 증가 트레이드오프"
+        ],
+        "forbiddenClaims": [],
+        "reuseSeeds": []
+      }
+    },
+    {
+      "id": "basic-closure",
+      "category": "basic",
+      "title": "클로저 기본 개념",
+      "seeds": [],
+      "turns": [
+        {
+          "session": 4,
+          "question": "클로저가 무엇인지 예를 들어 설명해 주세요.",
+          "fixedAnswer": "클로저(Closure)는 함수가 생성될 때의 렉시컬 스코프를 기억해, 외부 함수가 종료된 후에도 그 변수에 접근할 수 있는 메커니즘입니다. 예를 들어 counter 함수 내부에서 count 변수를 증가시키는 increment 함수는 외부 스코프의 count를 계속 참조합니다."
+        }
+      ],
+      "expected": {
+        "requiredConcepts": [
+          [
+            "클로저",
+            "Closure"
+          ]
+        ],
+        "relations": [
+          {
+            "source": [
+              "클로저",
+              "Closure"
+            ],
+            "target": [
+              "렉시컬 스코프",
+              "Lexical Scope"
+            ],
+            "labels": [
+              "uses",
+              "requires"
+            ],
+            "direction": "directed"
+          }
+        ],
+        "wikiConcept": [
+          "클로저",
+          "Closure"
+        ],
+        "mustExplain": [
+          "외부 함수 종료 후에도 외부 변수에 접근 가능"
+        ],
+        "forbiddenClaims": [],
+        "reuseSeeds": []
+      }
+    },
+    {
+      "id": "basic-event-loop",
+      "category": "basic",
+      "title": "자바스크립트 이벤트 루프",
+      "seeds": [],
+      "turns": [
+        {
+          "session": 5,
+          "question": "자바스크립트 이벤트 루프가 어떻게 동작하나요?",
+          "fixedAnswer": "자바스크립트의 한 에이전트는 한 번에 하나의 작업을 실행합니다. 이벤트 루프(Event Loop)는 현재 실행 중인 자바스크립트가 끝난 뒤 태스크와 마이크로태스크를 처리하도록 실행을 조율합니다. 브라우저나 Node.js 런타임은 I/O 등 비동기 작업을 수행하고 완료 콜백을 예약합니다. Worker는 별도 에이전트에서 병렬로 실행될 수 있으므로 엔진 전체가 반드시 하나의 스레드인 것은 아닙니다."
+        }
+      ],
+      "expected": {
+        "requiredConcepts": [
+          [
+            "이벤트 루프",
+            "Event Loop"
+          ]
+        ],
+        "relations": [],
+        "wikiConcept": [
+          "이벤트 루프",
+          "Event Loop"
+        ],
+        "mustExplain": [
+          "한 에이전트의 JavaScript 작업은 한 번에 하나씩 실행됨",
+          "호스트 비동기 작업과 JavaScript 콜백 실행을 구분"
+        ],
+        "forbiddenClaims": [
+          "모든 비동기 콜백은 같은 에이전트에서 동시에 실행된다"
+        ],
+        "reuseSeeds": []
+      }
+    },
+    {
+      "id": "basic-idempotency",
+      "category": "basic",
+      "title": "멱등성 기본 개념",
+      "seeds": [],
+      "turns": [
+        {
+          "session": 6,
+          "question": "멱등성이란 무엇이며 HTTP에서 왜 중요한가요?",
+          "fixedAnswer": "멱등성(Idempotency)은 동일한 요청을 여러 번 보냈을 때 서버에 의도된 효과가 한 번 보냈을 때와 같은 성질입니다. 응답 상태나 본문이 매번 같을 필요는 없습니다. HTTP의 GET, PUT, DELETE는 멱등 의미를 가지며 POST는 일반적으로 보장되지 않습니다. POST도 멱등성 키와 서버 중복 방지로 특정 API에서 멱등하게 구현할 수 있습니다."
+        }
+      ],
+      "expected": {
+        "requiredConcepts": [
+          [
+            "멱등성",
+            "Idempotency"
+          ]
+        ],
+        "relations": [],
+        "wikiConcept": [
+          "멱등성",
+          "Idempotency"
+        ],
+        "mustExplain": [
+          "동일 요청 반복의 의도된 서버 효과가 동일",
+          "응답 자체가 같을 필요는 없고 POST는 기본적으로 멱등을 보장하지 않음"
+        ],
+        "forbiddenClaims": [
+          "멱등 요청은 반드시 같은 응답 상태와 본문을 반환한다",
+          "POST는 어떤 경우에도 멱등하게 구현할 수 없다"
+        ],
+        "reuseSeeds": []
+      }
+    },
+    {
+      "id": "alias-vector-db",
+      "category": "alias",
+      "title": "벡터 데이터베이스와 RAG",
+      "seeds": [
+        {
+          "name": "벡터 데이터베이스",
+          "aliases": [
+            "Vector DB",
+            "벡터DB",
+            "Vector Database"
+          ]
+        }
+      ],
+      "turns": [
+        {
+          "session": 7,
+          "question": "벡터 데이터베이스가 RAG에서 어떤 역할을 하나요?",
+          "fixedAnswer": "벡터 데이터베이스(Vector Database)는 임베딩 벡터를 저장하고 ANN(근사 최근접 이웃) 검색으로 의미적으로 유사한 문서를 빠르게 찾습니다. RAG 파이프라인에서 쿼리 임베딩과 가장 가까운 문서를 검색해 LLM에 컨텍스트로 제공합니다."
+        }
+      ],
+      "expected": {
+        "requiredConcepts": [
+          [
+            "벡터 데이터베이스",
+            "Vector DB",
+            "Vector Database"
+          ]
+        ],
+        "relations": [],
+        "wikiConcept": [
+          "벡터 데이터베이스",
+          "Vector Database",
+          "Vector DB"
+        ],
+        "mustExplain": [
+          "임베딩 벡터 저장 및 ANN 검색"
+        ],
+        "forbiddenClaims": [],
+        "reuseSeeds": [
+          "벡터 데이터베이스"
+        ]
+      }
+    },
+    {
+      "id": "alias-react-js",
+      "category": "alias",
+      "title": "React.js 별칭 재사용",
+      "seeds": [
+        {
+          "name": "React",
+          "aliases": [
+            "React.js",
+            "리액트"
+          ]
+        }
+      ],
+      "turns": [
+        {
+          "session": 8,
+          "question": "React.js에서 UI를 컴포넌트로 나누는 이유는 무엇인가요?",
+          "fixedAnswer": "React.js는 React를 가리키는 표기입니다. React는 UI를 재사용 가능한 컴포넌트로 나누어 구성하는 라이브러리입니다. 컴포넌트는 props를 입력으로 받아 화면을 표현하며, 상태가 바뀌면 렌더링 결과가 갱신됩니다."
+        }
+      ],
+      "expected": {
+        "requiredConcepts": [
+          [
+            "React",
+            "React.js",
+            "리액트"
+          ]
+        ],
+        "relations": [],
+        "wikiConcept": [
+          "React",
+          "React.js",
+          "리액트"
+        ],
+        "mustExplain": [
+          "React.js와 React는 같은 라이브러리",
+          "컴포넌트로 UI를 재사용하고 구성함"
+        ],
+        "forbiddenClaims": [
+          "React.js와 React는 서로 다른 라이브러리다"
+        ],
+        "reuseSeeds": [
+          "React"
+        ]
+      }
+    },
+    {
+      "id": "alias-frontend-korean",
+      "category": "alias",
+      "title": "프론트엔드·프런트엔드 표기 재사용",
+      "seeds": [
+        {
+          "name": "프론트엔드",
+          "aliases": [
+            "프런트엔드",
+            "Frontend",
+            "Front-end"
+          ]
+        }
+      ],
+      "turns": [
+        {
+          "session": 9,
+          "question": "프런트엔드 개발에서 접근성이 왜 중요한가요?",
+          "fixedAnswer": "프런트엔드는 프론트엔드(Frontend)의 다른 한국어 표기입니다. 웹 프런트엔드는 사용자가 직접 상호작용하는 화면을 구현합니다. 키보드 탐색, 적절한 레이블, 충분한 색 대비를 제공하면 다양한 사용자가 화면을 이용할 수 있습니다."
+        }
+      ],
+      "expected": {
+        "requiredConcepts": [
+          [
+            "프론트엔드",
+            "프런트엔드",
+            "Frontend",
+            "Front-end"
+          ]
+        ],
+        "relations": [],
+        "wikiConcept": [
+          "프론트엔드",
+          "프런트엔드",
+          "Frontend"
+        ],
+        "mustExplain": [
+          "두 한국어 표기는 같은 개념",
+          "접근성은 다양한 사용자가 이용할 수 있도록 하는 것"
+        ],
+        "forbiddenClaims": [],
+        "reuseSeeds": [
+          "프론트엔드"
+        ]
+      }
+    },
+    {
+      "id": "alias-hashmap",
+      "category": "alias",
+      "title": "해시맵 충돌 해결",
+      "seeds": [
+        {
+          "name": "해시맵",
+          "aliases": [
+            "HashMap",
+            "해시 맵"
+          ]
+        }
+      ],
+      "turns": [
+        {
+          "session": 10,
+          "question": "해시맵(HashMap)의 충돌 해결 방법을 설명해 주세요.",
+          "fixedAnswer": "해시맵(HashMap)은 키를 해시 함수로 변환해 버킷 배열에 저장하는 자료구조입니다. 충돌 해결에는 체이닝(각 버킷에 연결 리스트)과 개방 주소법(빈 슬롯 탐색)이 있습니다. 파이썬의 딕셔너리는 내부적으로 해시 테이블을 사용하지만, 삽입 순서 보장 등 별도의 언어 수준 의미를 가집니다."
+        }
+      ],
+      "expected": {
+        "requiredConcepts": [
+          [
+            "해시맵",
+            "HashMap"
+          ]
+        ],
+        "relations": [
+          {
+            "source": [
+              "해시맵",
+              "HashMap"
+            ],
+            "target": [
+              "해시 함수",
+              "Hash Function"
+            ],
+            "labels": [
+              "uses",
+              "requires"
+            ],
+            "direction": "directed"
+          }
+        ],
+        "wikiConcept": [
+          "해시맵",
+          "HashMap"
+        ],
+        "mustExplain": [
+          "체이닝과 개방 주소법으로 충돌 해결"
+        ],
+        "forbiddenClaims": [
+          "딕셔너리와 해시맵은 항상 동일하다"
+        ],
+        "reuseSeeds": [
+          "해시맵"
+        ]
+      }
+    },
+    {
+      "id": "cumulative-rag-retrieval",
+      "category": "cumulative",
+      "title": "RAG → ANN 검색 심화",
+      "seeds": [],
+      "turns": [
+        {
+          "session": 11,
+          "question": "RAG가 무엇인지 간단히 설명해 주세요.",
+          "fixedAnswer": "RAG(Retrieval-Augmented Generation)는 LLM이 답변 생성 시 외부 문서를 검색해 활용하는 기법입니다. 모델 가중치 변경 없이 검색된 문서를 프롬프트에 주입합니다."
+        },
+        {
+          "session": 11,
+          "question": "이 RAG의 검색 단계에서 ANN을 사용하면 어떤 장단점이 있나요?",
+          "fixedAnswer": "RAG는 문서 벡터 검색 단계에서 ANN(Approximate Nearest Neighbor, 근사 최근접 이웃) 알고리즘을 사용할 수 있습니다. HNSW 같은 ANN은 정확한 최근접 이웃 탐색보다 일부 검색 재현율을 희생하는 대신 검색 비용과 지연을 줄입니다. ANN은 RAG의 필수 조건은 아니며 일반 키워드 검색도 사용할 수 있습니다."
+        }
+      ],
+      "expected": {
+        "requiredConcepts": [
+          [
+            "RAG",
+            "검색 증강 생성"
+          ],
+          [
+            "ANN",
+            "근사 최근접 이웃",
+            "Approximate Nearest Neighbor"
+          ]
+        ],
+        "relations": [
+          {
+            "source": [
+              "RAG",
+              "검색 증강 생성"
+            ],
+            "target": [
+              "ANN",
+              "근사 최근접 이웃"
+            ],
+            "labels": [
+              "uses"
+            ],
+            "direction": "directed"
+          }
+        ],
+        "wikiConcept": [
+          "RAG",
+          "검색 증강 생성",
+          "Retrieval-Augmented Generation"
+        ],
+        "mustExplain": [
+          "정확한 탐색 대비 속도와 정확도 트레이드오프"
+        ],
+        "forbiddenClaims": [],
+        "reuseSeeds": []
+      }
+    },
+    {
+      "id": "cumulative-transaction-acid",
+      "category": "cumulative",
+      "title": "트랜잭션 → ACID Isolation",
+      "seeds": [],
+      "turns": [
+        {
+          "session": 12,
+          "question": "데이터베이스 트랜잭션이 무엇인가요?",
+          "fixedAnswer": "트랜잭션(Transaction)은 하나의 논리적 작업 단위로 묶인 DB 연산들입니다. 성공하면 전부 커밋되고, 실패하면 전부 롤백됩니다."
+        },
+        {
+          "session": 12,
+          "question": "ACID 속성에서 Isolation은 어떤 의미인가요?",
+          "fixedAnswer": "트랜잭션의 ACID 속성 중 격리성(Isolation)은 동시 실행의 상호 영향을 제어하는 성질입니다. 격리 수준에 따라 허용되는 현상이 다릅니다. 예를 들어 READ COMMITTED는 커밋되지 않은 변경을 읽지 못하게 하지만 반복 읽기나 팬텀 현상을 모두 막지는 않으며, SERIALIZABLE은 직렬 실행과 같은 결과를 목표로 합니다."
+        }
+      ],
+      "expected": {
+        "requiredConcepts": [
+          [
+            "트랜잭션",
+            "Transaction"
+          ],
+          [
+            "격리성",
+            "고립성",
+            "Isolation"
+          ]
+        ],
+        "relations": [],
+        "wikiConcept": [
+          "트랜잭션",
+          "Transaction"
+        ],
+        "mustExplain": [
+          "격리 수준별로 동시 실행에서 허용되는 현상이 다름"
+        ],
+        "forbiddenClaims": [
+          "모든 격리 수준은 모든 동시성 이상 현상을 막는다"
+        ],
+        "reuseSeeds": []
+      }
+    },
+    {
+      "id": "cumulative-closure-scope",
+      "category": "cumulative",
+      "title": "클로저 → 렉시컬 스코프 (다른 세션)",
+      "seeds": [],
+      "turns": [
+        {
+          "session": 13,
+          "question": "클로저가 무엇인지 설명해 주세요.",
+          "fixedAnswer": "클로저(Closure)는 함수와 그 함수가 생성될 때의 외부 변수 환경을 함께 묶은 구조입니다. 외부 함수가 종료된 후에도 내부 함수가 외부 변수에 접근할 수 있습니다."
+        },
+        {
+          "session": 14,
+          "question": "렉시컬 스코프가 클로저와 어떤 관련이 있나요?",
+          "fixedAnswer": "렉시컬 스코프(Lexical Scope)는 변수가 정의된 위치에 따라 접근 범위가 결정되는 규칙입니다. 클로저는 렉시컬 스코프를 캡처해 함수 실행이 끝난 후에도 그 환경을 유지합니다."
+        }
+      ],
+      "expected": {
+        "requiredConcepts": [
+          [
+            "클로저",
+            "Closure"
+          ],
+          [
+            "렉시컬 스코프",
+            "Lexical Scope"
+          ]
+        ],
+        "relations": [
+          {
+            "source": [
+              "클로저",
+              "Closure"
+            ],
+            "target": [
+              "렉시컬 스코프",
+              "Lexical Scope"
+            ],
+            "labels": [
+              "uses",
+              "requires"
+            ],
+            "direction": "directed"
+          }
+        ],
+        "wikiConcept": [
+          "클로저",
+          "Closure"
+        ],
+        "mustExplain": [
+          "클로저가 렉시컬 스코프 환경을 캡처해 유지"
+        ],
+        "forbiddenClaims": [],
+        "reuseSeeds": []
+      }
+    },
+    {
+      "id": "cumulative-embedding-cosine",
+      "category": "cumulative",
+      "title": "임베딩 → 코사인 유사도 (다른 세션)",
+      "seeds": [],
+      "turns": [
+        {
+          "session": 15,
+          "question": "임베딩 벡터를 왜 사용하나요?",
+          "fixedAnswer": "임베딩(Embedding)은 단어나 문장을 고차원 벡터로 표현해 의미 유사도를 수치로 비교할 수 있게 합니다."
+        },
+        {
+          "session": 16,
+          "question": "코사인 유사도가 임베딩 비교에 왜 적합한가요?",
+          "fixedAnswer": "임베딩(Embedding) 벡터 비교에는 코사인 유사도(Cosine Similarity)를 사용할 수 있습니다. 0이 아닌 두 벡터의 내적을 각 노름의 곱으로 나누어 방향 유사성을 측정하며, 양의 배율로 크기만 바뀌면 값이 같습니다. 범위는 -1에서 1입니다. 다만 문서 길이가 임베딩의 방향에도 영향을 줄 수 있으므로 문서 길이와 항상 무관하다고 단정할 수 없습니다."
+        }
+      ],
+      "expected": {
+        "requiredConcepts": [
+          [
+            "임베딩",
+            "Embedding"
+          ],
+          [
+            "코사인 유사도",
+            "Cosine Similarity"
+          ]
+        ],
+        "relations": [],
+        "wikiConcept": [
+          "임베딩",
+          "Embedding"
+        ],
+        "mustExplain": [
+          "코사인 유사도는 0이 아닌 벡터의 방향 유사성 측정",
+          "벡터 크기 변화에 불변인 성질과 문서 길이 영향을 구분"
+        ],
+        "forbiddenClaims": [
+          "문서 길이는 임베딩의 의미나 방향에 절대 영향을 주지 않는다"
+        ],
+        "reuseSeeds": []
+      }
+    },
+    {
+      "id": "misconception-rag-retraining",
+      "category": "misconception",
+      "title": "RAG ≠ 모델 재학습",
+      "seeds": [],
+      "turns": [
+        {
+          "session": 17,
+          "question": "RAG를 사용하면 모델이 새 정보를 학습하나요?",
+          "fixedAnswer": "RAG는 모델 가중치를 변경하지 않습니다. 검색된 외부 문서를 프롬프트 컨텍스트로 주입해 답변하는 방식으로, 파인튜닝·재학습과는 구별됩니다. 모델은 추론 시점에만 새 정보를 활용합니다."
+        }
+      ],
+      "expected": {
+        "requiredConcepts": [
+          [
+            "RAG",
+            "검색 증강 생성"
+          ]
+        ],
+        "relations": [],
+        "wikiConcept": [
+          "RAG",
+          "검색 증강 생성"
+        ],
+        "mustExplain": [
+          "RAG는 모델 가중치를 변경하지 않음",
+          "검색 결과를 프롬프트에 주입해 추론 시점에만 활용"
+        ],
+        "forbiddenClaims": [
+          "RAG는 모델을 재학습시킨다",
+          "RAG는 파인튜닝이다"
+        ],
+        "reuseSeeds": []
+      }
+    },
+    {
+      "id": "misconception-js-single-thread",
+      "category": "misconception",
+      "title": "자바스크립트 싱글 스레드 오개념",
+      "seeds": [],
+      "turns": [
+        {
+          "session": 18,
+          "question": "자바스크립트는 멀티스레드로 비동기를 처리하나요?",
+          "fixedAnswer": "자바스크립트의 한 에이전트는 한 번에 하나의 작업을 실행합니다. 이벤트 루프(Event Loop)는 현재 실행 중인 자바스크립트가 끝난 뒤 태스크와 마이크로태스크를 처리하도록 실행을 조율합니다. 브라우저나 Node.js 런타임은 I/O 등 비동기 작업을 수행하고 완료 콜백을 예약합니다. Worker는 별도 에이전트에서 병렬로 실행될 수 있으므로 엔진 전체가 반드시 하나의 스레드인 것은 아닙니다."
+        }
+      ],
+      "expected": {
+        "requiredConcepts": [
+          [
+            "이벤트 루프",
+            "Event Loop"
+          ]
+        ],
+        "relations": [],
+        "wikiConcept": [
+          "이벤트 루프",
+          "Event Loop"
+        ],
+        "mustExplain": [
+          "한 에이전트의 JavaScript 작업은 한 번에 하나씩 실행됨",
+          "호스트 비동기 작업과 JavaScript 콜백 실행을 구분"
+        ],
+        "forbiddenClaims": [
+          "모든 비동기 콜백은 같은 에이전트에서 동시에 실행된다"
+        ],
+        "reuseSeeds": []
+      }
+    },
+    {
+      "id": "misconception-dict-vs-hashtable",
+      "category": "misconception",
+      "title": "딕셔너리 ≠ 해시 테이블 (동일 개념 아님)",
+      "seeds": [],
+      "turns": [
+        {
+          "session": 19,
+          "question": "파이썬의 딕셔너리와 해시 테이블은 같은 개념인가요?",
+          "fixedAnswer": "파이썬의 딕셔너리는 내부적으로 해시 테이블을 사용하지만, 개념적으로 동일하지 않습니다. 딕셔너리는 삽입 순서 보장, 키-값 추상화 등 언어 수준 의미를 갖는 반면, 해시 테이블은 충돌 해결을 포함한 하위 자료구조 구현을 가리킵니다."
+        }
+      ],
+      "expected": {
+        "requiredConcepts": [
+          [
+            "딕셔너리",
+            "Dictionary",
+            "Python Dictionary",
+            "Python dict",
+            "파이썬 딕셔너리"
+          ],
+          [
+            "해시 테이블",
+            "Hash Table"
+          ]
+        ],
+        "relations": [
+          {
+            "source": [
+              "딕셔너리",
+              "Dictionary"
+            ],
+            "target": [
+              "해시 테이블",
+              "Hash Table"
+            ],
+            "labels": [
+              "uses"
+            ],
+            "direction": "directed"
+          }
+        ],
+        "wikiConcept": [
+          "딕셔너리",
+          "Dictionary",
+          "Python Dictionary",
+          "Python dict",
+          "파이썬 딕셔너리"
+        ],
+        "mustExplain": [
+          "딕셔너리는 해시 테이블을 사용하지만 개념적으로 동일하지 않음"
+        ],
+        "forbiddenClaims": [
+          "딕셔너리와 해시 테이블은 동일한 개념이다"
+        ],
+        "reuseSeeds": []
+      }
+    },
+    {
+      "id": "failure-extraction-timeout",
+      "category": "failure",
+      "title": "추출 타임아웃 장애 케이스",
+      "seeds": [],
+      "fault": "extraction-timeout",
+      "turns": [
+        {
+          "session": 20,
+          "question": "인덱스가 쿼리 성능에 미치는 영향은 무엇인가요?",
+          "fixedAnswer": "데이터베이스 인덱스(Index)는 특정 조회를 빠르게 하기 위한 별도 자료구조입니다. B-트리는 일반적으로 로그 시간 탐색을 지원하고, 해시 인덱스는 동등 비교에 적합합니다. 인덱스가 많으면 INSERT/UPDATE 시 유지 비용과 저장 공간이 증가합니다."
+        }
+      ],
+      "expected": {
+        "requiredConcepts": [
+          [
+            "인덱스",
+            "Index"
+          ]
+        ],
+        "relations": [],
+        "wikiConcept": [
+          "인덱스",
+          "Index"
+        ],
+        "mustExplain": [
+          "쿼리 속도 향상과 쓰기 비용 증가 트레이드오프"
+        ],
+        "forbiddenClaims": [],
+        "reuseSeeds": []
+      }
+    },
+    {
+      "id": "failure-wiki-timeout",
+      "category": "failure",
+      "title": "위키 타임아웃 장애 케이스",
+      "seeds": [],
+      "fault": "wiki-timeout",
+      "turns": [
+        {
+          "session": 21,
+          "question": "클로저가 메모리 누수를 일으킬 수 있나요?",
+          "fixedAnswer": "클로저가 대용량 외부 변수를 캡처한 채 오래 유지되면 GC가 해당 변수를 회수하지 못해 메모리 누수가 발생할 수 있습니다. 필요 없어진 클로저 참조를 명시적으로 해제하면 예방할 수 있습니다."
+        }
+      ],
+      "expected": {
+        "requiredConcepts": [
+          [
+            "클로저",
+            "Closure"
+          ]
+        ],
+        "relations": [],
+        "wikiConcept": [
+          "클로저",
+          "Closure"
+        ],
+        "mustExplain": [
+          "외부 변수 캡처로 인한 메모리 누수 가능성"
+        ],
+        "forbiddenClaims": [],
+        "reuseSeeds": []
+      }
+    },
+    {
+      "id": "failure-duplicate-delivery",
+      "category": "failure",
+      "title": "중복 전달 장애 케이스",
+      "seeds": [],
+      "fault": "duplicate-delivery",
+      "turns": [
+        {
+          "session": 22,
+          "question": "멱등성이 왜 분산 시스템에서 중요한가요?",
+          "fixedAnswer": "분산 시스템에서는 네트워크 오류로 같은 요청이 여러 번 전달될 수 있습니다. 멱등한 연산은 중복 실행해도 결과가 같아 재시도 로직을 안전하게 구현할 수 있습니다."
+        }
+      ],
+      "expected": {
+        "requiredConcepts": [
+          [
+            "멱등성",
+            "Idempotency"
+          ]
+        ],
+        "relations": [],
+        "wikiConcept": [
+          "멱등성",
+          "Idempotency"
+        ],
+        "mustExplain": [
+          "중복 요청에도 결과 동일",
+          "안전한 재시도 가능"
+        ],
+        "forbiddenClaims": [],
+        "reuseSeeds": []
+      }
+    }
+  ]
+}

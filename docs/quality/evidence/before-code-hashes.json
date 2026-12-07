@@ -1,0 +1,16 @@
+{
+  "lib/wiki/generate.ts": "700416a245b0e4825179cdebdbfc4d5fdd54620e0782692849b74dda9ea911d2",
+  "lib/wiki/generate.test.ts": "bd7cdf40488167441a705063465885b3622c326a258e47f4587c9202a91e9db0",
+  "lib/ai/provider.ts": "fcd9e4e5406e0e512608ca6bbcf4b4cf914f73d05fedb89e4606d4a25091b26a",
+  "lib/ai/prompts/chat.ts": "17f8e936712bbca6a53d801782a604dad4652a99d3951cf7d0ad83618bd6775d",
+  "lib/ai/prompts/extract.ts": "e869dd9c098012af43f7392b9d8b8ae0b6231a43044e1af27c8f2070317158d8",
+  "lib/ai/prompts/wiki.ts": "e5aff5b94c0c34cc61b14240aec11870acf8b3751b0cbb180f21e7d758b470ad",
+  "evals/quality/v2/pipeline.eval.ts": "361eaaabe34073dffd85254b2dcd5f1e3ba0272b1ee2f3d178813fed03c1ab61",
+  "evals/quality/v2/matching.ts": "629869365f929fb7d9c0f2db9c786d5458b8d980e8d4952860bc33167ad2eb5e",
+  "evals/quality/schema.ts": "d0cbec6d57bd326b997e78ec5b4ca5d24aa8d254f7754806c0cda991cde74d59",
+  "evals/quality/telemetry.ts": "06ec64f70ad3a176f14324275422b874e59b83e609944d448ee8db8047395d42",
+  "scripts/run-quality-eval.mjs": "a10f58e2162c8c9ec2bee7b3a6f63ddf67c59876b351ca3d89d6d6f9bd149b56",
+  "vitest.quality.config.ts": "bf5114281e8bc64ceb2655ae4f89c89ff7834f83c0e9104f8d8c012381d18eb9",
+  "productDiffHash": "80f2754109b229930d49e48954f0972ff38093808777ef024e3157291bbf2ecb",
+  "HEAD": "7600d8062b3255757087d3881ecad2558bde6eb6"
+}

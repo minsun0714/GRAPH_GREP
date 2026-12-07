@@ -106,6 +106,27 @@ export async function runWikiJob(jobId: string): Promise<void> {
   }
 }
 
+// 모델이 반환한 sourceMessageIds 중 허용된 세션 내 assistant 메시지 ID만 추려낸다.
+// stableKey UUID, 타 세션 ID, 존재하지 않는 ID를 DB 쓰기 전에 제거해 FK 위반으로 인한
+// Postgres 트랜잭션 abort를 방지한다.
+export function filterSourceIds(ids: string[], allowedIds: Set<string>): string[] {
+  const invalid: string[] = []
+  const seen = new Set<string>()
+  const result: string[] = []
+  for (const id of ids) {
+    if (!allowedIds.has(id)) {
+      invalid.push(id)
+    } else if (!seen.has(id)) {
+      seen.add(id)
+      result.push(id)
+    }
+  }
+  if (invalid.length > 0) {
+    console.warn('[wiki] dropping invalid sourceMessageIds:', invalid)
+  }
+  return result
+}
+
 async function createWiki(params: {
   jobId: string
   userId: string
@@ -115,6 +136,8 @@ async function createWiki(params: {
   messagePairs: Array<{ userContent: string; assistantContent: string; assistantMsgId: string }>
 }) {
   const { jobId, userId, conceptId, sessionId, concept, messagePairs } = params
+
+  const allowedMessageIds = new Set(messagePairs.map((p) => p.assistantMsgId))
 
   const { object } = await generateObject({
     model: getModel('extract'),
@@ -149,11 +172,11 @@ async function createWiki(params: {
       const section = await tx.wikiSection.create({
         data: { wikiId: wiki.id, stableKey, heading: s.heading, content: s.content, order: i },
       })
-      // 섹션 출처 연결
-      for (const msgId of s.sourceMessageIds) {
-        await tx.wikiSectionSource
-          .create({ data: { wikiSectionId: section.id, sessionId, messageId: msgId } })
-          .catch(() => {}) // 메시지 없으면 무시
+      // 섹션 출처 연결 — 허용된 메시지 ID만 사용
+      for (const msgId of filterSourceIds(s.sourceMessageIds, allowedMessageIds)) {
+        await tx.wikiSectionSource.create({
+          data: { wikiSectionId: section.id, sessionId, messageId: msgId },
+        })
       }
     }
 
@@ -184,6 +207,8 @@ async function enhanceWiki(params: {
   }
 }) {
   const { jobId, userId, conceptId, sessionId, concept, messagePairs, existingWiki } = params
+
+  const allowedMessageIds = new Set(messagePairs.map((p) => p.assistantMsgId))
 
   const { object } = await generateObject({
     model: getModel('extract'),
@@ -240,26 +265,24 @@ async function enhanceWiki(params: {
           })
           updatedSectionIds.push(sec.id)
         }
-        // 섹션 출처 연결 (신규 메시지)
+        // 섹션 출처 연결 (신규 메시지) — 허용된 메시지 ID만 사용
         const sectionRecord = await tx.wikiSection.findFirst({
           where: { wikiId: existingWiki.id, stableKey: s.stableKey ?? undefined, order: i },
           select: { id: true },
         })
         if (sectionRecord) {
-          for (const msgId of s.sourceMessageIds) {
-            await tx.wikiSectionSource
-              .upsert({
-                where: {
-                  wikiSectionId_sessionId_messageId: {
-                    wikiSectionId: sectionRecord.id,
-                    sessionId,
-                    messageId: msgId,
-                  },
+          for (const msgId of filterSourceIds(s.sourceMessageIds, allowedMessageIds)) {
+            await tx.wikiSectionSource.upsert({
+              where: {
+                wikiSectionId_sessionId_messageId: {
+                  wikiSectionId: sectionRecord.id,
+                  sessionId,
+                  messageId: msgId,
                 },
-                create: { wikiSectionId: sectionRecord.id, sessionId, messageId: msgId },
-                update: {},
-              })
-              .catch(() => {})
+              },
+              create: { wikiSectionId: sectionRecord.id, sessionId, messageId: msgId },
+              update: {},
+            })
           }
         }
       }

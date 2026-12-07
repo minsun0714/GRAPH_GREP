@@ -1,0 +1,15 @@
+{
+  "evals/quality/results/2026-12-07T04-56-01-022Z-fixed-df238b.json": "91281ac2bcb02269c3e4a2428aedd49b6f72c8a0168aa5539dc09db916bef8c7",
+  "evals/quality/results/review-bundle.json": "927dd3c1784ac824100c46dc6db3257fca0198ae94450a423d0abd69114d7a04",
+  "evals/quality/results/runs-index.json": "03215e123a567453c974192dcf2b60d5da09614e0fa8b42e5ae02184ddd6846a",
+  "evals/quality/results/2026-12-07T04-58-45-643Z-fixed-4f9067.json": "c064f15479598c4002a569cc40aa15d523da1b84200088953f0dd3504910a801",
+  "evals/quality/results/2026-12-07T04-58-48-486Z-live-96f78b.json": "f7cc467dc277b985d957e702f230bfbee2872fff6e78bac4b8a44e2e25143a30",
+  "evals/quality/results/2026-12-07T04-55-07-074Z-fixed-847c99.json": "7bc950b175715c9321118364dcc36ae1deb7ab23180bcbb84421a64c75a43c15",
+  "evals/quality/results/CLAUDE_REVIEW.md": "75fb67873017b7e4545b872969a9b9d75659627273e8dcf8e59b8fb9cf073571",
+  "evals/quality/results/BASELINE.md": "6f3e9fcbdfd81d772c385b25fd94d9fe1fdb13a98f8afb43a729af958a6acceb",
+  "evals/quality/results/2026-12-07T04-55-00-726Z-faults-cbd6c5.json": "89c90cac6a6740bf4022a6e804072c5648e58dfff10a0b92ca4f6fc8d159621a",
+  "evals/quality/results/2026-12-07T04-56-01-022Z-live-1d7e1c.json": "3a293bba78f1377f9fe47a902b28594738c87a84ea4ec58e51d6cc3c32ac372b",
+  "evals/quality/dataset.json": "58d56417c48fe8e80e0238c422af0d02962a482d4b62a94190404b8b64d066ad",
+  "evals/quality/dataset.lock.json": "35e047a24dd74b717b51f9e0203683aee1437b2df6fa1856200b0bd5bea65aa8",
+  "evals/quality/RUBRIC.md": "2ef618751b21b8f4c36ad3694097347705e4987ead66fb01a92c4cc54323fd14"
+}

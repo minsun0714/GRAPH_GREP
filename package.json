@@ -13,7 +13,8 @@
     "db:studio": "prisma studio",
     "db:push": "prisma db push",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "eval:quality": "node scripts/run-quality-eval.mjs"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.115",
